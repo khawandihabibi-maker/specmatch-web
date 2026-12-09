@@ -1,7 +1,10 @@
 let catalogDB = [];
 let inventoryDB = [];
+let currentCatalogFilter = "ALL";
 let currentTierFilter = "ALL";
+let currentRecCategory = "Laptop";
 let currentUseCase = "programming";
+let currentBenchCat = "Laptop";
 let currentCompareCount = 2;
 let radarChartInstance = null;
 let selectedInventoryIds = [];
@@ -12,11 +15,11 @@ const ADMIN_PIN = "admin123";
 // Bobot Kriteria SAW sesuai Tabel 3.3 (C1: CPU, C2: GPU, C3: RAM, C4: Storage, C5: Harga)
 const SAW_PROFILES = {
     office: {
-        label: "Office / Kuliah",
+        label: "Office / Kuliah / Harian",
         weights: { c1: 0.25, c2: 0.05, c3: 0.20, c4: 0.10, c5: 0.40 }
     },
     programming: {
-        label: "Programming & Software Dev",
+        label: "Programming & Multitasking",
         weights: { c1: 0.35, c2: 0.10, c3: 0.25, c4: 0.15, c5: 0.15 }
     },
     design: {
@@ -103,8 +106,9 @@ function normalizeCatalogItem(row) {
     const eff = Number(row.skor_efisiensi) || 80;
     const price = Number(row.harga_idr) || 10000000;
     const ramGb = Number(row.ram_gb) || 8;
-    const storageGb = Number(row.storage_gb) || 512;
-    const hasDiscreteGPU = /(RTX|GTX|RX\s*\d|RADEON\s*PRO|ARC\s*A)/i.test(row.gpu_grafis || "");
+    const storageGb = Number(row.storage_gb) || 256;
+    const catType = row.kategori || "Laptop";
+    const hasDiscreteGPU = /(RTX|GTX|RX\s*\d|RADEON\s*PRO|ARC\s*A|ADRENO\s*7|IMMORTALIS)/i.test(row.gpu_grafis || "");
 
     // C1: Skor Benchmark CPU (Benefit)
     const cpuBenchmark = Math.round(perf * 235 + ramGb * 45);
@@ -113,7 +117,7 @@ function normalizeCatalogItem(row) {
         ? Math.round(perf * 135 + 1200)
         : Math.round(perf * 42 + 450);
 
-    // Price-to-Performance Ratio (Skor Gabungan per Juta Rupiah)
+    // Price-to-Performance Ratio
     const priceInMillion = Math.max(1, price / 1000000);
     const priceToPerfRatio = Number(((perf / priceInMillion) * 10).toFixed(2));
     const valueScore = Math.min(98, Math.max(45, Math.round(priceToPerfRatio * 1.15 + 32)));
@@ -125,7 +129,7 @@ function normalizeCatalogItem(row) {
     return {
         rawId: row.id,
         id: `cat-${row.id}`,
-        type: "Laptop",
+        type: catType,
         brand: row.merek,
         tier: normalizeSegmentName(row.tier),
         name: row.nama_perangkat,
@@ -133,24 +137,22 @@ function normalizeCatalogItem(row) {
         gpu: row.gpu_grafis,
         ram: `${ramGb}GB RAM`,
         ramGb,
-        storage: `${storageGb}GB ${row.tipe_storage || "NVMe SSD"}`,
+        storage: `${storageGb}GB ${row.tipe_storage || (catType === "HP" ? "UFS" : "NVMe SSD")}`,
         storageGb,
         display: row.layar_display,
-        cooling: row.sistem_pendingin || "Dual-Fan Cooling",
+        cooling: row.sistem_pendingin || "Standard Cooling",
         battery: row.baterai_daya || "Standard Battery",
         weight: row.bobot_dimensi || "-",
-        upgrade: row.slot_upgrade || "SO-DIMM & M.2 NVMe",
-        specs: `${row.prosesor_chipset}, ${row.gpu_grafis}, ${ramGb}GB RAM, ${storageGb}GB ${row.tipe_storage || "NVMe SSD"}`,
+        upgrade: row.slot_upgrade || "Standard Slot",
+        specs: `${row.prosesor_chipset}, ${row.gpu_grafis}, ${ramGb}GB RAM, ${storageGb}GB`,
         features: row.fitur_unggulan || "-",
         notes: row.catatan_teknis || row.fitur_unggulan || "-",
         price,
-        // 5 Kriteria Tabel 3.3
         c1_cpu: cpuBenchmark,
         c2_gpu: gpuBenchmark,
         c3_ram: ramGb,
         c4_storage: storageGb,
         c5_price: price,
-        // Metrik Visualisasi
         overallScore: perf,
         singleCore,
         multiCore,
@@ -228,7 +230,7 @@ async function initSystem() {
     updateDashboardStats();
     renderCatalog();
     updateRecommendation();
-    populateComparisonDropdowns(true);
+    setBenchmarkCategory("Laptop");
     renderInventoryTable();
     if (window.lucide) lucide.createIcons();
 }
@@ -248,7 +250,7 @@ async function checkDatabaseHealth() {
 
 async function fetchCatalog() {
     try {
-        const res = await fetch("/api/perangkat?kategori=Laptop");
+        const res = await fetch("/api/perangkat");
         const json = await res.json();
         if (json.success) catalogDB = json.data.map(normalizeCatalogItem);
     } catch (err) {
@@ -280,8 +282,8 @@ function switchTab(tabName) {
     }
 
     const titles = {
-        dashboard: ["Katalog Laptop & Benchmark Hub", "Klasifikasi segmen High-End, Mid-Range, dan Low-End dengan skor benchmark sintetis terpadu."],
-        rekomendasi: ["Sistem Rekomendasi Metode SAW", "Pemeringkatan laptop berbasis normalisasi matriks 5 kriteria (CPU, GPU, RAM, Storage, Harga)."],
+        dashboard: ["Katalog Perangkat & Benchmark Hub", "Katalog Laptop, Smartphone (HP), dan PC Desktop dalam segmen High-End, Mid-Range, dan Low-End."],
+        rekomendasi: ["Sistem Rekomendasi Metode SAW", "Pemeringkatan Laptop, Smartphone & PC berbasis normalisasi matriks 5 kriteria (CPU, GPU, RAM, Storage, Harga)."],
         benchmark: ["Komparasi Perangkat (Side-by-Side)", "Perbandingan matriks spesifikasi teknis, selisih skor benchmark, dan rasio price-to-performance."],
         inventaris: ["Manajemen Inventaris Aset Perangkat Keras", "Pelacakan status ketersediaan (Tersedia, Digunakan, Dalam Perbaikan, Rusak) & riwayat pemeliharaan."]
     };
@@ -301,7 +303,7 @@ document.getElementById("close-mobile-menu").addEventListener("click", () => {
     document.getElementById("sidebar").classList.remove("flex");
 });
 
-// ==================== STATISTIK & REKAPITULASI ASET (BAB 3.3.3) ====================
+// ==================== STATISTIK & REKAPITULASI ASET ====================
 function updateDashboardStats() {
     const totalUnits = inventoryDB.length;
     const tersediaCount = inventoryDB.filter((i) => normalizeAssetStatus(i.kondisi) === "Tersedia").length;
@@ -328,18 +330,22 @@ function updateDashboardStats() {
     if (window.lucide) lucide.createIcons();
 }
 
-// ==================== MODUL 1: KATALOG LAPTOP BERTINGKAT (BB-01) ====================
-function filterTier(tier, btnEl) {
-    currentTierFilter = tier;
-    document.querySelectorAll(".tier-filter-btn").forEach((btn) => {
-        btn.classList.remove("ring-2", "ring-white", "bg-cyan-500", "text-slate-950");
+// ==================== MODUL 1: KATALOG PERANGKAT (LAPTOP, HP, PC + TIER) ====================
+function filterCatalog(category, btnEl) {
+    currentCatalogFilter = category;
+    document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
+        btn.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center gap-1.5 transition-all";
     });
     if (btnEl) {
-        btnEl.classList.add("ring-2", "ring-white");
-        if (tier === "ALL") {
-            btnEl.classList.add("bg-cyan-500", "text-slate-950");
-        }
+        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 flex items-center gap-1.5 transition-all";
     }
+    renderCatalog(document.getElementById("global-search").value);
+}
+
+function filterTier(tier, btnEl) {
+    currentTierFilter = tier;
+    document.querySelectorAll(".tier-filter-btn").forEach((btn) => btn.classList.remove("ring-2", "ring-white/60"));
+    if (btnEl) btnEl.classList.add("ring-2", "ring-white/60");
     renderCatalog(document.getElementById("global-search").value);
 }
 
@@ -348,20 +354,22 @@ function renderCatalog(searchQuery = "") {
     const q = searchQuery.toLowerCase().trim();
 
     const filtered = catalogDB.filter((item) => {
+        const matchCat = currentCatalogFilter === "ALL" || item.type === currentCatalogFilter;
         const matchTier = currentTierFilter === "ALL" || item.tier === currentTierFilter;
         const matchSearch =
             !q ||
             item.name.toLowerCase().includes(q) ||
+            item.type.toLowerCase().includes(q) ||
             item.brand.toLowerCase().includes(q) ||
             item.tier.toLowerCase().includes(q) ||
             item.specs.toLowerCase().includes(q);
-        return matchTier && matchSearch;
+        return matchCat && matchTier && matchSearch;
     });
 
-    document.getElementById("catalog-count-label").textContent = `Menampilkan ${filtered.length} laptop`;
+    document.getElementById("catalog-count-label").textContent = `Menampilkan ${filtered.length} perangkat`;
 
     if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-400">Tidak ditemukan laptop pada segmen atau kata kunci tersebut.</div>`;
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-400">Tidak ditemukan perangkat yang sesuai filter.</div>`;
         return;
     }
 
@@ -370,16 +378,16 @@ function renderCatalog(searchQuery = "") {
             <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${hw.brand}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${hw.type} • ${hw.brand}</span>
                         ${getTierBadgeHTML(hw.tier)}
                     </div>
                     <span class="text-xs font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/20">Skor ${hw.overallScore}/100</span>
                 </div>
                 <h4 class="text-base font-bold text-white group-hover:text-cyan-400 transition-colors">${hw.name}</h4>
                 <div class="mt-3 space-y-1.5 text-xs bg-slate-900/75 p-3 rounded-xl border border-slate-800/80">
-                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">CPU:</span><span class="text-slate-200 font-medium line-clamp-1">${hw.cpu}</span></div>
+                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">CPU/SoC:</span><span class="text-slate-200 font-medium line-clamp-1">${hw.cpu}</span></div>
                     <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">GPU:</span><span class="text-slate-200 font-medium line-clamp-1">${hw.gpu}</span></div>
-                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">RAM/SSD:</span><span class="text-slate-300 line-clamp-1">${hw.ram} • ${hw.storage}</span></div>
+                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">Memori:</span><span class="text-slate-300 line-clamp-1">${hw.ram} • ${hw.storage}</span></div>
                     <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">Layar:</span><span class="text-slate-300 line-clamp-1">${hw.display}</span></div>
                 </div>
                 <div class="mt-3 grid grid-cols-2 gap-2 text-[11px] font-mono">
@@ -402,7 +410,7 @@ function renderCatalog(searchQuery = "") {
                     <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-400 border border-slate-700 transition-colors">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="quickCompare('${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-semibold text-xs border border-cyan-500/30 transition-all flex items-center gap-1">
+                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-semibold text-xs border border-cyan-500/30 transition-all flex items-center gap-1">
                         <span>Bandingkan</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
@@ -413,6 +421,21 @@ function renderCatalog(searchQuery = "") {
 }
 
 // ==================== MODUL 2: METODE SIMPLE ADDITIVE WEIGHTING (SAW) ====================
+function switchRecCategory(cat) {
+    currentRecCategory = cat;
+    ["laptop", "hp", "pc"].forEach((k) => {
+        const btn = document.getElementById(`rec-cat-${k}`);
+        if (btn) {
+            btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all";
+        }
+    });
+    const activeBtn = document.getElementById(`rec-cat-${cat.toLowerCase()}`);
+    if (activeBtn) {
+        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition-all";
+    }
+    updateRecommendation();
+}
+
 function selectUseCase(useCase) {
     currentUseCase = useCase;
     document.querySelectorAll(".usecase-btn").forEach((btn) => {
@@ -423,11 +446,9 @@ function selectUseCase(useCase) {
     updateRecommendation();
 }
 
-// Persamaan (2.1) & (2.2) Metode SAW
 function calculateSAWRanking(candidates, weights) {
     if (candidates.length === 0) return [];
 
-    // Nilai Max untuk atribut Benefit (C1, C2, C3, C4) dan Min untuk atribut Cost (C5)
     const maxC1 = Math.max(...candidates.map((c) => c.c1_cpu));
     const maxC2 = Math.max(...candidates.map((c) => c.c2_gpu));
     const maxC3 = Math.max(...candidates.map((c) => c.c3_ram));
@@ -436,15 +457,12 @@ function calculateSAWRanking(candidates, weights) {
 
     return candidates
         .map((item) => {
-            // Normalisasi Benefit: r_ij = x_ij / Max(x_ij)
             const r1 = maxC1 > 0 ? item.c1_cpu / maxC1 : 0;
             const r2 = maxC2 > 0 ? item.c2_gpu / maxC2 : 0;
             const r3 = maxC3 > 0 ? item.c3_ram / maxC3 : 0;
             const r4 = maxC4 > 0 ? item.c4_storage / maxC4 : 0;
-            // Normalisasi Cost: r_ij = Min(x_ij) / x_ij
             const r5 = item.c5_price > 0 ? minC5 / item.c5_price : 0;
 
-            // Nilai Preferensi Akhir: V_i = Σ (w_j × r_ij)
             const vi =
                 weights.c1 * r1 +
                 weights.c2 * r2 +
@@ -479,17 +497,18 @@ function updateRecommendation() {
         <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C1 CPU</span><strong class="text-cyan-400">${Math.round(w.c1 * 100)}%</strong></div>
         <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C2 GPU</span><strong class="text-emerald-400">${Math.round(w.c2 * 100)}%</strong></div>
         <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C3 RAM</span><strong class="text-purple-400">${Math.round(w.c3 * 100)}%</strong></div>
-        <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C4 SSD</span><strong class="text-amber-400">${Math.round(w.c4 * 100)}%</strong></div>
+        <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C4 ROM</span><strong class="text-amber-400">${Math.round(w.c4 * 100)}%</strong></div>
         <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C5 Harga</span><strong class="text-rose-400">${Math.round(w.c5 * 100)}%</strong></div>
     `;
 
-    if (catalogDB.length === 0) return;
+    const categoryItems = catalogDB.filter((item) => item.type === currentRecCategory);
+    if (categoryItems.length === 0) return;
 
-    let candidates = catalogDB.filter((l) => l.price <= budgetRupiah);
+    let candidates = categoryItems.filter((l) => l.price <= budgetRupiah);
     let outOfBudgetNote = "";
     if (candidates.length === 0) {
-        candidates = [...catalogDB].sort((a, b) => a.price - b.price).slice(0, 5);
-        outOfBudgetNote = `<span class="text-xs text-amber-400 block mt-1">* Menampilkan 5 opsi laptop terdekat karena anggaran di bawah harga minimum katalog.</span>`;
+        candidates = [...categoryItems].sort((a, b) => a.price - b.price).slice(0, 5);
+        outOfBudgetNote = `<span class="text-xs text-amber-400 block mt-1">* Menampilkan 5 opsi ${currentRecCategory} terdekat karena anggaran di bawah harga minimum katalog.</span>`;
     }
 
     const rankedList = calculateSAWRanking(candidates, w);
@@ -500,8 +519,8 @@ function updateRecommendation() {
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${bestMatch.type}</span>
                     ${getTierBadgeHTML(bestMatch.tier)}
-                    <span class="text-xs font-mono text-slate-400">Profil: ${profile.label}</span>
                 </div>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">${bestMatch.name}</h3>
                 ${outOfBudgetNote}
@@ -514,24 +533,23 @@ function updateRecommendation() {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
             <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
-            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; SSD</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-400">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-400">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
         </div>
         <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-slate-400">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-400 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="quickCompare('${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30">Komparasi Side-by-Side</button>
+                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30">Komparasi Side-by-Side</button>
                 <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl">Catat ke Inventaris</button>
             </div>
         </div>
     `;
 
-    // Render Tabel Peringkat SAW Lengkap
     document.getElementById("saw-ranking-table").innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-900 border-b border-slate-800 text-slate-400">
                     <th class="py-2.5 px-3">Rank</th>
-                    <th class="py-2.5 px-3">Model Laptop</th>
+                    <th class="py-2.5 px-3">Model Perangkat</th>
                     <th class="py-2.5 px-3">Segmen</th>
                     <th class="py-2.5 px-3 font-mono">C1 (CPU)</th>
                     <th class="py-2.5 px-3 font-mono">C2 (GPU)</th>
@@ -553,7 +571,7 @@ function updateRecommendation() {
                         <td class="py-2.5 px-3 font-mono text-slate-300">${formatRupiah(item.c5_price)}</td>
                         <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">${item.sawScore}</td>
                         <td class="py-2.5 px-3 text-right">
-                            <button onclick="quickCompare('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 transition-colors">Bandingkan</button>
+                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 transition-colors">Bandingkan</button>
                         </td>
                     </tr>
                 `).join("")}
@@ -563,25 +581,38 @@ function updateRecommendation() {
     if (window.lucide) lucide.createIcons();
 }
 
-// ==================== MODUL 3: KOMPARASI PERANGKAT (BB-03) ====================
-function quickCompare(id) {
+// ==================== MODUL 3: KOMPARASI PERANGKAT (LAPTOP, HP, PC) ====================
+function quickCompare(type, id) {
     switchTab("benchmark");
-    populateComparisonDropdowns(false);
+    setBenchmarkCategory(type || "Laptop");
     document.getElementById("select-hw-a").value = id;
     renderComparison();
 }
 
 function setCompareCount(count) {
     currentCompareCount = count;
-    document.getElementById("btn-comp-2").className = count === 2 ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
-    document.getElementById("btn-comp-3").className = count === 3 ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
+    document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
+    document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
     document.getElementById("comp-selectors-grid").className = count === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-4 items-end" : "grid grid-cols-1 md:grid-cols-3 gap-4 items-end";
     document.getElementById("selector-c-wrapper").classList.toggle("hidden", count === 2);
     renderComparison();
 }
 
-function getMergedComparableItems() {
-    const catItems = catalogDB.map((item) => ({ ...item, source: "Katalog" }));
+function setBenchmarkCategory(cat) {
+    currentBenchCat = cat;
+    ["laptop", "hp", "pc"].forEach((k) => {
+        const btn = document.getElementById(`bench-cat-${k}`);
+        if (btn) btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
+    });
+    const activeBtn = document.getElementById(`bench-cat-${cat.toLowerCase()}`);
+    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950";
+    populateComparisonDropdowns(true);
+}
+
+function getMergedComparableItems(cat) {
+    const catItems = catalogDB.filter((item) => item.type === cat).map((item) => ({ ...item, source: "Katalog" }));
+    if (cat !== "Laptop") return catItems;
+
     const invItems = inventoryDB.map((inv) => {
         const perf = Number(inv.skor_performa) || 65;
         const eff = Number(inv.skor_efisiensi) || 80;
@@ -596,6 +627,7 @@ function getMergedComparableItems() {
             id: `inv-${inv.id}`,
             name: inv.nama_perangkat,
             brand: "Aset Inventaris",
+            type: "Laptop",
             tier: perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End",
             cpu: inv.prosesor_chipset,
             gpu: inv.gpu_grafis,
@@ -622,7 +654,7 @@ function getMergedComparableItems() {
 }
 
 function populateComparisonDropdowns(resetSelection = true) {
-    const items = getMergedComparableItems();
+    const items = getMergedComparableItems(currentBenchCat);
     const selA = document.getElementById("select-hw-a");
     const selB = document.getElementById("select-hw-b");
     const selC = document.getElementById("select-hw-c");
@@ -646,7 +678,7 @@ function populateComparisonDropdowns(resetSelection = true) {
 }
 
 function renderComparison() {
-    const items = getMergedComparableItems();
+    const items = getMergedComparableItems(currentBenchCat);
     if (items.length === 0) return;
 
     const hwA = items.find((i) => i.id === document.getElementById("select-hw-a").value) || items[0];
@@ -696,7 +728,7 @@ function renderComparison() {
 
     const specRows = [
         { label: "Segmen Kelas", getVal: (d) => getTierBadgeHTML(d.tier) },
-        { label: "Prosesor (CPU)", getVal: (d) => d.cpu },
+        { label: "Prosesor / Chipset (CPU)", getVal: (d) => d.cpu },
         { label: "Skor Benchmark CPU (C1)", getVal: (d) => `<span class="font-mono text-cyan-300">${d.c1_cpu.toLocaleString("id-ID")} pts</span>` },
         { label: "Kartu Grafis (GPU)", getVal: (d) => d.gpu },
         { label: "Skor Benchmark GPU (C2)", getVal: (d) => `<span class="font-mono text-emerald-300">${d.c2_gpu.toLocaleString("id-ID")} pts</span>` },
@@ -712,14 +744,14 @@ function renderComparison() {
     `;
 }
 
-// ==================== MODUL 4: MANAJEMEN INVENTARIS ASET (BB-04) ====================
+// ==================== MODUL 4: MANAJEMEN INVENTARIS ASET ====================
 async function addCatalogToInventory(rawId) {
     if (!requireAdminAccess()) return;
     const hw = catalogDB.find((item) => item.rawId === rawId);
     if (!hw) return;
 
     const payload = {
-        kode_aset: `INV-LPT-${String(inventoryDB.length + 1).padStart(3, "0")}`,
+        kode_aset: `INV-AST-${String(inventoryDB.length + 1).padStart(3, "0")}`,
         nama_perangkat: hw.name,
         pemilik_divisi: "Gudang Lab Informatika",
         kondisi: "Tersedia",
@@ -727,14 +759,14 @@ async function addCatalogToInventory(rawId) {
         gpu_grafis: hw.gpu,
         ram_gb: hw.ramGb,
         storage_gb: hw.storageGb,
-        tipe_storage: "NVMe SSD",
+        tipe_storage: hw.type === "HP" ? "UFS Storage" : "NVMe SSD",
         layar_display: hw.display,
         sistem_pendingin: "Pengadaan 2026 • Kondisi Baru",
         baterai_daya: hw.battery,
         harga_beli_idr: hw.price,
         skor_performa: hw.overallScore,
         skor_efisiensi: hw.efficiency,
-        catatan_aset: `Tercatat dari katalog (${hw.tier})`
+        catatan_aset: `Tercatat dari katalog ${hw.type} (${hw.tier})`
     };
 
     try {
@@ -762,7 +794,7 @@ function toggleInventoryCompare(invId, checkboxEl) {
     else {
         if (selectedInventoryIds.length >= 3) {
             checkboxEl.checked = false;
-            showToast("Maksimal 3 laptop dapat dipilih!", "warning");
+            showToast("Maksimal 3 perangkat dapat dipilih!", "warning");
             return;
         }
         selectedInventoryIds.push(invId);
@@ -792,10 +824,11 @@ function clearInventorySelection() {
 
 function compareSelectedInventoryLaptops() {
     if (selectedInventoryIds.length < 2) {
-        showToast("Centang minimal 2 laptop untuk dibandingkan!", "warning");
+        showToast("Centang minimal 2 perangkat untuk dibandingkan!", "warning");
         return;
     }
     switchTab("benchmark");
+    setBenchmarkCategory("Laptop");
     setCompareCount(selectedInventoryIds.length);
     document.getElementById("select-hw-a").value = `inv-${selectedInventoryIds[0]}`;
     document.getElementById("select-hw-b").value = `inv-${selectedInventoryIds[1]}`;
@@ -840,7 +873,7 @@ function renderInventoryTable(globalQuery = null) {
                 <td class="py-3 px-3 text-xs text-slate-200 font-medium">${item.pemilik_divisi}</td>
                 <td class="py-3 px-3 text-xs text-slate-400 max-w-[180px] truncate" title="${item.catatan_aset || '-'}">${item.catatan_aset || "-"}</td>
                 <td class="py-3 px-3 text-right whitespace-nowrap">
-                    <button onclick="quickCompare('inv-${item.id}')" class="p-1.5 rounded-lg bg-slate-800 text-purple-400 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
+                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-1.5 rounded-lg bg-slate-800 text-purple-400 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
                     <button onclick="openEditAssetModal(${item.id})" class="p-1.5 rounded-lg bg-slate-800 text-cyan-400 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
                     <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-slate-800 text-rose-400" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </td>
@@ -918,7 +951,7 @@ async function deleteAsset(id) {
 
 function populateQuickFillDropdown() {
     const sel = document.getElementById("quick-fill-catalog");
-    sel.innerHTML = `<option value="">-- Pilih template laptop katalog --</option>` + catalogDB.map((l) => `<option value="${l.rawId}">[${l.tier}] ${l.name}</option>`).join("");
+    sel.innerHTML = `<option value="">-- Pilih template perangkat katalog --</option>` + catalogDB.map((l) => `<option value="${l.rawId}">[${l.type} • ${l.tier}] ${l.name}</option>`).join("");
 }
 
 function applyQuickFillCatalog(rawId) {
@@ -937,7 +970,7 @@ function applyQuickFillCatalog(rawId) {
 function openAddModal() {
     if (!requireAdminAccess()) return;
     document.getElementById("asset-form").reset();
-    document.getElementById("input-asset-code").value = `INV-LPT-${String(inventoryDB.length + 1).padStart(3, "0")}`;
+    document.getElementById("input-asset-code").value = `INV-AST-${String(inventoryDB.length + 1).padStart(3, "0")}`;
     populateQuickFillDropdown();
     document.getElementById("asset-modal").classList.remove("hidden");
     document.getElementById("asset-modal").classList.add("flex");

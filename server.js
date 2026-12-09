@@ -34,16 +34,15 @@ app.get("/api/health", async (req, res) => {
     }
 });
 
-// ==================== API KATALOG PERANGKAT (FOKUS LAPTOP) ====================
+// ==================== API KATALOG PERANGKAT (LAPTOP, HP, PC) ====================
 app.get("/api/perangkat", async (req, res) => {
     try {
         const { kategori, tier, max_harga, q } = req.query;
-        // Sesuai Bab 1.5 Ruang Lingkup: difokuskan pada perangkat laptop
-        let sql = "SELECT * FROM perangkat WHERE kategori = 'Laptop'";
+        let sql = "SELECT * FROM perangkat WHERE 1=1";
         const params = [];
 
-        if (kategori && kategori !== "ALL" && kategori !== "Laptop") {
-            sql = "SELECT * FROM perangkat WHERE kategori = ?";
+        if (kategori && kategori !== "ALL") {
+            sql += " AND kategori = ?";
             params.push(kategori);
         }
 
@@ -145,7 +144,6 @@ app.post("/api/inventaris", async (req, res) => {
     }
 });
 
-// Update Status, Alokasi Pemegang, atau Riwayat Upgrade/Servis Aset
 app.put("/api/inventaris/:id", async (req, res) => {
     try {
         const { kondisi, pemilik_divisi, ram_gb, storage_gb, catatan_aset } = req.body;
