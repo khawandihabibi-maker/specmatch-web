@@ -282,7 +282,7 @@ function switchTab(tabName) {
     }
 
     const titles = {
-        dashboard: ["Katalog Perangkat & Benchmark Hub", "Katalog Laptop, Smartphone (HP), dan PC Desktop dalam segmen High-End, Mid-Range, dan Low-End."],
+        dashboard: ["SpecMatch — Katalog Perangkat", "Katalog Laptop, Smartphone (HP), dan PC Desktop dalam segmen High-End, Mid-Range, dan Low-End."],
         rekomendasi: ["Sistem Rekomendasi Metode SAW", "Pemeringkatan Laptop, Smartphone & PC berbasis normalisasi matriks 5 kriteria (CPU, GPU, RAM, Storage, Harga)."],
         benchmark: ["Komparasi Perangkat (Side-by-Side)", "Perbandingan matriks spesifikasi teknis, selisih skor benchmark, dan rasio price-to-performance."],
         inventaris: ["Manajemen Inventaris Aset Perangkat Keras", "Pelacakan status ketersediaan (Tersedia, Digunakan, Dalam Perbaikan, Rusak) & riwayat pemeliharaan."]
