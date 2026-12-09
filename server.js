@@ -28,27 +28,32 @@ const pool = mysql.createPool({
 app.get("/api/health", async (req, res) => {
     try {
         await pool.query("SELECT 1");
-        res.json({ status: "ONLINE", database: process.env.DB_NAME });
+        res.json({ status: "ONLINE", database: process.env.DB_NAME || "db_specmatch" });
     } catch (err) {
         res.status(500).json({ status: "OFFLINE", error: err.message });
     }
 });
 
-// ==================== API KATALOG PERANGKAT ====================
+// ==================== API KATALOG PERANGKAT (FOKUS LAPTOP) ====================
 app.get("/api/perangkat", async (req, res) => {
     try {
         const { kategori, tier, max_harga, q } = req.query;
-        let sql = "SELECT * FROM perangkat WHERE 1=1";
+        // Sesuai Bab 1.5 Ruang Lingkup: difokuskan pada perangkat laptop
+        let sql = "SELECT * FROM perangkat WHERE kategori = 'Laptop'";
         const params = [];
 
-        if (kategori && kategori !== "ALL") {
-            sql += " AND kategori = ?";
+        if (kategori && kategori !== "ALL" && kategori !== "Laptop") {
+            sql = "SELECT * FROM perangkat WHERE kategori = ?";
             params.push(kategori);
         }
 
         if (tier && tier !== "ALL") {
-            sql += " AND tier = ?";
-            params.push(tier);
+            if (tier === "Low-End" || tier === "Entry-Level") {
+                sql += " AND (tier = 'Low-End' OR tier = 'Entry-Level')";
+            } else {
+                sql += " AND tier = ?";
+                params.push(tier);
+            }
         }
 
         if (max_harga && !isNaN(max_harga) && Number(max_harga) > 0) {
@@ -112,8 +117,8 @@ app.post("/api/inventaris", async (req, res) => {
         const [result] = await pool.query(sql, [
             kode_aset,
             nama_perangkat,
-            pemilik_divisi,
-            kondisi || "Optimal",
+            pemilik_divisi || "Gudang Lab TI",
+            kondisi || "Tersedia",
             prosesor_chipset,
             gpu_grafis,
             Number(ram_gb) || 8,
@@ -140,6 +145,46 @@ app.post("/api/inventaris", async (req, res) => {
     }
 });
 
+// Update Status, Alokasi Pemegang, atau Riwayat Upgrade/Servis Aset
+app.put("/api/inventaris/:id", async (req, res) => {
+    try {
+        const { kondisi, pemilik_divisi, ram_gb, storage_gb, catatan_aset } = req.body;
+        const fields = [];
+        const params = [];
+
+        if (kondisi !== undefined) {
+            fields.push("kondisi = ?");
+            params.push(kondisi);
+        }
+        if (pemilik_divisi !== undefined) {
+            fields.push("pemilik_divisi = ?");
+            params.push(pemilik_divisi);
+        }
+        if (ram_gb !== undefined) {
+            fields.push("ram_gb = ?");
+            params.push(Number(ram_gb));
+        }
+        if (storage_gb !== undefined) {
+            fields.push("storage_gb = ?");
+            params.push(Number(storage_gb));
+        }
+        if (catatan_aset !== undefined) {
+            fields.push("catatan_aset = ?");
+            params.push(catatan_aset);
+        }
+
+        if (fields.length === 0) {
+            return res.status(400).json({ success: false, message: "Tidak ada data yang diperbarui" });
+        }
+
+        params.push(req.params.id);
+        await pool.query(`UPDATE inventaris_aset SET ${fields.join(", ")} WHERE id = ?`, params);
+        res.json({ success: true, message: "Data inventaris aset berhasil diperbarui" });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
 app.delete("/api/inventaris/:id", async (req, res) => {
     try {
         await pool.query("DELETE FROM inventaris_aset WHERE id = ?", [req.params.id]);
@@ -150,5 +195,5 @@ app.delete("/api/inventaris/:id", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`[SpecMatch Server] Berjalan di http://localhost:${PORT}`);
+    console.log(`[Hardware & Benchmark Hub] Server berjalan di http://localhost:${PORT}`);
 });

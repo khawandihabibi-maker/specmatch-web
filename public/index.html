@@ -4,16 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SpecMatch ID - Sistem Rekomendasi & Manajemen Perangkat Keras</title>
-    <!-- Tailwind CSS CDN -->
+    <title>Hardware &amp; Benchmark Hub — Sistem Rekomendasi &amp; Manajemen Perangkat Keras</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
         rel="stylesheet">
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         tailwind.config = {
@@ -85,7 +81,7 @@
                 <i data-lucide="git-compare" class="w-5 h-5"></i>
             </div>
             <div>
-                <p class="text-xs font-bold text-white">Perbandingan Laptop Inventaris</p>
+                <p class="text-xs font-bold text-white">Komparasi Aset Laptop Terpilih</p>
                 <p id="inv-selected-names" class="text-[11px] text-slate-400 max-w-xs sm:max-w-md truncate">0 laptop
                     dipilih</p>
             </div>
@@ -97,7 +93,7 @@
             </button>
             <button onclick="compareSelectedInventoryLaptops()" id="btn-trigger-inv-compare"
                 class="flex items-center gap-1.5 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25 transition-all">
-                <span>Bandingkan Laptop Terpilih (<span id="inv-selected-count">0</span>/3)</span>
+                <span>Bandingkan (<span id="inv-selected-count">0</span>/3)</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
         </div>
@@ -111,9 +107,9 @@
                 <i data-lucide="cpu" class="w-6 h-6 text-slate-950"></i>
             </div>
             <div>
-                <h1 class="font-bold text-lg tracking-tight text-white">Spec<span class="text-cyan-400">Match</span>
-                </h1>
-                <p class="text-[10px] text-slate-400 uppercase tracking-widest">Sistem &amp; Benchmark</p>
+                <h1 class="font-bold text-base tracking-tight text-white">Hardware &amp; <span
+                        class="text-cyan-400">Benchmark Hub</span></h1>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest">SpecMatch • Kelompok 9</p>
             </div>
         </div>
         <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
@@ -126,16 +122,17 @@
         class="hidden lg:flex flex-col w-72 bg-cardbg/95 border-r border-slate-800/80 p-5 justify-between fixed lg:sticky top-0 h-screen z-40 transition-all">
         <div>
             <!-- Logo Brand -->
-            <div class="flex items-center justify-between mb-8 px-2">
+            <div class="flex items-center justify-between mb-7 px-2">
                 <div class="flex items-center gap-3">
                     <div
                         class="p-2.5 bg-gradient-to-br from-cyan-400 to-emerald-500 rounded-xl shadow-lg shadow-cyan-500/20">
                         <i data-lucide="cpu" class="w-6 h-6 text-slate-950 stroke-[2.5]"></i>
                     </div>
                     <div>
-                        <h1 class="font-extrabold text-xl tracking-tight text-white">Spec<span
-                                class="text-cyan-400">Match</span></h1>
-                        <span class="text-xs text-emerald-400 font-mono">v3.0 • Enterprise Pro</span>
+                        <h1 class="font-extrabold text-lg leading-tight tracking-tight text-white">Hardware &amp;
+                            <span class="text-cyan-400">Benchmark Hub</span>
+                        </h1>
+                        <span class="text-[11px] text-emerald-400 font-mono">SpecMatch • SAW Engine</span>
                     </div>
                 </div>
                 <button id="close-mobile-menu" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
@@ -143,32 +140,47 @@
                 </button>
             </div>
 
+            <!-- Role Switcher (Use Case: Pengguna Umum vs Administrator) -->
+            <div class="mb-6 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Peran Akses</span>
+                    <span id="role-badge"
+                        class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">Pengguna
+                        Umum</span>
+                </div>
+                <button onclick="toggleAdminMode()" id="btn-role-toggle"
+                    class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30 transition-all">
+                    <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                    <span id="role-btn-label">Login Administrator</span>
+                </button>
+            </div>
+
             <!-- Navigation Menu -->
             <nav class="space-y-1.5">
-                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Menu Utama</p>
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Modul Sistem</p>
 
                 <button onclick="switchTab('dashboard')" id="nav-dashboard"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-                    <span>Dashboard &amp; Katalog</span>
+                    <span>Katalog Laptop &amp; Hub</span>
                 </button>
 
                 <button onclick="switchTab('rekomendasi')" id="nav-rekomendasi"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
                     <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    <span>Rekomendasi PC &amp; Laptop</span>
+                    <span>Sistem Rekomendasi SAW</span>
                 </button>
 
                 <button onclick="switchTab('benchmark')" id="nav-benchmark"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
                     <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                    <span>Benchmark &amp; Komparasi</span>
+                    <span>Komparasi Perangkat</span>
                 </button>
 
                 <button onclick="switchTab('inventaris')" id="nav-inventaris"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
                     <i data-lucide="server" class="w-5 h-5"></i>
-                    <span>Manajemen Inventaris</span>
+                    <span>Manajemen Inventaris Aset</span>
                 </button>
             </nav>
         </div>
@@ -176,13 +188,13 @@
         <!-- System Status Widget -->
         <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-400">Database MySQL</span>
+                <span class="text-xs font-medium text-slate-400">Basis Data Cloud</span>
                 <span id="db-status-badge" class="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Tersinkron
                 </span>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed">Katalog Laptop (High, Mid, Low), HP, PC &amp; Inventaris
-                terhubung langsung ke <code>db_specmatch</code>.</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Sistem Rekomendasi &amp; Manajemen Perangkat Keras —
+                Kelompok 9 RPL.</p>
         </div>
     </aside>
 
@@ -192,62 +204,63 @@
         <!-- Top Bar Header & Search -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
             <div>
-                <h2 id="page-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Dashboard &amp;
-                    Katalog Perangkat</h2>
-                <p id="page-subtitle" class="text-sm text-slate-400 mt-1">Katalog lengkap Laptop (High-End, Mid-Range,
-                    Low-End), Smartphone, dan PC dengan skor benchmark.</p>
+                <h2 id="page-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Katalog Laptop
+                    &amp;
+                    Benchmark Hub</h2>
+                <p id="page-subtitle" class="text-sm text-slate-400 mt-1">Klasifikasi segmen High-End, Mid-Range, dan
+                    Low-End dengan skor benchmark sintetis terpadu.</p>
             </div>
             <div class="flex items-center gap-3">
                 <div class="relative w-full md:w-80">
                     <i data-lucide="search"
                         class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)"
-                        placeholder="Cari Laptop, Tier, CPU, GPU, RAM..."
+                        placeholder="Cari laptop, segmen, CPU, GPU..."
                         class="w-full bg-slate-900 border border-slate-800 text-sm text-slate-200 rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-cyan-500 transition-colors">
                 </div>
                 <button onclick="openAddModal()"
                     class="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-cyan-500/20 transition-all shrink-0">
                     <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-                    <span class="hidden sm:inline">Tambah Aset</span>
+                    <span class="hidden sm:inline">Input Aset</span>
                 </button>
             </div>
         </div>
 
-        <!-- Quick Stats Cards -->
+        <!-- Quick Stats Cards (Rekapitulasi Inventaris Real-Time Bab 3.3.3) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Perangkat Aset</p>
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Unit Inventaris</p>
                     <h3 id="stat-total-devices" class="text-2xl font-bold text-white mt-1">0 Unit</h3>
                     <span id="stat-laptop-count" class="text-xs text-emerald-400 flex items-center gap-1 mt-1">
-                        <i data-lucide="laptop" class="w-3.5 h-3.5"></i> 0 Unit dalam inventaris
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 0 Tersedia • 0 Digunakan
                     </span>
                 </div>
                 <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-cyan-400">
-                    <i data-lucide="hard-drive" class="w-6 h-6"></i>
+                    <i data-lucide="laptop" class="w-6 h-6"></i>
                 </div>
             </div>
 
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Rata-rata Skor Inventaris</p>
-                    <h3 id="stat-avg-score" class="text-2xl font-bold text-white mt-1">0 <span
-                            class="text-xs font-normal text-slate-400">/ 100</span></h3>
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Rekap Segmen Aset</p>
+                    <h3 id="stat-segment-summary" class="text-base font-bold text-white mt-1.5 font-mono">0 High • 0 Mid
+                        • 0 Low</h3>
                     <span class="text-xs text-cyan-400 flex items-center gap-1 mt-1">
-                        <i data-lucide="zap" class="w-3.5 h-3.5"></i> Indeks Performa Gabungan
+                        <i data-lucide="layers" class="w-3.5 h-3.5"></i> Distribusi Kelas Performa
                     </span>
                 </div>
                 <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
-                    <i data-lucide="gauge" class="w-6 h-6"></i>
+                    <i data-lucide="pie-chart" class="w-6 h-6"></i>
                 </div>
             </div>
 
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Perlu Upgrade / Maint.</p>
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Dalam Perbaikan / Rusak</p>
                     <h3 id="stat-maintenance" class="text-2xl font-bold text-amber-400 mt-1">0 Unit</h3>
                     <span class="text-xs text-slate-400 flex items-center gap-1 mt-1">
-                        <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Memerlukan pengecekan
+                        <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Pelacakan status operasional
                     </span>
                 </div>
                 <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400">
@@ -257,10 +270,10 @@
 
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Estimasi Nilai Aset</p>
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Valuasi Aset</p>
                     <h3 id="stat-total-value" class="text-xl font-bold text-white mt-1 font-mono">Rp 0</h3>
                     <span class="text-xs text-emerald-400 flex items-center gap-1 mt-1">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Valuasi inventaris aktif
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Tercatat di basis data
                     </span>
                 </div>
                 <div class="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-400">
@@ -270,57 +283,40 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 0: DASHBOARD & KATALOG PERANGKAT KERAS                            -->
+        <!-- TAB 0: KATALOG LAPTOP BERTINGKAT (HIGH-END, MID-RANGE, LOW-END)       -->
         <!-- ===================================================================== -->
         <section id="tab-dashboard" class="tab-content space-y-5">
             <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                            <i data-lucide="layers" class="w-5 h-5 text-cyan-400"></i> Katalog Laptop &amp; Perangkat
-                            Benchmark
+                            <i data-lucide="layers" class="w-5 h-5 text-cyan-400"></i> Katalog Laptop Terklasifikasi
+                            (Tabel 3.1)
                         </h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Filter berdasarkan jenis perangkat, kelas performa
-                            (Tier), atau cari spesifikasi spesifik.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Filter perangkat laptop berdasarkan segmen kelas
+                            performa atau cari spesifikasi CPU, GPU, dan RAM.</p>
                     </div>
 
-                    <!-- Category Filters -->
-                    <div class="flex flex-wrap items-center gap-2" id="catalog-filters">
-                        <button onclick="filterCatalog('ALL', this)"
-                            class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition-all">Semua
-                            Perangkat</button>
-                        <button onclick="filterCatalog('Laptop', this)"
-                            class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center gap-1.5 transition-all">
-                            <i data-lucide="laptop" class="w-3.5 h-3.5"></i> Laptop
-                        </button>
-                        <button onclick="filterCatalog('HP', this)"
-                            class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Smartphone
-                            (HP)</button>
-                        <button onclick="filterCatalog('PC', this)"
-                            class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">PC
-                            Desktop</button>
+                    <!-- Segment Filter Buttons (BB-01) -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="filterTier('ALL', this)"
+                            class="tier-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition-all">Semua
+                            Segmen</button>
+                        <button onclick="filterTier('High-End', this)"
+                            class="tier-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition-all">High-End
+                            (Workstation/AI)</button>
+                        <button onclick="filterTier('Mid-Range', this)"
+                            class="tier-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-all">Mid-Range
+                            (Coding/Desain)</button>
+                        <button onclick="filterTier('Low-End', this)"
+                            class="tier-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all">Low-End
+                            (Office/Kuliah)</button>
                     </div>
                 </div>
 
-                <!-- Tier Filter Bar -->
-                <div id="tier-filter-bar"
-                    class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-medium text-slate-400 mr-1">Filter Tier Kelas:</span>
-                        <button onclick="filterTier('ALL', this)"
-                            class="tier-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-700 text-white border border-slate-600 ring-2 ring-white/60">Semua
-                            Tier</button>
-                        <button onclick="filterTier('High-End', this)"
-                            class="tier-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/30 hover:bg-purple-500/20">High-End
-                            (Flagship)</button>
-                        <button onclick="filterTier('Mid-Range', this)"
-                            class="tier-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20">Mid-Range
-                            (Sweet Spot)</button>
-                        <button onclick="filterTier('Entry-Level', this)"
-                            class="tier-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20">Low-End
-                            (Entry / Budget)</button>
-                    </div>
-                    <span id="catalog-count-label" class="text-xs font-mono text-slate-400">Memuat data...</span>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-800/80 text-xs text-slate-400">
+                    <span>Objek Penelitian: Perangkat Laptop dengan Skor Benchmark CPU &amp; GPU Sintetis</span>
+                    <span id="catalog-count-label" class="font-mono text-cyan-400">Memuat data...</span>
                 </div>
             </div>
 
@@ -329,140 +325,114 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 1: REKOMENDASI PC BUILDER & REKOMENDASI LAPTOP DETAIL             -->
+        <!-- TAB 1: SISTEM REKOMENDASI METODE SIMPLE ADDITIVE WEIGHTING (SAW)      -->
         <!-- ===================================================================== -->
         <section id="tab-rekomendasi" class="tab-content hidden space-y-6">
-            <!-- Mode Switcher -->
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 w-fit">
-                    <button type="button" onclick="switchRecMode('laptop')" id="rec-mode-laptop"
-                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition-all">
-                        <i data-lucide="laptop" class="w-4 h-4"></i> Rekomendasi Laptop (Detail)
-                    </button>
-                    <button type="button" onclick="switchRecMode('pc')" id="rec-mode-pc"
-                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">
-                        <i data-lucide="cpu" class="w-4 h-4"></i> Rakitan PC Desktop
-                    </button>
-                </div>
-                <span class="text-xs text-slate-400 bg-slate-900/80 border border-slate-800 px-3.5 py-2 rounded-xl">
-                    Kalkulasi otomatis berbasis skor benchmark Cinebench R23, 3DMark Time Spy &amp; harga pasar
-                    Indonesia
-                </span>
-            </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
                 <!-- Control Panel (Left 4 cols) -->
                 <div class="lg:col-span-4 glass-panel rounded-2xl p-6 space-y-6 h-fit">
                     <div>
                         <span
-                            class="px-2.5 py-1 text-xs font-semibold bg-cyan-500/15 text-cyan-400 rounded-md border border-cyan-500/30">AI
-                            Hardware Advisor v3</span>
-                        <h3 class="text-xl font-bold text-white mt-3">Parameter Kebutuhan</h3>
-                        <p id="rec-advisor-sub" class="text-xs text-slate-400 mt-1">Pilih skenario beban kerja dan batas
-                            anggaran (Rp 5 Juta – Rp 65 Juta) untuk menemukan laptop terbaik.</p>
+                            class="px-2.5 py-1 text-xs font-semibold bg-cyan-500/15 text-cyan-400 rounded-md border border-cyan-500/30">Metode
+                            SAW • 5 Kriteria (Tabel 3.3)</span>
+                        <h3 class="text-xl font-bold text-white mt-3">Profil Kebutuhan &amp; Anggaran</h3>
+                        <p class="text-xs text-slate-400 mt-1">Sistem menghitung normalisasi kriteria C1–C5 untuk
+                            menghasilkan peringkat nilai preferensi (V<sub>i</sub>) tertinggi.</p>
                     </div>
 
-                    <!-- Kategori Penggunaan (5 Pilihan Lengkap) -->
+                    <!-- 4 Profil Kebutuhan Sesuai Bab 3.3.2 -->
                     <div class="space-y-2">
-                        <label class="text-sm font-medium text-slate-300 block">1. Skenario Beban Kerja Utama</label>
-                        <div class="space-y-2" id="usecase-options">
-                            <button type="button" onclick="selectUseCase('gaming')" data-case="gaming"
-                                class="usecase-btn w-full p-3 rounded-xl border border-cyan-500 bg-cyan-500/10 text-left transition-all">
+                        <label class="text-sm font-medium text-slate-300 block">1. Pilih Profil Kebutuhan</label>
+                        <div class="space-y-2.5" id="usecase-options">
+                            <button type="button" onclick="selectUseCase('office')" data-case="office"
+                                class="usecase-btn w-full p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="flex items-center gap-2 text-slate-200 font-semibold text-xs sm:text-sm">
+                                        <i data-lucide="briefcase" class="w-4 h-4 text-sky-400"></i> Office / Kuliah
+                                    </span>
+                                    <span
+                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">Low–Mid</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1">Prioritas efisiensi biaya (C5: 40%), CPU
+                                    harian (C1: 25%), RAM &amp; Storage (30%)</p>
+                            </button>
+
+                            <button type="button" onclick="selectUseCase('programming')" data-case="programming"
+                                class="usecase-btn w-full p-3.5 rounded-xl border border-cyan-500 bg-cyan-500/10 text-left transition-all">
                                 <div class="flex items-center justify-between">
                                     <span
                                         class="flex items-center gap-2 text-cyan-400 font-semibold text-xs sm:text-sm">
-                                        <i data-lucide="gamepad-2" class="w-4 h-4"></i> Gaming Berat &amp; AAA
-                                        (High/Ultra)
+                                        <i data-lucide="code-2" class="w-4 h-4"></i> Programming &amp; Software Dev
                                     </span>
                                     <span
-                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">GPU
-                                        / TGP</span>
+                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">CPU
+                                        + RAM</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Prioritas GPU RTX seri tinggi, TGP maksimal
-                                    &amp; layar refresh rate tinggi</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Prioritas skor CPU (C1: 35%), RAM
+                                    multitasking
+                                    (C3: 25%), Storage (C4: 15%), Harga (C5: 15%)</p>
                             </button>
 
-                            <button type="button" onclick="selectUseCase('rendering')" data-case="rendering"
-                                class="usecase-btn w-full p-3 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
+                            <button type="button" onclick="selectUseCase('design')" data-case="design"
+                                class="usecase-btn w-full p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
                                 <div class="flex items-center justify-between">
                                     <span
                                         class="flex items-center gap-2 text-slate-200 font-semibold text-xs sm:text-sm">
-                                        <i data-lucide="video" class="w-4 h-4 text-emerald-400"></i> Video Editing, 3D
-                                        Render &amp; Desain
+                                        <i data-lucide="palette" class="w-4 h-4 text-emerald-400"></i> Desain / Video
+                                        Editing
                                     </span>
                                     <span
-                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Color/VRAM</span>
+                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">CPU
+                                        + GPU</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Layar 100% sRGB/DCI-P3 akurat, CPU multi-core
-                                    &amp; akselerasi CUDA/Metal</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Prioritas skor GPU (C2: 30%), skor CPU (C1:
+                                    30%), RAM (C3: 20%), Storage (C4: 10%)</p>
                             </button>
 
-                            <button type="button" onclick="selectUseCase('ai')" data-case="ai"
-                                class="usecase-btn w-full p-3 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
+                            <button type="button" onclick="selectUseCase('gaming_ai')" data-case="gaming_ai"
+                                class="usecase-btn w-full p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
                                 <div class="flex items-center justify-between">
                                     <span
                                         class="flex items-center gap-2 text-slate-200 font-semibold text-xs sm:text-sm">
-                                        <i data-lucide="brain-circuit" class="w-4 h-4 text-purple-400"></i> AI, Data
-                                        Science &amp; Machine Learning
+                                        <i data-lucide="brain-circuit" class="w-4 h-4 text-purple-400"></i> Gaming / AI
+                                        &amp; 3D Render
                                     </span>
                                     <span
-                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">NPU
-                                        / RAM</span>
+                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">GPU
+                                        Max</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Kapasitas RAM/Unified Memory besar &amp;
-                                    Tensor/Neural Cores untuk LLM</p>
-                            </button>
-
-                            <button type="button" onclick="selectUseCase('coding')" data-case="coding"
-                                class="usecase-btn w-full p-3 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
-                                <div class="flex items-center justify-between">
-                                    <span
-                                        class="flex items-center gap-2 text-slate-200 font-semibold text-xs sm:text-sm">
-                                        <i data-lucide="code-2" class="w-4 h-4 text-amber-400"></i> Coding, Mahasiswa IT
-                                        &amp; Multitasking
-                                    </span>
-                                    <span
-                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">CPU
-                                        / SSD</span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Kompilasi cepat, Docker/VM lancar, keyboard
-                                    nyaman &amp; baterai awet</p>
-                            </button>
-
-                            <button type="button" onclick="selectUseCase('office')" data-case="office"
-                                class="usecase-btn w-full p-3 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
-                                <div class="flex items-center justify-between">
-                                    <span
-                                        class="flex items-center gap-2 text-slate-200 font-semibold text-xs sm:text-sm">
-                                        <i data-lucide="briefcase" class="w-4 h-4 text-sky-400"></i> Kantor, Belajar
-                                        &amp; Mobilitas (Budget)
-                                    </span>
-                                    <span
-                                        class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">Efisien</span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Ringan dibawa kuliah/kerja, hemat daya, harga
-                                    ramah kantong</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Prioritas skor GPU tertinggi (C2: 40%), CPU
+                                    (C1: 25%), RAM (C3: 15%), Storage (C4: 10%)</p>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Budget Slider (5 Juta - 65 Juta, Step 1 Juta) -->
+                    <!-- Budget Slider -->
                     <div class="space-y-3 pt-2 border-t border-slate-800">
                         <div class="flex justify-between items-center">
                             <label for="budget-slider" class="text-sm font-medium text-slate-300">2. Batas Anggaran
                                 Maksimal</label>
                             <span id="budget-display"
                                 class="text-base font-bold font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">Rp
-                                25.000.000</span>
+                                20.000.000</span>
                         </div>
-                        <input type="range" id="budget-slider" min="5" max="65" step="1" value="25"
+                        <input type="range" id="budget-slider" min="5" max="65" step="1" value="20"
                             oninput="updateRecommendation()"
                             class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
                         <div class="flex justify-between text-[11px] text-slate-500 font-mono">
-                            <span>Rp 5 Jt (Entry)</span>
-                            <span>Rp 35 Jt (Mid-High)</span>
-                            <span>Rp 65 Jt (Flagship)</span>
+                            <span>Rp 5 Jt</span>
+                            <span>Rp 35 Jt</span>
+                            <span>Rp 65 Jt</span>
+                        </div>
+                    </div>
+
+                    <!-- Bobot Kriteria SAW Aktif -->
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Bobot Kriteria SAW
+                            (w<sub>j</sub>)</p>
+                        <div id="saw-weights-badge" class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px]">
                         </div>
                     </div>
                 </div>
@@ -471,49 +441,42 @@
                 <div class="lg:col-span-8 space-y-6">
                     <div id="rec-main-card" class="glass-panel rounded-2xl p-6 space-y-6 border-cyan-500/30"></div>
 
-                    <div id="rec-alternatives-section" class="space-y-3">
-                        <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                            <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i> Alternatif Terbaik di Rentang
-                            Anggaran Anda
-                        </h4>
-                        <div id="rec-alternatives-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Tabel Peringkat & Matriks Normalisasi SAW (BB-02) -->
+                    <div class="glass-panel rounded-2xl p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="list-ordered" class="w-4 h-4 text-emerald-400"></i> Peringkat Hasil
+                                Perhitungan Simple Additive Weighting (SAW)
+                            </h4>
+                            <span class="text-[11px] font-mono text-slate-400">V<sub>i</sub> = &Sigma; (w<sub>j</sub>
+                                &times; r<sub>ij</sub>)</span>
                         </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-800" id="saw-ranking-table"></div>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 2: BENCHMARK & PERBANDINGAN HEAD-TO-HEAD (2-WAY / 3-WAY)          -->
+        <!-- TAB 2: KOMPARASI PERANGKAT (SIDE-BY-SIDE 2–3 LAPTOP)                  -->
         <!-- ===================================================================== -->
         <section id="tab-benchmark" class="tab-content hidden space-y-6">
             <div class="glass-panel rounded-2xl p-6 space-y-6">
-                <!-- Header & Controls -->
                 <div
                     class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                     <div>
-                        <h3 class="text-xl font-bold text-white">Komparasi Performa &amp; Spesifikasi Mendalam</h3>
-                        <p class="text-xs text-slate-400 mt-1">Bandingkan 2 hingga 3 laptop (dari Katalog maupun
-                            Inventaris Aset Anda) secara berdampingan.</p>
+                        <h3 class="text-xl font-bold text-white">Komparasi Perangkat &amp; Analisis Price-to-Performance
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1">Bandingkan 2 hingga 3 laptop secara berdampingan beserta
+                            selisih skor benchmark CPU/GPU dan rasio performa terhadap harga.</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 mr-2">
-                            <button onclick="setCompareCount(2)" id="btn-comp-2"
-                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 transition-all">2
-                                Perangkat</button>
-                            <button onclick="setCompareCount(3)" id="btn-comp-3"
-                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">3
-                                Perangkat</button>
-                        </div>
-
-                        <button onclick="setBenchmarkCategory('Laptop')" id="bench-cat-laptop"
-                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition-all">Laptop
-                            &amp; Inventaris</button>
-                        <button onclick="setBenchmarkCategory('HP')" id="bench-cat-hp"
-                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Smartphone</button>
-                        <button onclick="setBenchmarkCategory('PC')" id="bench-cat-pc"
-                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">PC
-                            Desktop</button>
+                    <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 w-fit">
+                        <button onclick="setCompareCount(2)" id="btn-comp-2"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 transition-all">2
+                            Laptop</button>
+                        <button onclick="setCompareCount(3)" id="btn-comp-3"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">3
+                            Laptop</button>
                     </div>
                 </div>
 
@@ -522,7 +485,7 @@
                     <div class="space-y-1.5">
                         <label
                             class="text-xs font-semibold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Perangkat A (Utama)
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Laptop A (Utama)
                         </label>
                         <select id="select-hw-a" onchange="renderComparison()"
                             class="w-full bg-slate-900 border border-cyan-500/40 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-cyan-400"></select>
@@ -531,7 +494,7 @@
                     <div class="space-y-1.5">
                         <label
                             class="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Perangkat B (Pembanding 1)
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Laptop B (Pembanding 1)
                         </label>
                         <select id="select-hw-b" onchange="renderComparison()"
                             class="w-full bg-slate-900 border border-emerald-500/40 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400"></select>
@@ -540,7 +503,7 @@
                     <div id="selector-c-wrapper" class="space-y-1.5 hidden">
                         <label
                             class="text-xs font-semibold text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> Perangkat C (Pembanding 2)
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> Laptop C (Pembanding 2)
                         </label>
                         <select id="select-hw-c" onchange="renderComparison()"
                             class="w-full bg-slate-900 border border-purple-500/40 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-purple-400"></select>
@@ -554,8 +517,8 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
                     <div
                         class="lg:col-span-5 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col items-center">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Radar Profil
-                            Kemampuan (Skala 100)</h4>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Grafik Radar
+                            Kriteria Benchmark</h4>
                         <div class="w-full max-w-[340px] h-[300px] relative">
                             <canvas id="comparisonRadarChart"></canvas>
                         </div>
@@ -566,8 +529,9 @@
                 <!-- Detailed Row-by-Row Technical Comparison Table -->
                 <div class="space-y-3 pt-4 border-t border-slate-800">
                     <h4 class="text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="table-2" class="w-4 h-4 text-cyan-400"></i> Tabel Perbandingan Spesifikasi &amp;
-                        Benchmark Teknis
+                        <i data-lucide="table-2" class="w-4 h-4 text-cyan-400"></i> Matriks Perbandingan Spesifikasi
+                        &amp;
+                        Price-to-Performance
                     </h4>
                     <div class="overflow-x-auto rounded-xl border border-slate-800" id="comparison-spec-table"></div>
                 </div>
@@ -575,34 +539,35 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 3: MANAJEMEN INVENTARIS PERANGKAT KERAS (MYSQL CRUD + COMPARE)    -->
+        <!-- TAB 3: MANAJEMEN INVENTARIS ASET PERANGKAT KERAS (BAB 3.3.3)          -->
         <!-- ===================================================================== -->
         <section id="tab-inventaris" class="tab-content hidden space-y-5">
             <div class="glass-panel rounded-2xl p-6 space-y-5">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
-                        <h3 class="text-xl font-bold text-white">Manajemen Inventaris &amp; Aset Laptop</h3>
-                        <p class="text-xs text-slate-400 mt-1">Centang 2 hingga 3 aset laptop pada tabel di bawah untuk
-                            membandingkan spesifikasi, skor benchmark &amp; nilai asetnya secara langsung.</p>
+                        <h3 class="text-xl font-bold text-white">Manajemen Inventaris Aset Perangkat Keras</h3>
+                        <p class="text-xs text-slate-400 mt-1">Pelacakan siklus aset laptop (Tersedia, Digunakan, Dalam
+                            Perbaikan, Rusak), lokasi/pemegang unit, serta riwayat servis/upgrade.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
                         <div class="relative">
                             <i data-lucide="search"
                                 class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                             <input type="text" id="inv-search-input" onkeyup="renderInventoryTable()"
-                                placeholder="Cari nama laptop, kode, pemilik..."
+                                placeholder="Cari kode aset, model, pemegang..."
                                 class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl pl-8 pr-3 py-2.5 focus:outline-none focus:border-cyan-500">
                         </div>
                         <select id="filter-inv-status" onchange="renderInventoryTable()"
                             class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-cyan-500">
-                            <option value="ALL">Semua Kondisi</option>
-                            <option value="Optimal">Kondisi: Optimal</option>
-                            <option value="Perlu Upgrade">Kondisi: Perlu Upgrade</option>
-                            <option value="Maintenance">Kondisi: Maintenance</option>
+                            <option value="ALL">Semua Status</option>
+                            <option value="Tersedia">Status: Tersedia</option>
+                            <option value="Digunakan">Status: Digunakan</option>
+                            <option value="Dalam Perbaikan">Status: Dalam Perbaikan</option>
+                            <option value="Rusak">Status: Rusak</option>
                         </select>
                         <button onclick="openAddModal()"
                             class="flex items-center gap-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-xl transition-all">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Input Perangkat Baru
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat Aset Baru
                         </button>
                     </div>
                 </div>
@@ -615,14 +580,13 @@
                                 class="bg-slate-900/95 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
                                 <th class="py-3.5 px-3 text-center w-12"
                                     title="Pilih maksimal 3 laptop untuk dibandingkan">Banding</th>
-                                <th class="py-3.5 px-3">ID Aset</th>
-                                <th class="py-3.5 px-3">Nama Perangkat</th>
+                                <th class="py-3.5 px-3">Kode &amp; Seri Aset</th>
+                                <th class="py-3.5 px-3">Model Laptop &amp; Segmen</th>
                                 <th class="py-3.5 px-3">Spesifikasi Utama</th>
-                                <th class="py-3.5 px-3">Skor Bench</th>
-                                <th class="py-3.5 px-3">Nilai Aset</th>
-                                <th class="py-3.5 px-3">Kondisi</th>
-                                <th class="py-3.5 px-3">Pengguna / Divisi</th>
-                                <th class="py-3.5 px-3 text-right">Aksi</th>
+                                <th class="py-3.5 px-3">Status Operasional</th>
+                                <th class="py-3.5 px-3">Lokasi / Pemegang</th>
+                                <th class="py-3.5 px-3">Riwayat Servis / Catatan</th>
+                                <th class="py-3.5 px-3 text-right">Aksi Admin</th>
                             </tr>
                         </thead>
                         <tbody id="inventory-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
@@ -634,16 +598,48 @@
     </main>
 
     <!-- ===================================================================== -->
-    <!-- MODAL TAMBAH PERANGKAT KERAS KE MYSQL                                 -->
+    <!-- MODAL LOGIN ADMINISTRATOR                                             -->
+    <!-- ===================================================================== -->
+    <div id="admin-login-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-cardbg border border-slate-800 rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-cyan-400"></i> Autentikasi Administrator
+                </h3>
+                <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white"><i data-lucide="x"
+                        class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Sesuai Use Case Diagram (Bab 3.4.1), pengelolaan tambah,
+                ubah status, upgrade, dan hapus data aset memerlukan hak akses Administrator.</p>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">PIN Administrator</label>
+                    <input type="password" id="admin-pin-input" required placeholder="Masukkan PIN (default: admin123)"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800">Batal</button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 hover:bg-cyan-400">Masuk
+                        Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL INPUT ASET BARU                                                 -->
     <!-- ===================================================================== -->
     <div id="asset-modal"
         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-cardbg border border-slate-800 rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl my-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                    <h3 id="modal-title" class="text-lg font-bold text-white">Tambah Perangkat Keras / Laptop Baru</h3>
-                    <p class="text-xs text-slate-400">Aset laptop yang ditambahkan otomatis tersimpan ke MySQL &amp;
-                        muncul pada opsi Perbandingan Benchmark.</p>
+                    <h3 id="modal-title" class="text-lg font-bold text-white">Pencatatan Aset Laptop Baru</h3>
+                    <p class="text-xs text-slate-400">Hubungkan spesifikasi dari katalog laptop atau isi manual ke
+                        inventaris MySQL.</p>
                 </div>
                 <button onclick="closeAddModal()" class="text-slate-400 hover:text-white p-1">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -655,7 +651,7 @@
                 class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2 text-xs text-cyan-300 font-medium">
                     <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-                    <span>Isi Cepat dari Katalog Laptop:</span>
+                    <span>Pilih Spesifikasi dari Katalog:</span>
                 </div>
                 <select id="quick-fill-catalog" onchange="applyQuickFillCatalog(this.value)"
                     class="bg-slate-950 border border-slate-700 text-xs text-white rounded-lg px-3 py-2 focus:outline-none focus:border-cyan-500 sm:w-72">
@@ -666,36 +662,38 @@
             <form id="asset-form" onsubmit="handleAssetSubmit(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Kode / Nomor Seri Aset *</label>
-                        <input type="text" id="input-asset-code" required placeholder="AST-2026-003"
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Kode Inventaris / No. Seri
+                            *</label>
+                        <input type="text" id="input-asset-code" required placeholder="INV-LPT-001"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Kondisi Aset</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Status Operasional *</label>
                         <select id="input-asset-status"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
-                            <option value="Optimal">Optimal</option>
-                            <option value="Perlu Upgrade">Perlu Upgrade</option>
-                            <option value="Maintenance">Maintenance</option>
+                            <option value="Tersedia">Tersedia</option>
+                            <option value="Digunakan">Digunakan</option>
+                            <option value="Dalam Perbaikan">Dalam Perbaikan</option>
+                            <option value="Rusak">Rusak</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Pengguna / Divisi *</label>
-                        <input type="text" id="input-asset-location" required placeholder="Khawandi / Kelompok 04"
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Lokasi / Pemegang Unit *</label>
+                        <input type="text" id="input-asset-location" required placeholder="Lab Informatika / Khawandi"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Nama Perangkat / Model Laptop
-                            *</label>
-                        <input type="text" id="input-asset-name" required placeholder="ASUS VivoBook 14 X415DAP"
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Nama / Model Laptop *</label>
+                        <input type="text" id="input-asset-name" required placeholder="ASUS VivoBook 14"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Sistem Pendingin (Cooling)</label>
-                        <input type="text" id="input-asset-cooling" value="Single-Fan Standard"
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Tanggal Pengadaan &amp;
+                            Kondisi</label>
+                        <input type="text" id="input-asset-cooling" value="Pengadaan 2026 • Kondisi Baik"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
@@ -703,12 +701,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Prosesor (CPU) *</label>
-                        <input type="text" id="input-asset-cpu" required placeholder="AMD Ryzen 3 3250U"
+                        <input type="text" id="input-asset-cpu" required placeholder="Intel Core i5-13420H"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Kartu Grafis (GPU) *</label>
-                        <input type="text" id="input-asset-gpu" required placeholder="AMD Radeon Vega 3"
+                        <input type="text" id="input-asset-gpu" required placeholder="NVIDIA RTX 4050 6GB"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
@@ -720,7 +718,7 @@
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">SSD (GB) *</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Storage SSD (GB) *</label>
                         <input type="number" id="input-asset-storage" required min="64" max="8192" value="512"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
@@ -730,8 +728,8 @@
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Nilai Aset (Rp)</label>
-                        <input type="number" id="input-asset-price" required min="0" step="100000" value="6000000"
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Harga Pengadaan (Rp)</label>
+                        <input type="number" id="input-asset-price" required min="0" step="100000" value="12000000"
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
@@ -739,12 +737,13 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Layar / Display</label>
-                        <input type="text" id="input-asset-display" value='14" FHD 60Hz'
+                        <input type="text" id="input-asset-display" value='15.6" FHD IPS 144Hz'
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Catatan Teknis</label>
-                        <input type="text" id="input-asset-notes" placeholder="Catatan tambahan aset..."
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Riwayat Pemeliharaan /
+                            Upgrade</label>
+                        <input type="text" id="input-asset-notes" placeholder="Unit baru terverifikasi..."
                             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
@@ -754,7 +753,65 @@
                         class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors">Batal</button>
                     <button type="submit"
                         class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 hover:opacity-90 transition-opacity">Simpan
-                        ke Inventaris</button>
+                        Data Aset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL UPDATE STATUS & RIWAYAT PEMELIHARAAN / UPGRADE ASET             -->
+    <!-- ===================================================================== -->
+    <div id="edit-asset-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-cardbg border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-white">Pembaruan Status &amp; Riwayat Aset</h3>
+                <button onclick="closeEditAssetModal()" class="text-slate-400 hover:text-white"><i data-lucide="x"
+                        class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleEditAssetSubmit(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-asset-id">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Status Operasional Aset</label>
+                    <select id="edit-asset-status"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                        <option value="Tersedia">Tersedia</option>
+                        <option value="Digunakan">Digunakan</option>
+                        <option value="Dalam Perbaikan">Dalam Perbaikan</option>
+                        <option value="Rusak">Rusak</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Lokasi / Pemegang Unit</label>
+                    <input type="text" id="edit-asset-location" required
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Upgrade RAM (GB)</label>
+                        <input type="number" id="edit-asset-ram" min="2" max="128"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Upgrade SSD (GB)</label>
+                        <input type="number" id="edit-asset-storage" min="64" max="8192"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Catatan Servis / Jadwal
+                        Pemeliharaan</label>
+                    <input type="text" id="edit-asset-notes"
+                        placeholder="Contoh: Upgrade RAM 16GB & ganti thermal paste"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="closeEditAssetModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800">Batal</button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400">Simpan
+                        Perubahan</button>
                 </div>
             </form>
         </div>
