@@ -342,7 +342,6 @@ if (!currentUser || !googleIdToken) {
     google.accounts.id.prompt(); // Memunculkan popup login Google otomatis
   }
   return;
-}
 
 // ==================== INISIALISASI SISTEM ====================
 async function initSystem() {
