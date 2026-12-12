@@ -135,24 +135,7 @@
                         <span class="text-[11px] text-emerald-400 font-mono">Hardware &amp; Benchmark Hub</span>
                     </div>
                 </div>
-                <!-- Akun Pengguna / Google Sign-In -->
-                <div id="auth-container" class="mb-5 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                    <div id="google-signin-btn" class="flex justify-center"></div>
-                    <div id="user-profile-box" class="hidden items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 overflow-hidden">
-                            <img id="user-avatar" src="" alt="Avatar"
-                                class="w-8 h-8 rounded-full border border-cyan-500/40 object-cover shrink-0">
-                            <div class="overflow-hidden">
-                                <div id="user-name" class="text-xs font-semibold text-white truncate"></div>
-                                <div id="user-email" class="text-[11px] text-slate-400 truncate"></div>
-                            </div>
-                        </div>
-                        <button type="button" id="btn-logout-google" onclick="logoutGoogle()"
-                            class="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 transition shrink-0">
-                            Keluar
-                        </button>
-                    </div>
-                </div>
+
                 <button id="close-mobile-menu" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
@@ -166,11 +149,20 @@
                         class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">Pengguna
                         Umum</span>
                 </div>
-                <button onclick="toggleAdminMode()" id="btn-role-toggle"
-                    class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30 transition-all">
-                    <i data-lucide="shield" class="w-3.5 h-3.5"></i>
-                    <span id="role-btn-label">Login Administrator</span>
-                </button>
+
+                <!-- Wadah Tombol Login Google -->
+                <div id="google-signin-btn" class="w-full flex justify-center"></div>
+
+                <!-- Kartu Profil Muncul Otomatis Setelah Login (klik untuk keluar/ganti akun) -->
+                <div id="user-profile-box" onclick="logoutGoogle()" title="Klik untuk keluar / ganti akun Google"
+                    class="hidden items-center gap-2.5 p-2 rounded-xl bg-slate-900/90 border border-cyan-500/30 hover:border-rose-500/50 cursor-pointer transition">
+                    <img id="user-avatar" src="" alt="Avatar"
+                        class="w-8 h-8 rounded-full border border-cyan-400/50 object-cover shrink-0">
+                    <div class="overflow-hidden text-left">
+                        <div id="user-name" class="text-xs font-semibold text-white truncate"></div>
+                        <div id="user-email" class="text-[11px] text-slate-400 truncate"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Navigation Menu -->
