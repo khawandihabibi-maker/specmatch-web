@@ -22,78 +22,206 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        darkbg: '#090d16',
-                        cardbg: '#111827',
-                        bordercol: '#1f2937'
+                        darkbg: '#15191f',
+                        cardbg: '#202630',
+                        bordercol: '#343d49'
                     }
                 }
             }
         }
     </script>
     <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f1f3f5;
+            --surface-alt: #ffffff;
+            --text: #15191f;
+            --muted: #59616b;
+            --line: #e2e5e9;
+            --accent: #0284c7;
+        }
+
+        html.dark {
+            --bg: #15191f;
+            --surface: #202630;
+            --surface-alt: #181d25;
+            --text: #f4f6f8;
+            --muted: #aab3bf;
+            --line: #343d49;
+            --accent: #06b6d4;
+        }
+
+        body {
+            background-color: var(--bg) !important;
+            color: var(--text) !important;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
 
         ::-webkit-scrollbar-track {
-            background: #090d16;
+            background: var(--bg);
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #1f2937;
+            background: var(--line);
             border-radius: 4px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #06b6d4;
+            background: var(--accent);
         }
 
+        /* Minimal Tech Clean Surface Card */
         .glass-panel {
-            background: rgba(17, 24, 39, 0.78);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--surface) !important;
+            border: 1px solid var(--line) !important;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+            transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+        }
+
+        .mt-sidebar {
+            background: var(--surface) !important;
+            border-color: var(--line) !important;
+        }
+
+        .mt-box {
+            background: var(--surface-alt) !important;
+            border: 1px solid var(--line) !important;
+        }
+
+        .mt-input {
+            background: var(--surface-alt) !important;
+            border: 1px solid var(--line) !important;
+            color: var(--text) !important;
+        }
+
+        .mt-border {
+            border-color: var(--line) !important;
+        }
+
+        .mt-muted {
+            color: var(--muted) !important;
+        }
+
+        /* Adaptasi otomatis elemen dinamis yang di-render app.js pada Light Mode */
+        html:not(.dark) .text-white {
+            color: #15191f !important;
+        }
+
+        html:not(.dark) .text-slate-100,
+        html:not(.dark) .text-slate-200,
+        html:not(.dark) .text-slate-300 {
+            color: #2c333d !important;
+        }
+
+        html:not(.dark) .text-slate-400,
+        html:not(.dark) .text-slate-500 {
+            color: #59616b !important;
+        }
+
+        html:not(.dark) .bg-slate-900,
+        html:not(.dark) .bg-slate-900\/95,
+        html:not(.dark) .bg-slate-900\/90,
+        html:not(.dark) .bg-slate-900\/80,
+        html:not(.dark) .bg-slate-900\/75,
+        html:not(.dark) .bg-slate-900\/70,
+        html:not(.dark) .bg-slate-900\/60,
+        html:not(.dark) .bg-slate-900\/40,
+        html:not(.dark) .bg-slate-950 {
+            background-color: #ffffff !important;
+        }
+
+        html:not(.dark) .bg-slate-800,
+        html:not(.dark) .bg-slate-700 {
+            background-color: #e9ecef !important;
+            color: #15191f !important;
+        }
+
+        html:not(.dark) .border-slate-800,
+        html:not(.dark) .border-slate-800\/80,
+        html:not(.dark) .border-slate-800\/70,
+        html:not(.dark) .border-slate-700,
+        html:not(.dark) .border-slate-600 {
+            border-color: #e2e5e9 !important;
+        }
+
+        html:not(.dark) .divide-slate-800\/70> :not([hidden])~ :not([hidden]) {
+            border-color: #e2e5e9 !important;
+        }
+
+        html:not(.dark) .text-cyan-400,
+        html:not(.dark) .text-cyan-300 {
+            color: #0284c7 !important;
+        }
+
+        html:not(.dark) .text-emerald-400,
+        html:not(.dark) .text-emerald-300 {
+            color: #059669 !important;
+        }
+
+        html:not(.dark) .text-purple-400,
+        html:not(.dark) .text-purple-300 {
+            color: #7c3aed !important;
+        }
+
+        html:not(.dark) .text-amber-400,
+        html:not(.dark) .text-amber-300 {
+            color: #d97706 !important;
+        }
+
+        html:not(.dark) .text-rose-400 {
+            color: #e11d48 !important;
+        }
+
+        html:not(.dark) .bg-cyan-500 {
+            background-color: #15191f !important;
+            color: #ffffff !important;
         }
 
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            background: #06b6d4;
+            background: var(--text);
+            border: 2px solid var(--bg);
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
         }
     </style>
 </head>
 
 <body
-    class="bg-darkbg text-slate-200 font-sans antialiased min-h-screen flex flex-col lg:flex-row selection:bg-cyan-500 selection:text-white pb-24 lg:pb-0">
+    class="font-sans antialiased min-h-screen flex flex-col lg:flex-row selection:bg-cyan-500 selection:text-white pb-24 lg:pb-0">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
     <!-- Floating Action Bar for Inventory Comparison -->
     <div id="inv-compare-bar"
-        class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-4 px-5 py-3.5 rounded-2xl bg-slate-900/95 border border-cyan-500/50 shadow-2xl shadow-cyan-500/20 backdrop-blur-md">
+        class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-4 px-5 py-3.5 rounded-2xl mt-box shadow-xl">
         <div class="flex items-center gap-2.5">
-            <div class="p-2 rounded-xl bg-cyan-500/20 text-cyan-400">
+            <div class="p-2 rounded-xl bg-cyan-500/15 text-cyan-400">
                 <i data-lucide="git-compare" class="w-5 h-5"></i>
             </div>
             <div>
                 <p class="text-xs font-bold text-white">Komparasi Aset Inventaris Terpilih</p>
-                <p id="inv-selected-names" class="text-[11px] text-slate-400 max-w-xs sm:max-w-md truncate">0 perangkat
+                <p id="inv-selected-names" class="text-[11px] mt-muted max-w-xs sm:max-w-md truncate">0 perangkat
                     dipilih</p>
             </div>
         </div>
         <div class="flex items-center gap-2">
             <button onclick="clearInventorySelection()"
-                class="px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+                class="px-3 py-2 rounded-xl text-xs font-medium mt-muted hover:opacity-80 transition-opacity">
                 Reset
             </button>
             <button onclick="compareSelectedInventoryLaptops()" id="btn-trigger-inv-compare"
-                class="flex items-center gap-1.5 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25 transition-all">
+                class="flex items-center gap-1.5 bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition-all">
                 <span>Bandingkan (<span id="inv-selected-count">0</span>/3)</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
@@ -101,50 +229,56 @@
     </div>
 
     <!-- Mobile Header -->
-    <header
-        class="lg:hidden flex items-center justify-between p-4 bg-cardbg border-b border-slate-800 sticky top-0 z-30">
+    <header class="lg:hidden flex items-center justify-between p-4 mt-sidebar border-b mt-border sticky top-0 z-30">
         <div class="flex items-center gap-2.5">
-            <div class="p-2 bg-gradient-to-br from-cyan-500 to-emerald-500 rounded-xl shadow-lg shadow-cyan-500/20">
-                <i data-lucide="cpu" class="w-6 h-6 text-slate-950"></i>
+            <div class="p-2 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
             </div>
             <div>
-                <h1 class="font-bold text-base tracking-tight text-white">Spec<span class="text-cyan-400">Match</span>
-                </h1>
-                <p class="text-[10px] text-slate-400 uppercase tracking-widest">Hardware &amp; Benchmark Hub</p>
+                <h1 class="font-extrabold text-base tracking-tight text-white">Spec<span
+                        class="text-cyan-400">Match.</span></h1>
+                <p class="text-[10px] mt-muted uppercase tracking-widest">Minimal Tech Hub</p>
             </div>
         </div>
-        <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
-            <i data-lucide="menu" class="w-6 h-6"></i>
-        </button>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema"
+                class="theme-toggle-btn flex items-center gap-1.5 px-3 py-2 rounded-xl mt-box text-xs font-semibold">
+                <span class="theme-icon">☀️</span>
+                <span class="theme-label">Light</span>
+            </button>
+            <button id="mobile-menu-btn" class="p-2 rounded-xl mt-box">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
     </header>
 
     <!-- Sidebar Navigation -->
     <aside id="sidebar"
-        class="hidden lg:flex flex-col w-72 bg-cardbg/95 border-r border-slate-800/80 p-5 justify-between fixed lg:sticky top-0 h-screen z-40 transition-all">
+        class="hidden lg:flex flex-col w-72 mt-sidebar border-r mt-border p-5 justify-between fixed lg:sticky top-0 h-screen z-40 transition-all">
         <div>
             <!-- Logo Brand -->
             <div class="flex items-center justify-between mb-7 px-2">
                 <div class="flex items-center gap-3">
-                    <div
-                        class="p-2.5 bg-gradient-to-br from-cyan-400 to-emerald-500 rounded-xl shadow-lg shadow-cyan-500/20">
-                        <i data-lucide="cpu" class="w-6 h-6 text-slate-950 stroke-[2.5]"></i>
+                    <div class="p-2.5 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950">
+                        <i data-lucide="cpu" class="w-5 h-5 stroke-[2.5]"></i>
                     </div>
                     <div>
                         <h1 class="font-extrabold text-xl leading-tight tracking-tight text-white">Spec<span
-                                class="text-cyan-400">Match</span></h1>
-                        <span class="text-[11px] text-emerald-400 font-mono">Hardware &amp; Benchmark Hub</span>
+                                class="text-cyan-400">Match.</span></h1>
+                        <span class="text-[10px] mt-muted font-mono uppercase tracking-widest">Hardware &amp;
+                            Benchmark</span>
                     </div>
                 </div>
 
-                <button id="close-mobile-menu" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
+                <button id="close-mobile-menu" class="lg:hidden p-1.5 mt-muted">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Role Switcher (Use Case: Pengguna Umum vs Administrator) -->
-            <div class="mb-6 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <!-- Role Switcher (Google Sign-In) -->
+            <div class="mb-6 p-3.5 rounded-2xl mt-box space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Peran Akses</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest mt-muted">Peran Akses</span>
                     <span id="role-badge"
                         class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">Pengguna
                         Umum</span>
@@ -153,82 +287,90 @@
                 <!-- Wadah Tombol Login Google -->
                 <div id="google-signin-btn" class="w-full flex justify-center"></div>
 
-                <!-- Kartu Profil Muncul Otomatis Setelah Login (klik untuk keluar/ganti akun) -->
+                <!-- Kartu Profil Muncul Otomatis Setelah Login -->
                 <div id="user-profile-box" onclick="logoutGoogle()" title="Klik untuk keluar / ganti akun Google"
-                    class="hidden items-center gap-2.5 p-2 rounded-xl bg-slate-900/90 border border-cyan-500/30 hover:border-rose-500/50 cursor-pointer transition">
+                    class="hidden items-center gap-2.5 p-2 rounded-xl mt-box hover:border-rose-500/50 cursor-pointer transition">
                     <img id="user-avatar" src="" alt="Avatar"
                         class="w-8 h-8 rounded-full border border-cyan-400/50 object-cover shrink-0">
                     <div class="overflow-hidden text-left">
                         <div id="user-name" class="text-xs font-semibold text-white truncate"></div>
-                        <div id="user-email" class="text-[11px] text-slate-400 truncate"></div>
+                        <div id="user-email" class="text-[11px] mt-muted truncate"></div>
                     </div>
                 </div>
             </div>
 
             <!-- Navigation Menu -->
             <nav class="space-y-1.5">
-                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Modul Sistem</p>
+                <p class="px-3 text-[10px] font-bold uppercase tracking-widest mt-muted mb-2">01 / Modul Sistem</p>
 
                 <button onclick="switchTab('dashboard')" id="nav-dashboard"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                     <span>Katalog Perangkat &amp; Hub</span>
                 </button>
 
                 <button onclick="switchTab('rekomendasi')" id="nav-rekomendasi"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
-                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span>Sistem Rekomendasi SAW</span>
                 </button>
 
                 <button onclick="switchTab('benchmark')" id="nav-benchmark"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
-                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                     <span>Komparasi Perangkat</span>
                 </button>
 
                 <button onclick="switchTab('inventaris')" id="nav-inventaris"
                     class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
-                    <i data-lucide="server" class="w-5 h-5"></i>
+                    <i data-lucide="server" class="w-4 h-4"></i>
                     <span>Manajemen Inventaris Aset</span>
                 </button>
             </nav>
         </div>
 
         <!-- System Status Widget -->
-        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+        <div class="p-4 rounded-2xl mt-box space-y-2">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-400">Basis Data Cloud</span>
+                <span class="text-xs font-medium mt-muted">Basis Data Cloud</span>
                 <span id="db-status-badge" class="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Tersinkron
                 </span>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">Katalog Laptop, Smartphone (HP), PC Desktop &amp;
-                Inventaris Aset — Kelompok 9 RPL.</p>
+            <p class="text-[11px] mt-muted leading-relaxed">EST. 2026 / Katalog Laptop, Smartphone, PC Desktop &amp;
+                Inventaris — Kelompok 9 RPL.</p>
         </div>
     </aside>
 
     <!-- Main Content Area -->
-    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+    <main class="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-7">
 
-        <!-- Top Bar Header & Search -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+        <!-- Top Bar Header, Search & Theme Toggle -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b mt-border">
             <div>
-                <h2 id="page-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">SpecMatch — Katalog
-                    Perangkat</h2>
-                <p id="page-subtitle" class="text-sm text-slate-400 mt-1">Katalog Laptop, Smartphone (HP), dan PC
-                    Desktop dalam segmen High-End, Mid-Range, dan Low-End.</p>
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] mt-muted mb-1">TEKNOLOGI &amp; BENCHMARK</p>
+                <h2 id="page-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">SpecMatch —
+                    Katalog Perangkat</h2>
+                <p id="page-subtitle" class="text-sm mt-muted mt-1">Katalog Laptop, Smartphone (HP), dan PC Desktop
+                    dalam segmen High-End, Mid-Range, dan Low-End.</p>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="relative w-full md:w-80">
-                    <i data-lucide="search"
-                        class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <div class="flex items-center gap-2.5">
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 mt-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)"
                         placeholder="Cari Laptop, HP, PC, CPU, GPU..."
-                        class="w-full bg-slate-900 border border-slate-800 text-sm text-slate-200 rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-cyan-500 transition-colors">
+                        class="w-full mt-input text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-cyan-500 transition-colors">
                 </div>
+
+                <!-- Tombol Pergantian Tema Dark Mode / Light Mode -->
+                <button type="button" id="themeToggle" onclick="toggleTheme()"
+                    class="theme-toggle-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl mt-box text-xs sm:text-sm font-semibold hover:opacity-85 transition-all shrink-0">
+                    <span class="theme-icon">☀️</span>
+                    <span class="theme-label hidden sm:inline">Light Mode</span>
+                </button>
+
                 <button onclick="openAddModal()"
-                    class="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-cyan-500/20 transition-all shrink-0">
+                    class="flex items-center gap-2 bg-slate-900 dark:bg-cyan-500 hover:opacity-90 text-white dark:text-slate-950 font-semibold text-sm px-4 py-2.5 rounded-xl transition-all shrink-0">
                     <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
                     <span class="hidden sm:inline">Input Aset</span>
                 </button>
@@ -239,54 +381,54 @@
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Unit Inventaris</p>
-                    <h3 id="stat-total-devices" class="text-2xl font-bold text-white mt-1">0 Unit</h3>
+                    <p class="text-[11px] font-semibold mt-muted uppercase tracking-wider">Total Unit Inventaris</p>
+                    <h3 id="stat-total-devices" class="text-2xl font-extrabold text-white mt-1">0 Unit</h3>
                     <span id="stat-laptop-count" class="text-xs text-emerald-400 flex items-center gap-1 mt-1">
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 0 Tersedia • 0 Digunakan
                     </span>
                 </div>
-                <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-cyan-400">
-                    <i data-lucide="hard-drive" class="w-6 h-6"></i>
+                <div class="p-3 mt-box rounded-xl text-cyan-400">
+                    <i data-lucide="hard-drive" class="w-5 h-5"></i>
                 </div>
             </div>
 
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Rekap Segmen Aset</p>
-                    <h3 id="stat-segment-summary" class="text-base font-bold text-white mt-1.5 font-mono">0 High • 0 Mid
-                        • 0 Low</h3>
+                    <p class="text-[11px] font-semibold mt-muted uppercase tracking-wider">Rekap Segmen Aset</p>
+                    <h3 id="stat-segment-summary" class="text-base font-extrabold text-white mt-1.5 font-mono">0 High •
+                        0 Mid • 0 Low</h3>
                     <span class="text-xs text-cyan-400 flex items-center gap-1 mt-1">
                         <i data-lucide="layers" class="w-3.5 h-3.5"></i> Distribusi Kelas Performa
                     </span>
                 </div>
-                <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
-                    <i data-lucide="pie-chart" class="w-6 h-6"></i>
+                <div class="p-3 mt-box rounded-xl text-emerald-400">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
                 </div>
             </div>
 
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Dalam Perbaikan / Rusak</p>
-                    <h3 id="stat-maintenance" class="text-2xl font-bold text-amber-400 mt-1">0 Unit</h3>
-                    <span class="text-xs text-slate-400 flex items-center gap-1 mt-1">
+                    <p class="text-[11px] font-semibold mt-muted uppercase tracking-wider">Dalam Perbaikan / Rusak</p>
+                    <h3 id="stat-maintenance" class="text-2xl font-extrabold text-amber-400 mt-1">0 Unit</h3>
+                    <span class="text-xs mt-muted flex items-center gap-1 mt-1">
                         <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Pelacakan status operasional
                     </span>
                 </div>
-                <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400">
-                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <div class="p-3 mt-box rounded-xl text-amber-400">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
             </div>
 
             <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Valuasi Aset</p>
-                    <h3 id="stat-total-value" class="text-xl font-bold text-white mt-1 font-mono">Rp 0</h3>
+                    <p class="text-[11px] font-semibold mt-muted uppercase tracking-wider">Total Valuasi Aset</p>
+                    <h3 id="stat-total-value" class="text-xl font-extrabold text-white mt-1 font-mono">Rp 0</h3>
                     <span class="text-xs text-emerald-400 flex items-center gap-1 mt-1">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Tercatat di basis data
                     </span>
                 </div>
-                <div class="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-400">
-                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                <div class="p-3 mt-box rounded-xl text-purple-400">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
                 </div>
             </div>
         </section>
@@ -295,15 +437,17 @@
         <!-- TAB 0: KATALOG PERANGKAT KERAS (LAPTOP, HP, PC + TIER SEGMEN)         -->
         <!-- ===================================================================== -->
         <section id="tab-dashboard" class="tab-content space-y-5">
-            <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
-                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] mt-muted mb-1">02 / KATALOG PILIHAN
+                        </p>
+                        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
                             <i data-lucide="layers" class="w-5 h-5 text-cyan-400"></i> Katalog Perangkat Keras &amp;
                             Benchmark
                         </h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Filter berdasarkan jenis perangkat (Laptop, Smartphone,
-                            PC Desktop) maupun kelas performa (High-End, Mid-Range, Low-End).</p>
+                        <p class="text-xs mt-muted mt-0.5">Filter berdasarkan jenis perangkat (Laptop, Smartphone, PC
+                            Desktop) maupun kelas performa (High-End, Mid-Range, Low-End).</p>
                     </div>
 
                     <!-- Category Filters (Laptop, HP, PC) -->
@@ -326,13 +470,12 @@
                     </div>
                 </div>
 
-                <!-- Segment Filter Bar (Tabel 3.1) -->
-                <div
-                    class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 text-xs text-slate-400">
+                <!-- Segment Filter Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t mt-border text-xs">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-medium text-slate-400 mr-1">Segmen Kelas:</span>
+                        <span class="font-medium mt-muted mr-1">Segmen Kelas:</span>
                         <button onclick="filterTier('ALL', this)"
-                            class="tier-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-700 text-white border border-slate-600 ring-2 ring-white/60">Semua
+                            class="tier-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-700 text-white border border-slate-600 ring-2 ring-cyan-500/50">Semua
                             Segmen</button>
                         <button onclick="filterTier('High-End', this)"
                             class="tier-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25">High-End</button>
@@ -353,9 +496,8 @@
         <!-- TAB 1: SISTEM REKOMENDASI METODE SIMPLE ADDITIVE WEIGHTING (SAW)      -->
         <!-- ===================================================================== -->
         <section id="tab-rekomendasi" class="tab-content hidden space-y-6">
-            <!-- Pilihan Kategori Perangkat untuk Rekomendasi SAW -->
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 w-fit">
+                <div class="flex items-center gap-2 mt-box p-1.5 rounded-2xl w-fit">
                     <button type="button" onclick="switchRecCategory('Laptop')" id="rec-cat-laptop"
                         class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition-all">
                         <i data-lucide="laptop" class="w-4 h-4"></i> Laptop
@@ -369,27 +511,25 @@
                         <i data-lucide="monitor" class="w-4 h-4"></i> PC Desktop
                     </button>
                 </div>
-                <span class="text-xs text-slate-400 bg-slate-900/80 border border-slate-800 px-3.5 py-2 rounded-xl">
+                <span class="text-xs mt-muted mt-box px-3.5 py-2 rounded-xl">
                     Normalisasi SAW 5 Kriteria (Tabel 3.3): C1 CPU, C2 GPU, C3 RAM, C4 Storage, C5 Harga
                 </span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-                <!-- Control Panel (Left 4 cols) -->
+                <!-- Control Panel -->
                 <div class="lg:col-span-4 glass-panel rounded-2xl p-6 space-y-6 h-fit">
                     <div>
                         <span
                             class="px-2.5 py-1 text-xs font-semibold bg-cyan-500/15 text-cyan-400 rounded-md border border-cyan-500/30">Metode
-                            SAW • 5 Kriteria (Tabel 3.3)</span>
-                        <h3 class="text-xl font-bold text-white mt-3">Profil Kebutuhan &amp; Anggaran</h3>
-                        <p class="text-xs text-slate-400 mt-1">Sistem menghitung normalisasi kriteria C1–C5 untuk
-                            menghasilkan peringkat nilai preferensi (V<sub>i</sub>) tertinggi.</p>
+                            SAW • 5 Kriteria</span>
+                        <h3 class="text-xl font-extrabold text-white mt-3">Profil Kebutuhan &amp; Anggaran</h3>
+                        <p class="text-xs mt-muted mt-1">Sistem menghitung normalisasi kriteria C1–C5 untuk menghasilkan
+                            peringkat nilai preferensi (V<sub>i</sub>) tertinggi.</p>
                     </div>
 
-                    <!-- 4 Profil Kebutuhan Sesuai Bab 3.3.2 -->
                     <div class="space-y-2">
-                        <label class="text-sm font-medium text-slate-300 block">1. Pilih Profil Kebutuhan</label>
+                        <label class="text-sm font-semibold text-white block">1. Pilih Profil Kebutuhan</label>
                         <div class="space-y-2.5" id="usecase-options">
                             <button type="button" onclick="selectUseCase('office')" data-case="office"
                                 class="usecase-btn w-full p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all">
@@ -402,8 +542,8 @@
                                     <span
                                         class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">Low–Mid</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Prioritas efisiensi biaya (C5: 40%), CPU
-                                    harian (C1: 25%), RAM &amp; Storage (30%)</p>
+                                <p class="text-[11px] mt-muted mt-1">Prioritas efisiensi biaya (C5: 40%), CPU harian
+                                    (C1: 25%), RAM &amp; Storage (30%)</p>
                             </button>
 
                             <button type="button" onclick="selectUseCase('programming')" data-case="programming"
@@ -417,9 +557,8 @@
                                         class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">CPU
                                         + RAM</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Prioritas skor CPU (C1: 35%), RAM
-                                    multitasking
-                                    (C3: 25%), Storage (C4: 15%), Harga (C5: 15%)</p>
+                                <p class="text-[11px] mt-muted mt-1">Prioritas skor CPU (C1: 35%), RAM multitasking (C3:
+                                    25%), Storage (C4: 15%), Harga (C5: 15%)</p>
                             </button>
 
                             <button type="button" onclick="selectUseCase('design')" data-case="design"
@@ -434,8 +573,8 @@
                                         class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">CPU
                                         + GPU</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Prioritas skor GPU (C2: 30%), skor CPU (C1:
-                                    30%), RAM (C3: 20%), Storage (C4: 10%)</p>
+                                <p class="text-[11px] mt-muted mt-1">Prioritas skor GPU (C2: 30%), skor CPU (C1: 30%),
+                                    RAM (C3: 20%), Storage (C4: 10%)</p>
                             </button>
 
                             <button type="button" onclick="selectUseCase('gaming_ai')" data-case="gaming_ai"
@@ -450,33 +589,31 @@
                                         class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">GPU
                                         Max</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Prioritas skor GPU tertinggi (C2: 40%), CPU
-                                    (C1: 25%), RAM (C3: 15%), Storage (C4: 10%)</p>
+                                <p class="text-[11px] mt-muted mt-1">Prioritas skor GPU tertinggi (C2: 40%), CPU (C1:
+                                    25%), RAM (C3: 15%), Storage (C4: 10%)</p>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Budget Slider (Rp 2 Juta - Rp 65 Juta agar mencakup HP Entry sampai PC/Laptop Flagship) -->
-                    <div class="space-y-3 pt-2 border-t border-slate-800">
+                    <div class="space-y-3 pt-2 border-t mt-border">
                         <div class="flex justify-between items-center">
-                            <label for="budget-slider" class="text-sm font-medium text-slate-300">2. Batas Anggaran
+                            <label for="budget-slider" class="text-sm font-semibold text-white">2. Batas Anggaran
                                 Maksimal</label>
                             <span id="budget-display"
-                                class="text-base font-bold font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">Rp
+                                class="text-sm font-bold font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">Rp
                                 20.000.000</span>
                         </div>
                         <input type="range" id="budget-slider" min="2" max="65" step="1" value="20"
                             oninput="updateRecommendation()"
                             class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
-                        <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+                        <div class="flex justify-between text-[11px] mt-muted font-mono">
                             <span>Rp 2 Jt (Entry)</span>
                             <span>Rp 30 Jt (Mid-High)</span>
                             <span>Rp 65 Jt (Flagship)</span>
                         </div>
                     </div>
 
-                    <!-- Bobot Kriteria SAW Aktif -->
-                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                    <div class="p-3.5 rounded-xl mt-box space-y-2">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Bobot Kriteria SAW
                             (w<sub>j</sub>)</p>
                         <div id="saw-weights-badge" class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px]">
@@ -484,21 +621,20 @@
                     </div>
                 </div>
 
-                <!-- Recommendation Output (Right 8 cols) -->
+                <!-- Recommendation Output -->
                 <div class="lg:col-span-8 space-y-6">
-                    <div id="rec-main-card" class="glass-panel rounded-2xl p-6 space-y-6 border-cyan-500/30"></div>
+                    <div id="rec-main-card" class="glass-panel rounded-2xl p-6 space-y-6"></div>
 
-                    <!-- Tabel Peringkat & Matriks Normalisasi SAW -->
                     <div class="glass-panel rounded-2xl p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-bold text-white flex items-center gap-2">
                                 <i data-lucide="list-ordered" class="w-4 h-4 text-emerald-400"></i> Peringkat Hasil
                                 Perhitungan Simple Additive Weighting (SAW)
                             </h4>
-                            <span class="text-[11px] font-mono text-slate-400">V<sub>i</sub> = &Sigma; (w<sub>j</sub>
-                                &times; r<sub>ij</sub>)</span>
+                            <span class="text-[11px] font-mono mt-muted">V<sub>i</sub> = &Sigma; (w<sub>j</sub> &times;
+                                r<sub>ij</sub>)</span>
                         </div>
-                        <div class="overflow-x-auto rounded-xl border border-slate-800" id="saw-ranking-table"></div>
+                        <div class="overflow-x-auto rounded-xl border mt-border" id="saw-ranking-table"></div>
                     </div>
                 </div>
             </div>
@@ -509,16 +645,15 @@
         <!-- ===================================================================== -->
         <section id="tab-benchmark" class="tab-content hidden space-y-6">
             <div class="glass-panel rounded-2xl p-6 space-y-6">
-                <div
-                    class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b mt-border pb-4">
                     <div>
-                        <h3 class="text-xl font-bold text-white">Komparasi Perangkat &amp; Analisis Price-to-Performance
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-1">Bandingkan 2 hingga 3 perangkat (Laptop, Smartphone, atau
-                            PC Desktop) secara berdampingan.</p>
+                        <h3 class="text-xl font-extrabold text-white">Komparasi Perangkat &amp; Analisis
+                            Price-to-Performance</h3>
+                        <p class="text-xs mt-muted mt-1">Bandingkan 2 hingga 3 perangkat (Laptop, Smartphone, atau PC
+                            Desktop) secara berdampingan.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 mr-2">
+                        <div class="flex items-center mt-box p-1 rounded-xl mr-2">
                             <button onclick="setCompareCount(2)" id="btn-comp-2"
                                 class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 transition-all">2
                                 Perangkat</button>
@@ -539,7 +674,6 @@
                     </div>
                 </div>
 
-                <!-- Dropdown Selectors (2 or 3 columns) -->
                 <div id="comp-selectors-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                     <div class="space-y-1.5">
                         <label
@@ -547,7 +681,7 @@
                             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Perangkat A (Utama)
                         </label>
                         <select id="select-hw-a" onchange="renderComparison()"
-                            class="w-full bg-slate-900 border border-cyan-500/40 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-cyan-400"></select>
+                            class="w-full mt-input text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-cyan-400"></select>
                     </div>
 
                     <div class="space-y-1.5">
@@ -556,7 +690,7 @@
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Perangkat B (Pembanding 1)
                         </label>
                         <select id="select-hw-b" onchange="renderComparison()"
-                            class="w-full bg-slate-900 border border-emerald-500/40 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400"></select>
+                            class="w-full mt-input text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400"></select>
                     </div>
 
                     <div id="selector-c-wrapper" class="space-y-1.5 hidden">
@@ -565,19 +699,16 @@
                             <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> Perangkat C (Pembanding 2)
                         </label>
                         <select id="select-hw-c" onchange="renderComparison()"
-                            class="w-full bg-slate-900 border border-purple-500/40 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-purple-400"></select>
+                            class="w-full mt-input text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-purple-400"></select>
                     </div>
                 </div>
 
-                <!-- Automated Winner Summary Banner -->
                 <div id="comp-winner-summary" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
-                <!-- Chart.js Radar + Multi-Bar Visualization -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
-                    <div
-                        class="lg:col-span-5 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col items-center">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Grafik Radar
-                            Kriteria Benchmark</h4>
+                    <div class="lg:col-span-5 p-4 rounded-2xl mt-box flex flex-col items-center">
+                        <h4 class="text-xs font-bold uppercase tracking-wider mt-muted mb-2">Grafik Radar Kriteria
+                            Benchmark</h4>
                         <div class="w-full max-w-[340px] h-[300px] relative">
                             <canvas id="comparisonRadarChart"></canvas>
                         </div>
@@ -585,39 +716,37 @@
                     <div class="lg:col-span-7 space-y-3" id="comparison-bars-container"></div>
                 </div>
 
-                <!-- Detailed Row-by-Row Technical Comparison Table -->
-                <div class="space-y-3 pt-4 border-t border-slate-800">
+                <div class="space-y-3 pt-4 border-t mt-border">
                     <h4 class="text-base font-bold text-white flex items-center gap-2">
                         <i data-lucide="table-2" class="w-4 h-4 text-cyan-400"></i> Matriks Perbandingan Spesifikasi
-                        &amp;
-                        Price-to-Performance
+                        &amp; Price-to-Performance
                     </h4>
-                    <div class="overflow-x-auto rounded-xl border border-slate-800" id="comparison-spec-table"></div>
+                    <div class="overflow-x-auto rounded-xl border mt-border" id="comparison-spec-table"></div>
                 </div>
             </div>
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 3: MANAJEMEN INVENTARIS ASET PERANGKAT KERAS (BAB 3.3.3)          -->
+        <!-- TAB 3: MANAJEMEN INVENTARIS ASET PERANGKAT KERAS                      -->
         <!-- ===================================================================== -->
         <section id="tab-inventaris" class="tab-content hidden space-y-5">
             <div class="glass-panel rounded-2xl p-6 space-y-5">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
-                        <h3 class="text-xl font-bold text-white">Manajemen Inventaris Aset Perangkat Keras</h3>
-                        <p class="text-xs text-slate-400 mt-1">Pelacakan status ketersediaan (Tersedia, Digunakan, Dalam
+                        <h3 class="text-xl font-extrabold text-white">Manajemen Inventaris Aset Perangkat Keras</h3>
+                        <p class="text-xs mt-muted mt-1">Pelacakan status ketersediaan (Tersedia, Digunakan, Dalam
                             Perbaikan, Rusak), lokasi/pemegang unit, serta riwayat servis/upgrade.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
                         <div class="relative">
                             <i data-lucide="search"
-                                class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                class="w-3.5 h-3.5 mt-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
                             <input type="text" id="inv-search-input" onkeyup="renderInventoryTable()"
                                 placeholder="Cari kode aset, model, pemegang..."
-                                class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl pl-8 pr-3 py-2.5 focus:outline-none focus:border-cyan-500">
+                                class="mt-input text-xs rounded-xl pl-8 pr-3 py-2.5 focus:outline-none focus:border-cyan-500">
                         </div>
                         <select id="filter-inv-status" onchange="renderInventoryTable()"
-                            class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-cyan-500">
+                            class="mt-input text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-cyan-500">
                             <option value="ALL">Semua Status</option>
                             <option value="Tersedia">Status: Tersedia</option>
                             <option value="Digunakan">Status: Digunakan</option>
@@ -625,18 +754,16 @@
                             <option value="Rusak">Status: Rusak</option>
                         </select>
                         <button onclick="openAddModal()"
-                            class="flex items-center gap-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-xl transition-all">
+                            class="flex items-center gap-1.5 bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-xl transition-all">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat Aset Baru
                         </button>
                     </div>
                 </div>
 
-                <!-- Responsive Table -->
-                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <div class="overflow-x-auto rounded-xl border mt-border">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr
-                                class="bg-slate-900/95 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                            <tr class="mt-box border-b mt-border text-[11px] uppercase tracking-wider mt-muted">
                                 <th class="py-3.5 px-3 text-center w-12"
                                     title="Pilih maksimal 3 unit untuk dibandingkan">Banding</th>
                                 <th class="py-3.5 px-3">Kode &amp; Seri Aset</th>
@@ -654,67 +781,40 @@
             </div>
         </section>
 
-    </main>
+        <!-- Minimal Tech Footer -->
+        <footer
+            class="pt-6 pb-2 border-t mt-border flex flex-col sm:flex-row items-center justify-between gap-2 text-xs mt-muted">
+            <span class="font-extrabold text-white">Spec<span class="text-cyan-400">Match.</span></span>
+            <span>&copy; 2026 SpecMatch — Kelompok 9 Rekayasa Perangkat Lunak. Minimal Tech Interface.</span>
+        </footer>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL LOGIN ADMINISTRATOR                                             -->
-    <!-- ===================================================================== -->
-    <div id="admin-login-modal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-cardbg border border-slate-800 rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="shield-check" class="w-5 h-5 text-cyan-400"></i> Autentikasi Administrator
-                </h3>
-                <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white"><i data-lucide="x"
-                        class="w-5 h-5"></i></button>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">Sesuai Use Case Diagram (Bab 3.4.1), pengelolaan tambah,
-                ubah status, upgrade, dan hapus data aset memerlukan hak akses Administrator.</p>
-            <form onsubmit="handleAdminLogin(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">PIN Administrator</label>
-                    <input type="password" id="admin-pin-input" required placeholder="Masukkan PIN (default: admin123)"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAdminModal()"
-                        class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800">Batal</button>
-                    <button type="submit"
-                        class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 hover:bg-cyan-400">Masuk
-                        Admin</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    </main>
 
     <!-- ===================================================================== -->
     <!-- MODAL INPUT ASET BARU                                                 -->
     <!-- ===================================================================== -->
     <div id="asset-modal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-cardbg border border-slate-800 rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl my-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="glass-panel rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b mt-border pb-3">
                 <div>
-                    <h3 id="modal-title" class="text-lg font-bold text-white">Pencatatan Aset Perangkat Keras Baru</h3>
-                    <p class="text-xs text-slate-400">Hubungkan spesifikasi dari katalog (Laptop, HP, PC) atau isi
-                        manual
-                        ke inventaris MySQL.</p>
+                    <h3 id="modal-title" class="text-lg font-extrabold text-white">Pencatatan Aset Perangkat Keras Baru
+                    </h3>
+                    <p class="text-xs mt-muted">Hubungkan spesifikasi dari katalog (Laptop, HP, PC) atau isi manual ke
+                        inventaris.</p>
                 </div>
-                <button onclick="closeAddModal()" class="text-slate-400 hover:text-white p-1">
+                <button onclick="closeAddModal()" class="mt-muted hover:opacity-80 p-1">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Quick Fill from Catalog Helper -->
-            <div
-                class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2 text-xs text-cyan-300 font-medium">
+            <div class="p-3.5 rounded-xl mt-box flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs text-cyan-400 font-semibold">
                     <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
                     <span>Pilih Spesifikasi dari Katalog:</span>
                 </div>
                 <select id="quick-fill-catalog" onchange="applyQuickFillCatalog(this.value)"
-                    class="bg-slate-950 border border-slate-700 text-xs text-white rounded-lg px-3 py-2 focus:outline-none focus:border-cyan-500 sm:w-80">
+                    class="mt-input text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-cyan-500 sm:w-80">
                     <option value="">-- Pilih template perangkat katalog --</option>
                 </select>
             </div>
@@ -722,15 +822,14 @@
             <form id="asset-form" onsubmit="handleAssetSubmit(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Kode Inventaris / No. Seri
-                            *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Kode Inventaris / No. Seri *</label>
                         <input type="text" id="input-asset-code" required placeholder="INV-AST-001"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Status Operasional *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Status Operasional *</label>
                         <select id="input-asset-status"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                             <option value="Tersedia">Tersedia</option>
                             <option value="Digunakan">Digunakan</option>
                             <option value="Dalam Perbaikan">Dalam Perbaikan</option>
@@ -738,81 +837,79 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Lokasi / Pemegang Unit *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Lokasi / Pemegang Unit *</label>
                         <input type="text" id="input-asset-location" required placeholder="Lab Informatika / Khawandi"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Nama / Model Perangkat *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Nama / Model Perangkat *</label>
                         <input type="text" id="input-asset-name" required placeholder="ASUS VivoBook 14"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Tanggal Pengadaan &amp;
-                            Kondisi</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Tanggal Pengadaan &amp; Kondisi</label>
                         <input type="text" id="input-asset-cooling" value="Pengadaan 2026 • Kondisi Baik"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Prosesor / Chipset (CPU) *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Prosesor / Chipset (CPU) *</label>
                         <input type="text" id="input-asset-cpu" required placeholder="Intel Core i5-13420H"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Kartu Grafis (GPU) *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Kartu Grafis (GPU) *</label>
                         <input type="text" id="input-asset-gpu" required placeholder="NVIDIA RTX 4050 6GB"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">RAM (GB) *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">RAM (GB) *</label>
                         <input type="number" id="input-asset-ram" required min="2" max="128" value="16"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Storage SSD/UFS (GB) *</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Storage SSD/UFS (GB) *</label>
                         <input type="number" id="input-asset-storage" required min="32" max="8192" value="512"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Skor Bench (1-100)</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Skor Bench (1-100)</label>
                         <input type="number" id="input-asset-score" required min="10" max="100" value="75"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Harga Pengadaan (Rp)</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Harga Pengadaan (Rp)</label>
                         <input type="number" id="input-asset-price" required min="0" step="100000" value="12000000"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Layar / Display</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Layar / Display</label>
                         <input type="text" id="input-asset-display" value='15.6" FHD IPS 144Hz'
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Riwayat Pemeliharaan /
-                            Upgrade</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Riwayat Pemeliharaan / Upgrade</label>
                         <input type="text" id="input-asset-notes" placeholder="Unit baru terverifikasi..."
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+                <div class="flex justify-end gap-3 pt-4 border-t mt-border">
                     <button type="button" onclick="closeAddModal()"
-                        class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors">Batal</button>
+                        class="px-4 py-2.5 rounded-xl text-sm font-medium mt-muted hover:opacity-80">Batal</button>
                     <button type="submit"
-                        class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 hover:opacity-90 transition-opacity">Simpan
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 hover:opacity-90">Simpan
                         Data Aset</button>
                 </div>
             </form>
@@ -823,19 +920,19 @@
     <!-- MODAL UPDATE STATUS & RIWAYAT PEMELIHARAAN / UPGRADE ASET             -->
     <!-- ===================================================================== -->
     <div id="edit-asset-modal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-cardbg border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-base font-bold text-white">Pembaruan Status &amp; Riwayat Aset</h3>
-                <button onclick="closeEditAssetModal()" class="text-slate-400 hover:text-white"><i data-lucide="x"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b mt-border pb-3">
+                <h3 class="text-base font-extrabold text-white">Pembaruan Status &amp; Riwayat Aset</h3>
+                <button onclick="closeEditAssetModal()" class="mt-muted hover:opacity-80"><i data-lucide="x"
                         class="w-5 h-5"></i></button>
             </div>
             <form onsubmit="handleEditAssetSubmit(event)" class="space-y-3.5">
                 <input type="hidden" id="edit-asset-id">
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Status Operasional Aset</label>
+                    <label class="block text-xs font-medium mt-muted mb-1">Status Operasional Aset</label>
                     <select id="edit-asset-status"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                        class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                         <option value="Tersedia">Tersedia</option>
                         <option value="Digunakan">Digunakan</option>
                         <option value="Dalam Perbaikan">Dalam Perbaikan</option>
@@ -843,39 +940,72 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Lokasi / Pemegang Unit</label>
+                    <label class="block text-xs font-medium mt-muted mb-1">Lokasi / Pemegang Unit</label>
                     <input type="text" id="edit-asset-location" required
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                        class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Upgrade RAM (GB)</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Upgrade RAM (GB)</label>
                         <input type="number" id="edit-asset-ram" min="2" max="128"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Upgrade Storage (GB)</label>
+                        <label class="block text-xs font-medium mt-muted mb-1">Upgrade Storage (GB)</label>
                         <input type="number" id="edit-asset-storage" min="32" max="8192"
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Catatan Servis / Jadwal
-                        Pemeliharaan</label>
+                    <label class="block text-xs font-medium mt-muted mb-1">Catatan Servis / Jadwal Pemeliharaan</label>
                     <input type="text" id="edit-asset-notes"
                         placeholder="Contoh: Upgrade RAM 16GB & ganti thermal paste"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                        class="w-full mt-input rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-cyan-500">
                 </div>
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div class="flex justify-end gap-2 pt-3 border-t mt-border">
                     <button type="button" onclick="closeEditAssetModal()"
-                        class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800">Batal</button>
+                        class="px-4 py-2 rounded-xl text-xs font-medium mt-muted hover:opacity-80">Batal</button>
                     <button type="submit"
-                        class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400">Simpan
+                        class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 hover:opacity-90">Simpan
                         Perubahan</button>
                 </div>
             </form>
         </div>
     </div>
+
+    <!-- Script Tema Dark Mode & Light Mode (localStorage) -->
+    <script>
+        function applySavedTheme() {
+            const savedTheme = localStorage.getItem('specmatch-theme');
+            const htmlEl = document.documentElement;
+            if (savedTheme === 'light') {
+                htmlEl.classList.remove('dark');
+            } else {
+                htmlEl.classList.add('dark');
+            }
+            updateThemeToggleButtons();
+        }
+
+        function updateThemeToggleButtons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('.theme-icon').forEach(el => {
+                el.textContent = isDark ? '☀️' : '🌙';
+            });
+            document.querySelectorAll('.theme-label').forEach(el => {
+                el.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            });
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('specmatch-theme', isDark ? 'dark' : 'light');
+            updateThemeToggleButtons();
+        }
+
+        applySavedTheme();
+    </script>
 
     <script src="app.js"></script>
 </body>
