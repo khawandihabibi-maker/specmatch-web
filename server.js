@@ -20,7 +20,7 @@ const pool = mysql.createPool({
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'db_specmatch',
+  database: process.env.DB_NAME || 'defaultdb',
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
@@ -36,7 +36,7 @@ async function verifyGoogleUser(req, res, next) {
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
     if (!token) {
-      return res.status(401).json({ error: 'Silakan login dengan akun Google terlebih dahulu.' });
+      return res.status(401).json({ success: false, error: 'Silakan login dengan akun Google terlebih dahulu.' });
     }
 
     const ticket = await oauthClient.verifyIdToken({
@@ -53,21 +53,38 @@ async function verifyGoogleUser(req, res, next) {
     next();
   } catch (err) {
     console.error('Auth error:', err.message);
-    return res.status(401).json({ error: 'Sesi Google tidak valid atau telah kedaluwarsa. Silakan login ulang.' });
+    return res.status(401).json({ success: false, error: 'Sesi Google tidak valid atau kedaluwarsa. Silakan login ulang.' });
   }
 }
 
-// Endpoint mengambil Google Client ID untuk frontend
+// ==================== ENDPOINT HEALTH CHECK DATABASE ====================
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    const isCloud = process.env.DB_HOST && process.env.DB_HOST !== 'localhost';
+    res.json({
+      status: 'ONLINE',
+      database: isCloud ? 'Aiven MySQL Cloud' : 'MySQL Lokal'
+    });
+  } catch (err) {
+    console.error('DB Health Error:', err.message);
+    res.status(500).json({
+      status: 'OFFLINE',
+      error: err.message
+    });
+  }
+});
+
+// ==================== ENDPOINT GOOGLE AUTH ====================
 app.get('/api/auth/config', (req, res) => {
   res.json({ clientId: GOOGLE_CLIENT_ID });
 });
 
-// Endpoint verifikasi token saat user baru login
 app.post('/api/auth/google', async (req, res) => {
   try {
     const { credential } = req.body;
     if (!credential) {
-      return res.status(400).json({ error: 'Token Google tidak ditemukan.' });
+      return res.status(400).json({ success: false, error: 'Token Google tidak ditemukan.' });
     }
 
     const ticket = await oauthClient.verifyIdToken({
@@ -85,7 +102,7 @@ app.post('/api/auth/google', async (req, res) => {
       }
     });
   } catch (err) {
-    res.status(401).json({ error: 'Verifikasi akun Google gagal: ' + err.message });
+    res.status(401).json({ success: false, error: 'Verifikasi akun Google gagal: ' + err.message });
   }
 });
 
@@ -93,9 +110,9 @@ app.post('/api/auth/google', async (req, res) => {
 app.get('/api/perangkat', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM perangkat ORDER BY id DESC');
-    res.json(rows);
+    res.json({ success: true, data: rows });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 
@@ -106,43 +123,86 @@ app.get('/api/inventaris', verifyGoogleUser, async (req, res) => {
       'SELECT * FROM inventaris_aset WHERE user_email = ? ORDER BY id DESC',
       [req.user.email]
     );
-    res.json(rows);
+    res.json({ success: true, data: rows });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 
 app.post('/api/inventaris', verifyGoogleUser, async (req, res) => {
   try {
-    const { nama_aset, kategori, merek_model, spesifikasi, status_kondisi, harga_beli, tanggal_beli, lokasi_penempatan } = req.body;
+    const {
+      kode_aset,
+      nama_perangkat,
+      pemilik_divisi,
+      kondisi,
+      prosesor_chipset,
+      gpu_grafis,
+      ram_gb,
+      storage_gb,
+      tipe_storage,
+      layar_display,
+      sistem_pendingin,
+      baterai_daya,
+      harga_beli_idr,
+      skor_performa,
+      skor_efisiensi,
+      catatan_aset
+    } = req.body;
+
     const [result] = await pool.query(
       `INSERT INTO inventaris_aset 
-       (user_email, user_name, nama_aset, kategori, merek_model, spesifikasi, status_kondisi, harga_beli, tanggal_beli, lokasi_penempatan) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [req.user.email, req.user.name, nama_aset, kategori, merek_model, spesifikasi, status_kondisi, harga_beli || 0, tanggal_beli || null, lokasi_penempatan || '']
+       (user_email, kode_aset, nama_perangkat, pemilik_divisi, kondisi, prosesor_chipset, gpu_grafis, ram_gb, storage_gb, tipe_storage, layar_display, sistem_pendingin, baterai_daya, harga_beli_idr, skor_performa, skor_efisiensi, catatan_aset) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        req.user.email,
+        kode_aset,
+        nama_perangkat,
+        pemilik_divisi || 'Gudang Lab Informatika',
+        kondisi || 'Tersedia',
+        prosesor_chipset || '-',
+        gpu_grafis || '-',
+        Number(ram_gb) || 8,
+        Number(storage_gb) || 256,
+        tipe_storage || 'NVMe SSD',
+        layar_display || '-',
+        sistem_pendingin || 'Standard Cooling',
+        baterai_daya || '-',
+        Number(harga_beli_idr) || 0,
+        Number(skor_performa) || 70,
+        Number(skor_efisiensi) || 80,
+        catatan_aset || ''
+      ]
     );
-    res.status(201).json({ id: result.insertId, message: 'Aset berhasil disimpan ke akun Anda.' });
+
+    res.status(201).json({
+      success: true,
+      id: result.insertId,
+      message: 'Aset berhasil disimpan ke akun Anda.'
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, message: err.message, error: err.message });
   }
 });
 
 app.put('/api/inventaris/:id', verifyGoogleUser, async (req, res) => {
   try {
     const { id } = req.params;
-    const { nama_aset, kategori, merek_model, spesifikasi, status_kondisi, harga_beli, tanggal_beli, lokasi_penempatan } = req.body;
+    const { kondisi, pemilik_divisi, ram_gb, storage_gb, catatan_aset } = req.body;
+
     const [result] = await pool.query(
       `UPDATE inventaris_aset 
-       SET nama_aset = ?, kategori = ?, merek_model = ?, spesifikasi = ?, status_kondisi = ?, harga_beli = ?, tanggal_beli = ?, lokasi_penempatan = ?
+       SET kondisi = ?, pemilik_divisi = ?, ram_gb = ?, storage_gb = ?, catatan_aset = ?
        WHERE id = ? AND user_email = ?`,
-      [nama_aset, kategori, merek_model, spesifikasi, status_kondisi, harga_beli || 0, tanggal_beli || null, lokasi_penempatan || '', id, req.user.email]
+      [kondisi, pemilik_divisi, Number(ram_gb) || 8, Number(storage_gb) || 512, catatan_aset || '', id, req.user.email]
     );
+
     if (result.affectedRows === 0) {
-      return res.status(404).json({ error: 'Data tidak ditemukan atau bukan milik akun Anda.' });
+      return res.status(404).json({ success: false, message: 'Data tidak ditemukan atau bukan milik akun Anda.' });
     }
-    res.json({ message: 'Data inventaris berhasil diperbarui.' });
+    res.json({ success: true, message: 'Data inventaris berhasil diperbarui.' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, message: err.message, error: err.message });
   }
 });
 
@@ -153,16 +213,21 @@ app.delete('/api/inventaris/:id', verifyGoogleUser, async (req, res) => {
       'DELETE FROM inventaris_aset WHERE id = ? AND user_email = ?',
       [id, req.user.email]
     );
+
     if (result.affectedRows === 0) {
-      return res.status(404).json({ error: 'Data tidak ditemukan atau bukan milik akun Anda.' });
+      return res.status(404).json({ success: false, message: 'Data tidak ditemukan atau bukan milik akun Anda.' });
     }
-    res.json({ message: 'Aset berhasil dihapus.' });
+    res.json({ success: true, message: 'Aset berhasil dihapus.' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, message: err.message, error: err.message });
   }
 });
 
+// Fallback hanya untuk rute non-API dan non-file statis
 app.get('*', (req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ success: false, error: 'Endpoint API tidak ditemukan.' });
+  }
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
