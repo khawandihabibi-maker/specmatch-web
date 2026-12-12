@@ -8,8 +8,13 @@ let currentBenchCat = "Laptop";
 let currentCompareCount = 2;
 let radarChartInstance = null;
 let selectedInventoryIds = [];
-let googleIdToken = localStorage.getItem("specmatch_google_token") || null;
-let currentUser = JSON.parse(localStorage.getItem("specmatch_google_user") || "null");
+
+// Hapus sisa sesi lama di localStorage agar sesi otomatis reset saat tab/browser ditutup
+localStorage.removeItem("specmatch_google_token");
+localStorage.removeItem("specmatch_google_user");
+
+let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
+let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
 // Helper header otentikasi untuk endpoint privat
 function getAuthHeaders(extraHeaders = {}) {
@@ -20,7 +25,7 @@ function getAuthHeaders(extraHeaders = {}) {
     return headers;
 }
 
-// Cek status login; jika belum login, beri peringatan & kembalikan ke halaman awal
+// Cek status login; jika belum login, beri peringatan & minta login Google
 function guardGoogleAccess(namaFitur = "fitur ini") {
     if (!currentUser || !googleIdToken) {
         alert(`Silakan login dengan akun Google terlebih dahulu untuk mengakses ${namaFitur}.`);
@@ -49,7 +54,8 @@ async function initGoogleAuth() {
                 clearInterval(waitGoogle);
                 google.accounts.id.initialize({
                     client_id: clientId,
-                    callback: handleGoogleCredentialResponse
+                    callback: handleGoogleCredentialResponse,
+                    auto_select: false
                 });
                 const btnContainer = document.getElementById("google-signin-btn");
                 if (btnContainer) {
@@ -79,8 +85,8 @@ async function handleGoogleCredentialResponse(response) {
 
         googleIdToken = response.credential;
         currentUser = data.user;
-        localStorage.setItem("specmatch_google_token", googleIdToken);
-        localStorage.setItem("specmatch_google_user", JSON.stringify(currentUser));
+        sessionStorage.setItem("specmatch_google_token", googleIdToken);
+        sessionStorage.setItem("specmatch_google_user", JSON.stringify(currentUser));
 
         updateAuthUI();
         await fetchInventory();
@@ -98,6 +104,8 @@ function logoutGoogle() {
     currentUser = null;
     inventoryDB = [];
     selectedInventoryIds = [];
+    sessionStorage.removeItem("specmatch_google_token");
+    sessionStorage.removeItem("specmatch_google_user");
     localStorage.removeItem("specmatch_google_token");
     localStorage.removeItem("specmatch_google_user");
     if (window.google && window.google.accounts) {
