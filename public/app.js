@@ -127,6 +127,17 @@ async function handleGoogleCredentialResponse(response) {
   }
 }
 
+function requireAdminAccess() {
+  if (!currentUser || !googleIdToken) {
+    alert('Silakan login menggunakan akun Google terlebih dahulu untuk mengakses fitur ini.');
+    if (window.google && window.google.accounts) {
+      google.accounts.id.prompt();
+    }
+    return false;
+  }
+  return true;
+}
+
 function logoutGoogle() {
   googleIdToken = null;
   currentUser = null;
@@ -323,55 +334,14 @@ function normalizeCatalogItem(row) {
 function updateAdminUI() {
     const badge = document.getElementById("role-badge");
     const btnLabel = document.getElementById("role-btn-label");
-    if (isAdminMode) {
-        badge.textContent = "Administrator";
-        badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
-        btnLabel.textContent = "Keluar Mode Admin";
-    } else {
-        badge.textContent = "Pengguna Umum";
-        badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300";
-        btnLabel.textContent = "Login Administrator";
-    }
-    renderInventoryTable();
-}
-
-function toggleAdminMode() {
-    if (isAdminMode) {
-        isAdminMode = false;
-        localStorage.setItem("hub_admin_mode", "false");
-        updateAdminUI();
-        showToast("Beralih ke mode Pengguna Umum.", "info");
-    } else {
-        document.getElementById("admin-pin-input").value = "";
-        document.getElementById("admin-login-modal").classList.remove("hidden");
-        document.getElementById("admin-login-modal").classList.add("flex");
-    }
-}
-
-function closeAdminModal() {
-    document.getElementById("admin-login-modal").classList.add("hidden");
-    document.getElementById("admin-login-modal").classList.remove("flex");
-}
-
-function handleAdminLogin(e) {
-    e.preventDefault();
-    const pin = document.getElementById("admin-pin-input").value.trim();
-    if (pin === ADMIN_PIN) {
-        isAdminMode = true;
-        localStorage.setItem("hub_admin_mode", "true");
-        closeAdminModal();
-        updateAdminUI();
-        showToast("Berhasil login sebagai Administrator!");
-    } else {
-        showToast("PIN Administrator salah! (Default: admin123)", "warning");
-    }
-}
-
-function requireAdminAccess() {
-    if (isAdminMode) return true;
-    showToast("Akses dibatasi! Silakan login sebagai Administrator terlebih dahulu.", "warning");
-    toggleAdminMode();
-    return false;
+    // Ganti semua pengecekan lama: if (!isAdminMode) { openAdminModal(); return; }
+// Menjadi pengecekan Google Sign-In berikut:
+if (!currentUser || !googleIdToken) {
+  alert('Silakan login menggunakan akun Google terlebih dahulu untuk menambahkan atau mengelola aset perangkat.');
+  if (window.google && window.google.accounts) {
+    google.accounts.id.prompt(); // Memunculkan popup login Google otomatis
+  }
+  return;
 }
 
 // ==================== INISIALISASI SISTEM ====================
