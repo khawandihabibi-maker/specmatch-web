@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SpecMatch — Hardware &amp; Benchmark Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
         rel="stylesheet">
@@ -132,6 +133,24 @@
                         <h1 class="font-extrabold text-xl leading-tight tracking-tight text-white">Spec<span
                                 class="text-cyan-400">Match</span></h1>
                         <span class="text-[11px] text-emerald-400 font-mono">Hardware &amp; Benchmark Hub</span>
+                    </div>
+                </div>
+                <!-- Akun Pengguna / Google Sign-In -->
+                <div id="auth-container" class="mb-5 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <div id="google-signin-btn" class="flex justify-center"></div>
+                    <div id="user-profile-box" class="hidden items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 overflow-hidden">
+                            <img id="user-avatar" src="" alt="Avatar"
+                                class="w-8 h-8 rounded-full border border-cyan-500/40 object-cover shrink-0">
+                            <div class="overflow-hidden">
+                                <div id="user-name" class="text-xs font-semibold text-white truncate"></div>
+                                <div id="user-email" class="text-[11px] text-slate-400 truncate"></div>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-logout-google" onclick="logoutGoogle()"
+                            class="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 transition shrink-0">
+                            Keluar
+                        </button>
                     </div>
                 </div>
                 <button id="close-mobile-menu" class="lg:hidden p-1.5 text-slate-400 hover:text-white">

@@ -9,6 +9,162 @@ let currentCompareCount = 2;
 let radarChartInstance = null;
 let selectedInventoryIds = [];
 let isAdminMode = localStorage.getItem("hub_admin_mode") === "true";
+let googleIdToken = localStorage.getItem('specmatch_google_token') || null;
+let currentUser = JSON.parse(localStorage.getItem('specmatch_google_user') || 'null');
+
+// Helper header otentikasi untuk endpoint privat
+function getAuthHeaders(extraHeaders = {}) {
+  const headers = { ...extraHeaders };
+  if (googleIdToken) {
+    headers['Authorization'] = `Bearer ${googleIdToken}`;
+  }
+  return headers;
+}
+
+// Cek status login; jika belum login, beri peringatan & kembalikan ke halaman awal
+function guardGoogleAccess(namaFitur = 'fitur ini') {
+  if (!currentUser || !googleIdToken) {
+    alert(`Silakan login dengan akun Google terlebih dahulu untuk mengakses ${namaFitur}.`);
+    // Paksa kembali ke halaman awal (Katalog Perangkat & Hub)
+    if (typeof switchTab === 'function') {
+      switchTab('katalog'); // ganti 'katalog' jika ID tab awal kamu bernama lain, misal 'catalog'
+    }
+    return false;
+  }
+  return true;
+}
+
+// 1. Pasang di bagian paling atas fungsi perpindahan tab/halaman (misal: switchTab)
+function switchTab(tabName) {
+  const lockedTabs = ['saw', 'rekomendasi', 'inventaris', 'inventory'];
+  if (lockedTabs.includes(tabName.toLowerCase())) {
+    if (!guardGoogleAccess(tabName.toLowerCase().includes('saw') ? 'Sistem Rekomendasi SAW' : 'Manajemen Inventaris Aset')) {
+      return; // Batalkan perpindahan tab & tetap di halaman awal
+    }
+  }
+
+  // ...lanjutkan kode tampilan tab milikmu yang sudah ada
+}
+
+// 2. Pasang di baris pertama fungsi tombol "+ Tambah Aset Device"
+function openAddAssetModal() {
+  if (!guardGoogleAccess('penambahan aset device')) return;
+  // ...lanjutkan kode buka modal form tambah aset
+}
+
+// 3. Pasang di baris pertama fungsi hitung / proses Sistem Rekomendasi SAW
+function hitungRekomendasiSAW() {
+  if (!guardGoogleAccess('Sistem Rekomendasi SAW')) return;
+  // ...lanjutkan kode perhitungan SAW milikmu
+}
+
+function logoutGoogle() {
+  googleIdToken = null;
+  currentUser = null;
+  localStorage.removeItem('specmatch_google_token');
+  localStorage.removeItem('specmatch_google_user');
+  if (window.google && window.google.accounts) {
+    google.accounts.id.disableAutoSelect();
+  }
+  updateAuthUI();
+
+  // Langsung arahkan kembali ke halaman awal web
+  if (typeof switchTab === 'function') {
+    switchTab('katalog');
+  }
+}
+
+// Inisialisasi Google Sign-In saat halaman dimuat
+async function initGoogleAuth() {
+  updateAuthUI();
+  try {
+    const res = await fetch('/api/auth/config');
+    const { clientId } = await res.json();
+    if (!clientId) return;
+
+    const waitGoogle = setInterval(() => {
+      if (window.google && window.google.accounts) {
+        clearInterval(waitGoogle);
+        google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse
+        });
+        const btnContainer = document.getElementById('google-signin-btn');
+        if (btnContainer) {
+          google.accounts.id.renderButton(btnContainer, {
+            theme: 'outline',
+            size: 'medium',
+            width: 210,
+            text: 'signin_with'
+          });
+        }
+      }
+    }, 200);
+  } catch (err) {
+    console.error('Gagal memuat konfigurasi Google Auth:', err);
+  }
+}
+
+async function handleGoogleCredentialResponse(response) {
+  try {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login gagal');
+
+    googleIdToken = response.credential;
+    currentUser = data.user;
+    localStorage.setItem('specmatch_google_token', googleIdToken);
+    localStorage.setItem('specmatch_google_user', JSON.stringify(currentUser));
+
+    updateAuthUI();
+    if (typeof loadInventaris === 'function') loadInventaris();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function logoutGoogle() {
+  googleIdToken = null;
+  currentUser = null;
+  localStorage.removeItem('specmatch_google_token');
+  localStorage.removeItem('specmatch_google_user');
+  if (window.google && window.google.accounts) {
+    google.accounts.id.disableAutoSelect();
+  }
+  updateAuthUI();
+  if (typeof loadInventaris === 'function') loadInventaris();
+}
+
+function updateAuthUI() {
+  const signInBtn = document.getElementById('google-signin-btn');
+  const profileBox = document.getElementById('user-profile-box');
+  if (!signInBtn || !profileBox) return;
+
+  if (currentUser && googleIdToken) {
+    signInBtn.style.display = 'none';
+    profileBox.style.display = 'flex';
+    signInBtn.classList.add('hidden');
+    profileBox.classList.remove('hidden');
+    profileBox.classList.add('flex');
+    document.getElementById('user-avatar').src = currentUser.picture || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(currentUser.name);
+    document.getElementById('user-name').textContent = currentUser.name;
+    document.getElementById('user-email').textContent = currentUser.email;
+  } else {
+    signInBtn.style.display = 'block';
+    profileBox.style.display = 'none';
+    signInBtn.classList.remove('hidden');
+    profileBox.classList.add('hidden');
+    profileBox.classList.remove('flex');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initGoogleAuth();
+});
 
 const ADMIN_PIN = "admin123";
 
