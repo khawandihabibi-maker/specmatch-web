@@ -8,176 +8,141 @@ let currentBenchCat = "Laptop";
 let currentCompareCount = 2;
 let radarChartInstance = null;
 let selectedInventoryIds = [];
-let isAdminMode = localStorage.getItem("hub_admin_mode") === "true";
-let googleIdToken = localStorage.getItem('specmatch_google_token') || null;
-let currentUser = JSON.parse(localStorage.getItem('specmatch_google_user') || 'null');
+let googleIdToken = localStorage.getItem("specmatch_google_token") || null;
+let currentUser = JSON.parse(localStorage.getItem("specmatch_google_user") || "null");
 
 // Helper header otentikasi untuk endpoint privat
 function getAuthHeaders(extraHeaders = {}) {
-  const headers = { ...extraHeaders };
-  if (googleIdToken) {
-    headers['Authorization'] = `Bearer ${googleIdToken}`;
-  }
-  return headers;
+    const headers = { ...extraHeaders };
+    if (googleIdToken) {
+        headers["Authorization"] = `Bearer ${googleIdToken}`;
+    }
+    return headers;
 }
 
 // Cek status login; jika belum login, beri peringatan & kembalikan ke halaman awal
-function guardGoogleAccess(namaFitur = 'fitur ini') {
-  if (!currentUser || !googleIdToken) {
-    alert(`Silakan login dengan akun Google terlebih dahulu untuk mengakses ${namaFitur}.`);
-    // Paksa kembali ke halaman awal (Katalog Perangkat & Hub)
-    if (typeof switchTab === 'function') {
-      switchTab('katalog'); // ganti 'katalog' jika ID tab awal kamu bernama lain, misal 'catalog'
+function guardGoogleAccess(namaFitur = "fitur ini") {
+    if (!currentUser || !googleIdToken) {
+        alert(`Silakan login dengan akun Google terlebih dahulu untuk mengakses ${namaFitur}.`);
+        if (window.google && window.google.accounts) {
+            google.accounts.id.prompt();
+        }
+        return false;
     }
-    return false;
-  }
-  return true;
+    return true;
 }
 
-// 1. Pasang di bagian paling atas fungsi perpindahan tab/halaman (misal: switchTab)
-function switchTab(tabName) {
-  const lockedTabs = ['saw', 'rekomendasi', 'inventaris', 'inventory'];
-  if (lockedTabs.includes(tabName.toLowerCase())) {
-    if (!guardGoogleAccess(tabName.toLowerCase().includes('saw') ? 'Sistem Rekomendasi SAW' : 'Manajemen Inventaris Aset')) {
-      return; // Batalkan perpindahan tab & tetap di halaman awal
-    }
-  }
-
-  // ...lanjutkan kode tampilan tab milikmu yang sudah ada
-}
-
-// 2. Pasang di baris pertama fungsi tombol "+ Tambah Aset Device"
-function openAddAssetModal() {
-  if (!guardGoogleAccess('penambahan aset device')) return;
-  // ...lanjutkan kode buka modal form tambah aset
-}
-
-// 3. Pasang di baris pertama fungsi hitung / proses Sistem Rekomendasi SAW
-function hitungRekomendasiSAW() {
-  if (!guardGoogleAccess('Sistem Rekomendasi SAW')) return;
-  // ...lanjutkan kode perhitungan SAW milikmu
-}
-
-function logoutGoogle() {
-  googleIdToken = null;
-  currentUser = null;
-  localStorage.removeItem('specmatch_google_token');
-  localStorage.removeItem('specmatch_google_user');
-  if (window.google && window.google.accounts) {
-    google.accounts.id.disableAutoSelect();
-  }
-  updateAuthUI();
-
-  // Langsung arahkan kembali ke halaman awal web
-  if (typeof switchTab === 'function') {
-    switchTab('katalog');
-  }
+function requireAdminAccess() {
+    return guardGoogleAccess("fitur manajemen aset");
 }
 
 // Inisialisasi Google Sign-In saat halaman dimuat
 async function initGoogleAuth() {
-  updateAuthUI();
-  try {
-    const res = await fetch('/api/auth/config');
-    const { clientId } = await res.json();
-    if (!clientId) return;
+    updateAuthUI();
+    try {
+        const res = await fetch("/api/auth/config");
+        const { clientId } = await res.json();
+        if (!clientId) return;
 
-    const waitGoogle = setInterval(() => {
-      if (window.google && window.google.accounts) {
-        clearInterval(waitGoogle);
-        google.accounts.id.initialize({
-          client_id: clientId,
-          callback: handleGoogleCredentialResponse
-        });
-        const btnContainer = document.getElementById('google-signin-btn');
-        if (btnContainer) {
-          google.accounts.id.renderButton(btnContainer, {
-            theme: 'outline',
-            size: 'medium',
-            width: 210,
-            text: 'signin_with'
-          });
-        }
-      }
-    }, 200);
-  } catch (err) {
-    console.error('Gagal memuat konfigurasi Google Auth:', err);
-  }
+        const waitGoogle = setInterval(() => {
+            if (window.google && window.google.accounts) {
+                clearInterval(waitGoogle);
+                google.accounts.id.initialize({
+                    client_id: clientId,
+                    callback: handleGoogleCredentialResponse
+                });
+                const btnContainer = document.getElementById("google-signin-btn");
+                if (btnContainer) {
+                    google.accounts.id.renderButton(btnContainer, {
+                        theme: "outline",
+                        size: "medium",
+                        width: 210,
+                        text: "signin_with"
+                    });
+                }
+            }
+        }, 200);
+    } catch (err) {
+        console.error("Gagal memuat konfigurasi Google Auth:", err);
+    }
 }
 
 async function handleGoogleCredentialResponse(response) {
-  try {
-    const res = await fetch('/api/auth/google', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ credential: response.credential })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Login gagal');
+    try {
+        const res = await fetch("/api/auth/google", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ credential: response.credential })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Login gagal");
 
-    googleIdToken = response.credential;
-    currentUser = data.user;
-    localStorage.setItem('specmatch_google_token', googleIdToken);
-    localStorage.setItem('specmatch_google_user', JSON.stringify(currentUser));
+        googleIdToken = response.credential;
+        currentUser = data.user;
+        localStorage.setItem("specmatch_google_token", googleIdToken);
+        localStorage.setItem("specmatch_google_user", JSON.stringify(currentUser));
 
-    updateAuthUI();
-    if (typeof loadInventaris === 'function') loadInventaris();
-  } catch (err) {
-    alert(err.message);
-  }
-}
-
-function requireAdminAccess() {
-  if (!currentUser || !googleIdToken) {
-    alert('Silakan login menggunakan akun Google terlebih dahulu untuk mengakses fitur ini.');
-    if (window.google && window.google.accounts) {
-      google.accounts.id.prompt();
+        updateAuthUI();
+        await fetchInventory();
+        updateDashboardStats();
+        renderInventoryTable();
+        populateComparisonDropdowns(false);
+        showToast(`Selamat datang, ${currentUser.name}!`);
+    } catch (err) {
+        alert(err.message);
     }
-    return false;
-  }
-  return true;
 }
 
 function logoutGoogle() {
-  googleIdToken = null;
-  currentUser = null;
-  localStorage.removeItem('specmatch_google_token');
-  localStorage.removeItem('specmatch_google_user');
-  if (window.google && window.google.accounts) {
-    google.accounts.id.disableAutoSelect();
-  }
-  updateAuthUI();
-  if (typeof loadInventaris === 'function') loadInventaris();
+    googleIdToken = null;
+    currentUser = null;
+    inventoryDB = [];
+    selectedInventoryIds = [];
+    localStorage.removeItem("specmatch_google_token");
+    localStorage.removeItem("specmatch_google_user");
+    if (window.google && window.google.accounts) {
+        google.accounts.id.disableAutoSelect();
+    }
+    updateAuthUI();
+    updateDashboardStats();
+    renderInventoryTable();
+    populateComparisonDropdowns(false);
+    switchTab("dashboard");
+    showToast("Anda telah keluar dari akun Google.", "info");
 }
 
 function updateAuthUI() {
-  const signInBtn = document.getElementById('google-signin-btn');
-  const profileBox = document.getElementById('user-profile-box');
-  if (!signInBtn || !profileBox) return;
+    const signInBtn = document.getElementById("google-signin-btn");
+    const profileBox = document.getElementById("user-profile-box");
+    const roleBadge = document.getElementById("role-badge");
+    if (!signInBtn || !profileBox) return;
 
-  if (currentUser && googleIdToken) {
-    signInBtn.style.display = 'none';
-    profileBox.style.display = 'flex';
-    signInBtn.classList.add('hidden');
-    profileBox.classList.remove('hidden');
-    profileBox.classList.add('flex');
-    document.getElementById('user-avatar').src = currentUser.picture || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(currentUser.name);
-    document.getElementById('user-name').textContent = currentUser.name;
-    document.getElementById('user-email').textContent = currentUser.email;
-  } else {
-    signInBtn.style.display = 'block';
-    profileBox.style.display = 'none';
-    signInBtn.classList.remove('hidden');
-    profileBox.classList.add('hidden');
-    profileBox.classList.remove('flex');
-  }
+    if (currentUser && googleIdToken) {
+        signInBtn.style.display = "none";
+        signInBtn.classList.add("hidden");
+        profileBox.style.display = "flex";
+        profileBox.classList.remove("hidden");
+        profileBox.classList.add("flex");
+        document.getElementById("user-avatar").src =
+            currentUser.picture || "https://ui-avatars.com/api/?name=" + encodeURIComponent(currentUser.name);
+        document.getElementById("user-name").textContent = currentUser.name;
+        document.getElementById("user-email").textContent = currentUser.email;
+        if (roleBadge) {
+            roleBadge.textContent = "Terverifikasi";
+            roleBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        }
+    } else {
+        signInBtn.style.display = "flex";
+        signInBtn.classList.remove("hidden");
+        profileBox.style.display = "none";
+        profileBox.classList.add("hidden");
+        profileBox.classList.remove("flex");
+        if (roleBadge) {
+            roleBadge.textContent = "Pengguna Umum";
+            roleBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300";
+        }
+    }
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  initGoogleAuth();
-});
-
-const ADMIN_PIN = "admin123";
 
 // Bobot Kriteria SAW sesuai Tabel 3.3 (C1: CPU, C2: GPU, C3: RAM, C4: Storage, C5: Harga)
 const SAW_PROFILES = {
@@ -248,6 +213,7 @@ function getStatusBadgeHTML(rawStatus) {
 
 function showToast(message, type = "success") {
     const container = document.getElementById("toast-container");
+    if (!container) return;
     const toast = document.createElement("div");
     const bgColor =
         type === "warning"
@@ -277,14 +243,11 @@ function normalizeCatalogItem(row) {
     const catType = row.kategori || "Laptop";
     const hasDiscreteGPU = /(RTX|GTX|RX\s*\d|RADEON\s*PRO|ARC\s*A|ADRENO\s*7|IMMORTALIS)/i.test(row.gpu_grafis || "");
 
-    // C1: Skor Benchmark CPU (Benefit)
     const cpuBenchmark = Math.round(perf * 235 + ramGb * 45);
-    // C2: Skor Benchmark GPU (Benefit)
     const gpuBenchmark = hasDiscreteGPU
         ? Math.round(perf * 135 + 1200)
         : Math.round(perf * 42 + 450);
 
-    // Price-to-Performance Ratio
     const priceInMillion = Math.max(1, price / 1000000);
     const priceToPerfRatio = Number(((perf / priceInMillion) * 10).toFixed(2));
     const valueScore = Math.min(98, Math.max(45, Math.round(priceToPerfRatio * 1.15 + 32)));
@@ -330,23 +293,10 @@ function normalizeCatalogItem(row) {
     };
 }
 
-// ==================== ROLE MANAGEMENT (PENGGUNA UMUM VS ADMINISTRATOR) ====================
-function updateAdminUI() {
-    const badge = document.getElementById("role-badge");
-    const btnLabel = document.getElementById("role-btn-label");
-    // Ganti semua pengecekan lama: if (!isAdminMode) { openAdminModal(); return; }
-// Menjadi pengecekan Google Sign-In berikut:
-if (!currentUser || !googleIdToken) {
-  alert('Silakan login menggunakan akun Google terlebih dahulu untuk menambahkan atau mengelola aset perangkat.');
-  if (window.google && window.google.accounts) {
-    google.accounts.id.prompt(); // Memunculkan popup login Google otomatis
-  }
-  return;
-
 // ==================== INISIALISASI SISTEM ====================
 async function initSystem() {
     if (window.lucide) lucide.createIcons();
-    updateAdminUI();
+    initGoogleAuth();
     try {
         await Promise.all([checkDatabaseHealth(), fetchCatalog(), fetchInventory()]);
     } catch (e) {
@@ -384,8 +334,14 @@ async function fetchCatalog() {
 }
 
 async function fetchInventory() {
+    if (!currentUser || !googleIdToken) {
+        inventoryDB = [];
+        return;
+    }
     try {
-        const res = await fetch("/api/inventaris");
+        const res = await fetch("/api/inventaris", {
+            headers: getAuthHeaders()
+        });
         const json = await res.json();
         if (json.success) inventoryDB = json.data;
     } catch (err) {
@@ -394,6 +350,14 @@ async function fetchInventory() {
 }
 
 function switchTab(tabName) {
+    // Wajib login Google untuk tab Rekomendasi SAW & Manajemen Inventaris Aset
+    if (tabName === "rekomendasi") {
+        if (!guardGoogleAccess("Sistem Rekomendasi SAW")) return;
+    }
+    if (tabName === "inventaris") {
+        if (!guardGoogleAccess("Manajemen Inventaris Aset")) return;
+    }
+
     document.querySelectorAll(".tab-content").forEach((el) => el.classList.add("hidden"));
     document.getElementById(`tab-${tabName}`).classList.remove("hidden");
 
@@ -897,7 +861,7 @@ async function addCatalogToInventory(rawId) {
     try {
         const res = await fetch("/api/inventaris", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: getAuthHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify(payload)
         });
         const json = await res.json();
@@ -907,6 +871,8 @@ async function addCatalogToInventory(rawId) {
             renderInventoryTable();
             populateComparisonDropdowns(false);
             showToast(`Aset "${hw.name}" berhasil dicatat!`);
+        } else {
+            showToast("Gagal: " + (json.error || json.message), "warning");
         }
     } catch {
         showToast("Gagal menyimpan data ke server.", "warning");
@@ -929,6 +895,7 @@ function toggleInventoryCompare(invId, checkboxEl) {
 
 function updateInventoryCompareBar() {
     const bar = document.getElementById("inv-compare-bar");
+    if (!bar) return;
     if (selectedInventoryIds.length === 0) {
         bar.classList.add("hidden");
         bar.classList.remove("flex");
@@ -1042,7 +1009,7 @@ async function handleEditAssetSubmit(e) {
 
     const res = await fetch(`/api/inventaris/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(payload)
     });
     const json = await res.json();
@@ -1054,14 +1021,17 @@ async function handleEditAssetSubmit(e) {
         populateComparisonDropdowns(false);
         showToast("Status & riwayat aset berhasil diperbarui!");
     } else {
-        showToast("Gagal memperbarui aset: " + json.message, "warning");
+        showToast("Gagal memperbarui aset: " + (json.error || json.message), "warning");
     }
 }
 
 async function deleteAsset(id) {
     if (!requireAdminAccess()) return;
     if (!confirm("Hapus data aset ini dari inventaris?")) return;
-    const res = await fetch(`/api/inventaris/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/inventaris/${id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders()
+    });
     const json = await res.json();
     if (json.success) {
         selectedInventoryIds = selectedInventoryIds.filter((selId) => selId !== id);
@@ -1128,7 +1098,7 @@ async function handleAssetSubmit(e) {
 
     const res = await fetch("/api/inventaris", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(payload)
     });
     const json = await res.json();
@@ -1141,7 +1111,7 @@ async function handleAssetSubmit(e) {
         switchTab("inventaris");
         showToast(`Aset "${payload.nama_perangkat}" berhasil dicatat!`);
     } else {
-        showToast("Gagal: " + json.message, "warning");
+        showToast("Gagal: " + (json.error || json.message), "warning");
     }
 }
 
