@@ -9,6 +9,17 @@ let currentCompareCount = 2;
 let radarChartInstance = null;
 let selectedInventoryIds = [];
 let specScrollObserver = null;
+let dashboardCounterRaf = null;
+let lastDashboardStats = {
+    totalUnits: 0,
+    tersediaCount: 0,
+    digunakanCount: 0,
+    highCount: 0,
+    midCount: 0,
+    lowCount: 0,
+    perbaikanRusakCount: 0,
+    totalValue: 0
+};
 
 // Hapus sisa sesi lama di localStorage agar sesi otomatis reset saat tab/browser ditutup
 localStorage.removeItem("specmatch_google_token");
@@ -87,6 +98,11 @@ function injectSmoothAnimations() {
             }
         }
 
+        @keyframes specStatLand {
+            0% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
         @keyframes specModalOpen {
             0% {
                 opacity: 0;
@@ -123,6 +139,27 @@ function injectSmoothAnimations() {
                 transform: translate(-50%, -50%) scale(2.8);
                 opacity: 0;
             }
+        }
+
+        /* Gaya angka berjalan pada kartu statistik dashboard */
+        #stat-total-devices,
+        #stat-laptop-count,
+        #stat-segment-summary,
+        #stat-maintenance,
+        #stat-total-value {
+            font-variant-numeric: tabular-nums;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: text-shadow 0.25s ease, color 0.25s ease;
+        }
+
+        .spec-stat-counting {
+            text-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+        }
+
+        .spec-stat-landed {
+            animation: specStatLand 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
         /* State awal elemen sebelum masuk layar saat scroll */
@@ -421,7 +458,7 @@ async function handleGoogleCredentialResponse(response) {
 
         updateAuthUI();
         await fetchInventory();
-        updateDashboardStats();
+        updateDashboardStats(true);
         renderInventoryTable();
         populateComparisonDropdowns(false);
         showToast(`Selamat datang, ${currentUser.name}!`);
@@ -443,7 +480,7 @@ function logoutGoogle() {
         google.accounts.id.disableAutoSelect();
     }
     updateAuthUI();
-    updateDashboardStats();
+    updateDashboardStats(false);
     renderInventoryTable();
     populateComparisonDropdowns(false);
     switchTab("dashboard");
@@ -643,7 +680,7 @@ async function initSystem() {
     } catch (e) {
         console.error(e);
     }
-    updateDashboardStats();
+    updateDashboardStats(true);
     renderCatalog();
     updateRecommendation();
     setBenchmarkCategory("Laptop");
@@ -740,7 +777,10 @@ function switchTab(tabName) {
     }
 
     if (tabName === "benchmark") populateComparisonDropdowns(false);
-    if (tabName === "dashboard") renderCatalog(document.getElementById("global-search").value);
+    if (tabName === "dashboard") {
+        updateDashboardStats(true);
+        renderCatalog(document.getElementById("global-search").value);
+    }
     if (tabName === "rekomendasi") updateRecommendation();
     if (tabName === "inventaris") renderInventoryTable();
 
@@ -761,31 +801,111 @@ document.getElementById("close-mobile-menu").addEventListener("click", () => {
     document.getElementById("sidebar").classList.remove("flex");
 });
 
-// ==================== STATISTIK & REKAPITULASI ASET ====================
-function updateDashboardStats() {
-    const totalUnits = inventoryDB.length;
-    const tersediaCount = inventoryDB.filter((i) => normalizeAssetStatus(i.kondisi) === "Tersedia").length;
-    const digunakanCount = inventoryDB.filter((i) => normalizeAssetStatus(i.kondisi) === "Digunakan").length;
-    const perbaikanRusakCount = inventoryDB.filter((i) => {
-        const st = normalizeAssetStatus(i.kondisi);
-        return st === "Dalam Perbaikan" || st === "Rusak";
-    }).length;
+// ==================== STATISTIK & REKAPITULASI ASET (COUNT-UP ANIMATION) ====================
+function updateDashboardStats(fromZero = false) {
+    const targets = {
+        totalUnits: inventoryDB.length,
+        tersediaCount: inventoryDB.filter((i) => normalizeAssetStatus(i.kondisi) === "Tersedia").length,
+        digunakanCount: inventoryDB.filter((i) => normalizeAssetStatus(i.kondisi) === "Digunakan").length,
+        perbaikanRusakCount: inventoryDB.filter((i) => {
+            const st = normalizeAssetStatus(i.kondisi);
+            return st === "Dalam Perbaikan" || st === "Rusak";
+        }).length,
+        highCount: inventoryDB.filter((i) => Number(i.skor_performa || 70) >= 85).length,
+        midCount: inventoryDB.filter((i) => {
+            const s = Number(i.skor_performa || 70);
+            return s >= 65 && s < 85;
+        }).length,
+        lowCount: inventoryDB.filter((i) => Number(i.skor_performa || 70) < 65).length,
+        totalValue: inventoryDB.reduce((acc, item) => acc + Number(item.harga_beli_idr || 0), 0)
+    };
 
-    const highCount = inventoryDB.filter((i) => Number(i.skor_performa || 70) >= 85).length;
-    const midCount = inventoryDB.filter((i) => {
-        const s = Number(i.skor_performa || 70);
-        return s >= 65 && s < 85;
-    }).length;
-    const lowCount = inventoryDB.filter((i) => Number(i.skor_performa || 70) < 65).length;
+    const elTotalDevices = document.getElementById("stat-total-devices");
+    const elLaptopCount = document.getElementById("stat-laptop-count");
+    const elSegmentSummary = document.getElementById("stat-segment-summary");
+    const elMaintenance = document.getElementById("stat-maintenance");
+    const elTotalValue = document.getElementById("stat-total-value");
 
-    const totalValue = inventoryDB.reduce((acc, item) => acc + Number(item.harga_beli_idr || 0), 0);
+    if (!elTotalDevices || !elLaptopCount || !elSegmentSummary || !elMaintenance || !elTotalValue) return;
 
-    document.getElementById("stat-total-devices").textContent = `${totalUnits} Unit`;
-    document.getElementById("stat-laptop-count").innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${tersediaCount} Tersedia • ${digunakanCount} Digunakan`;
-    document.getElementById("stat-segment-summary").textContent = `${highCount} High • ${midCount} Mid • ${lowCount} Low`;
-    document.getElementById("stat-maintenance").textContent = `${perbaikanRusakCount} Unit`;
-    document.getElementById("stat-total-value").textContent = formatRupiah(totalValue);
+    const start = fromZero
+        ? {
+              totalUnits: 0,
+              tersediaCount: 0,
+              digunakanCount: 0,
+              highCount: 0,
+              midCount: 0,
+              lowCount: 0,
+              perbaikanRusakCount: 0,
+              totalValue: 0
+          }
+        : { ...lastDashboardStats };
+
+    // Siapkan ikon Lucide sekali agar tidak ter-render ulang 60x per detik
+    elLaptopCount.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i> <span id="stat-tersedia-num">${start.tersediaCount}</span> Tersedia • <span id="stat-digunakan-num">${start.digunakanCount}</span> Digunakan`;
     if (window.lucide) lucide.createIcons();
+
+    const elTersediaNum = document.getElementById("stat-tersedia-num");
+    const elDigunakanNum = document.getElementById("stat-digunakan-num");
+    const statEls = [elTotalDevices, elSegmentSummary, elMaintenance, elTotalValue];
+
+    if (dashboardCounterRaf) cancelAnimationFrame(dashboardCounterRaf);
+
+    const hasDifference = Object.keys(targets).some((k) => targets[k] !== start[k]);
+    if (!hasDifference) {
+        elTotalDevices.textContent = `${targets.totalUnits} Unit`;
+        if (elTersediaNum) elTersediaNum.textContent = targets.tersediaCount;
+        if (elDigunakanNum) elDigunakanNum.textContent = targets.digunakanCount;
+        elSegmentSummary.textContent = `${targets.highCount} High • ${targets.midCount} Mid • ${targets.lowCount} Low`;
+        elMaintenance.textContent = `${targets.perbaikanRusakCount} Unit`;
+        elTotalValue.textContent = formatRupiah(targets.totalValue);
+        lastDashboardStats = { ...targets };
+        return;
+    }
+
+    statEls.forEach((el) => {
+        el.classList.remove("spec-stat-landed");
+        el.classList.add("spec-stat-counting");
+    });
+
+    const duration = 950;
+    const startTime = performance.now();
+
+    function stepCounter(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Kurva Ease-Out Expo: melaju cepat di awal, melambat halus menjelang angka akhir
+        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+
+        const curUnits = Math.round(start.totalUnits + (targets.totalUnits - start.totalUnits) * ease);
+        const curTersedia = Math.round(start.tersediaCount + (targets.tersediaCount - start.tersediaCount) * ease);
+        const curDigunakan = Math.round(start.digunakanCount + (targets.digunakanCount - start.digunakanCount) * ease);
+        const curHigh = Math.round(start.highCount + (targets.highCount - start.highCount) * ease);
+        const curMid = Math.round(start.midCount + (targets.midCount - start.midCount) * ease);
+        const curLow = Math.round(start.lowCount + (targets.lowCount - start.lowCount) * ease);
+        const curMaintenance = Math.round(start.perbaikanRusakCount + (targets.perbaikanRusakCount - start.perbaikanRusakCount) * ease);
+        const curValue = Math.round(start.totalValue + (targets.totalValue - start.totalValue) * ease);
+
+        elTotalDevices.textContent = `${curUnits} Unit`;
+        if (elTersediaNum) elTersediaNum.textContent = curTersedia;
+        if (elDigunakanNum) elDigunakanNum.textContent = curDigunakan;
+        elSegmentSummary.textContent = `${curHigh} High • ${curMid} Mid • ${curLow} Low`;
+        elMaintenance.textContent = `${curMaintenance} Unit`;
+        elTotalValue.textContent = formatRupiah(curValue);
+
+        if (progress < 1) {
+            dashboardCounterRaf = requestAnimationFrame(stepCounter);
+        } else {
+            dashboardCounterRaf = null;
+            lastDashboardStats = { ...targets };
+            statEls.forEach((el) => {
+                el.classList.remove("spec-stat-counting");
+                replayAnimation(el, "spec-stat-landed");
+            });
+        }
+    }
+
+    dashboardCounterRaf = requestAnimationFrame(stepCounter);
 }
 
 // ==================== MODUL 1: KATALOG PERANGKAT (LAPTOP, HP, PC + TIER) ====================
@@ -1258,7 +1378,7 @@ async function addCatalogToInventory(rawId) {
         const json = await res.json();
         if (json.success) {
             await fetchInventory();
-            updateDashboardStats();
+            updateDashboardStats(false);
             renderInventoryTable();
             populateComparisonDropdowns(false);
             showToast(`Aset "${hw.name}" berhasil dicatat!`);
@@ -1436,7 +1556,7 @@ async function handleEditAssetSubmit(e) {
     if (json.success) {
         closeEditAssetModal();
         await fetchInventory();
-        updateDashboardStats();
+        updateDashboardStats(false);
         renderInventoryTable();
         populateComparisonDropdowns(false);
         showToast("Status & riwayat aset berhasil diperbarui!");
@@ -1457,7 +1577,7 @@ async function deleteAsset(id) {
         selectedInventoryIds = selectedInventoryIds.filter((selId) => selId !== id);
         updateInventoryCompareBar();
         await fetchInventory();
-        updateDashboardStats();
+        updateDashboardStats(false);
         renderInventoryTable();
         populateComparisonDropdowns(false);
         showToast("Data aset dihapus dari inventaris.", "info");
@@ -1523,7 +1643,7 @@ async function handleAssetSubmit(e) {
     if (json.success) {
         closeAddModal();
         await fetchInventory();
-        updateDashboardStats();
+        updateDashboardStats(false);
         renderInventoryTable();
         populateComparisonDropdowns(false);
         switchTab("inventaris");
