@@ -5,6 +5,9 @@ let currentTierFilter = "ALL";
 let currentCatalogSort = "DEFAULT";
 let currentRecCategory = "Laptop";
 let currentUseCase = "programming";
+let customSAWWeights = null;
+let showSAWNormMatrix = false;
+let lastSAWRankedList = [];
 let currentBenchCat = "Laptop";
 let currentCompareCount = 2;
 let radarChartInstance = null;
@@ -1866,12 +1869,88 @@ function switchRecCategory(cat) {
 
 function selectUseCase(useCase) {
     currentUseCase = useCase;
+    customSAWWeights = null;
     document.querySelectorAll(".usecase-btn").forEach((btn) => {
         btn.className = btn.dataset.case === useCase
             ? "usecase-btn w-full p-3.5 rounded-xl border border-cyan-400/70 bg-cyan-500/20 text-left transition-all shadow-md shadow-cyan-500/15"
             : "usecase-btn w-full p-3.5 rounded-xl border border-white/20 bg-slate-900/60 text-left hover:border-cyan-400/40 transition-all";
     });
+    const panel = document.getElementById("saw-custom-weights-panel");
+    if (panel) panel.classList.add("hidden");
     updateRecommendation();
+}
+
+function getActiveSAWWeights() {
+    if (customSAWWeights) return customSAWWeights;
+    const profile = SAW_PROFILES[currentUseCase] || SAW_PROFILES.programming;
+    return profile.weights;
+}
+
+function toggleCustomSAWPanel() {
+    let panel = document.getElementById("saw-custom-weights-panel");
+    if (!panel) return;
+    panel.classList.toggle("hidden");
+    if (!panel.classList.contains("hidden")) {
+        const w = getActiveSAWWeights();
+        ["c1", "c2", "c3", "c4", "c5"].forEach((k) => {
+            const inp = document.getElementById(`saw-slider-${k}`);
+            const lbl = document.getElementById(`saw-val-${k}`);
+            if (inp) inp.value = Math.round(w[k] * 100);
+            if (lbl) lbl.textContent = `${Math.round(w[k] * 100)}%`;
+        });
+    }
+}
+
+function onCustomSAWWeightChange() {
+    const raw = {
+        c1: Number(document.getElementById("saw-slider-c1")?.value || 20),
+        c2: Number(document.getElementById("saw-slider-c2")?.value || 20),
+        c3: Number(document.getElementById("saw-slider-c3")?.value || 20),
+        c4: Number(document.getElementById("saw-slider-c4")?.value || 20),
+        c5: Number(document.getElementById("saw-slider-c5")?.value || 20)
+    };
+    const sum = raw.c1 + raw.c2 + raw.c3 + raw.c4 + raw.c5 || 100;
+    customSAWWeights = {
+        c1: Number((raw.c1 / sum).toFixed(3)),
+        c2: Number((raw.c2 / sum).toFixed(3)),
+        c3: Number((raw.c3 / sum).toFixed(3)),
+        c4: Number((raw.c4 / sum).toFixed(3)),
+        c5: Number((raw.c5 / sum).toFixed(3))
+    };
+
+    ["c1", "c2", "c3", "c4", "c5"].forEach((k) => {
+        const lbl = document.getElementById(`saw-val-${k}`);
+        if (lbl) lbl.textContent = `${Math.round(customSAWWeights[k] * 100)}%`;
+    });
+
+    document.querySelectorAll(".usecase-btn").forEach((btn) => {
+        btn.className = "usecase-btn w-full p-3.5 rounded-xl border border-white/20 bg-slate-900/60 text-left hover:border-cyan-400/40 transition-all";
+    });
+
+    updateRecommendation();
+}
+
+function toggleSAWNormView() {
+    showSAWNormMatrix = !showSAWNormMatrix;
+    updateRecommendation();
+}
+
+function compareTopSAW() {
+    if (lastSAWRankedList.length < 2) {
+        showToast("Minimal butuh 2 perangkat pada hasil rekomendasi untuk dibandingkan.", "warning");
+        return;
+    }
+    const topItems = lastSAWRankedList.slice(0, Math.min(3, lastSAWRankedList.length));
+    switchTab("benchmark");
+    setBenchmarkCategory(currentRecCategory);
+    setCompareCount(topItems.length);
+    document.getElementById("select-hw-a").value = topItems[0].id;
+    document.getElementById("select-hw-b").value = topItems[1].id;
+    if (topItems.length === 3) {
+        document.getElementById("select-hw-c").value = topItems[2].id;
+    }
+    renderComparison();
+    showToast(`Membandingkan Top ${topItems.length} rekomendasi SAW (${currentRecCategory})!`, "info");
 }
 
 function calculateSAWRanking(candidates, weights) {
@@ -1918,10 +1997,56 @@ function updateRecommendation() {
     const budgetRupiah = budgetMillion * 1000000;
     document.getElementById("budget-display").textContent = formatRupiah(budgetRupiah);
 
-    const profile = SAW_PROFILES[currentUseCase] || SAW_PROFILES.programming;
-    const w = profile.weights;
+    const w = getActiveSAWWeights();
+    const weightsBadge = document.getElementById("saw-weights-badge");
 
-    document.getElementById("saw-weights-badge").innerHTML = `
+    if (weightsBadge && !document.getElementById("saw-custom-trigger-wrap")) {
+        const triggerWrap = document.createElement("div");
+        triggerWrap.id = "saw-custom-trigger-wrap";
+        triggerWrap.className = "mt-2.5 space-y-2.5";
+        triggerWrap.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-400" id="saw-mode-indicator">Mode: Preset Profil</span>
+                <button type="button" onclick="toggleCustomSAWPanel()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-cyan-500/20 text-cyan-300 border border-white/20 transition-all">
+                    Atur Bobot Manual
+                </button>
+            </div>
+            <div id="saw-custom-weights-panel" class="hidden p-3 rounded-xl bg-slate-950/90 border border-cyan-500/30 space-y-2 text-xs">
+                <p class="text-[11px] text-slate-400">Geser bobot prioritas (otomatis dinormalisasi ke 100%):</p>
+                <div class="space-y-1.5">
+                    <div>
+                        <div class="flex justify-between text-[11px]"><span class="text-cyan-300">C1 CPU (Benefit)</span><span id="saw-val-c1" class="font-mono font-bold">35%</span></div>
+                        <input id="saw-slider-c1" type="range" min="5" max="70" value="35" oninput="onCustomSAWWeightChange()" class="w-full accent-cyan-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px]"><span class="text-emerald-300">C2 GPU (Benefit)</span><span id="saw-val-c2" class="font-mono font-bold">10%</span></div>
+                        <input id="saw-slider-c2" type="range" min="5" max="70" value="10" oninput="onCustomSAWWeightChange()" class="w-full accent-emerald-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px]"><span class="text-purple-300">C3 RAM (Benefit)</span><span id="saw-val-c3" class="font-mono font-bold">25%</span></div>
+                        <input id="saw-slider-c3" type="range" min="5" max="70" value="25" oninput="onCustomSAWWeightChange()" class="w-full accent-purple-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px]"><span class="text-amber-300">C4 Storage (Benefit)</span><span id="saw-val-c4" class="font-mono font-bold">15%</span></div>
+                        <input id="saw-slider-c4" type="range" min="5" max="70" value="15" oninput="onCustomSAWWeightChange()" class="w-full accent-amber-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px]"><span class="text-rose-300">C5 Harga (Cost)</span><span id="saw-val-c5" class="font-mono font-bold">15%</span></div>
+                        <input id="saw-slider-c5" type="range" min="5" max="70" value="15" oninput="onCustomSAWWeightChange()" class="w-full accent-rose-400 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+        `;
+        weightsBadge.insertAdjacentElement("afterend", triggerWrap);
+    }
+
+    const modeIndicator = document.getElementById("saw-mode-indicator");
+    if (modeIndicator) {
+        const profileLabel = (SAW_PROFILES[currentUseCase] || SAW_PROFILES.programming).label;
+        modeIndicator.textContent = customSAWWeights ? "Mode: Bobot Kustom Manual" : `Mode: ${profileLabel}`;
+    }
+
+    weightsBadge.innerHTML = `
         <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C1 CPU</span><strong class="text-cyan-400">${Math.round(w.c1 * 100)}%</strong></div>
         <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C2 GPU</span><strong class="text-emerald-400">${Math.round(w.c2 * 100)}%</strong></div>
         <div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="text-slate-400 block">C3 RAM</span><strong class="text-purple-400">${Math.round(w.c3 * 100)}%</strong></div>
@@ -1940,6 +2065,7 @@ function updateRecommendation() {
     }
 
     const rankedList = calculateSAWRanking(candidates, w);
+    lastSAWRankedList = rankedList;
     const bestMatch = rankedList[0];
 
     const mainCard = document.getElementById("rec-main-card");
@@ -1969,7 +2095,8 @@ function updateRecommendation() {
         <div class="pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
             <div class="text-[13px] text-slate-200">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold bg-white/15 hover:bg-white/25 text-cyan-300 border border-cyan-400/40">Komparasi Side-by-Side</button>
+                <button onclick="openCatalogDetailModal(${bestMatch.rawId})" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/20">Detail Spesifikasi</button>
+                <button onclick="compareTopSAW()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold bg-white/15 hover:bg-white/25 text-cyan-300 border border-cyan-400/40">Bandingkan Top 3 SAW</button>
                 <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-[13px] px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25">Catat ke Inventaris</button>
             </div>
         </div>
@@ -1978,16 +2105,25 @@ function updateRecommendation() {
 
     const rankingTableContainer = document.getElementById("saw-ranking-table");
     rankingTableContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs text-slate-300">
+                Menampilkan <strong>${Math.min(8, rankedList.length)}</strong> dari ${rankedList.length} kandidat •
+                Mode: <strong class="text-cyan-300">${showSAWNormMatrix ? "Matriks Normalisasi (r₁–r₅)" : "Nilai Kriteria Asli (Xᵢⱼ)"}</strong>
+            </span>
+            <button type="button" onclick="toggleSAWNormView()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 transition-all">
+                ${showSAWNormMatrix ? "Lihat Nilai Asli (Xᵢⱼ)" : "Lihat Matriks Normalisasi (Rᵢⱼ)"}
+            </button>
+        </div>
         <table class="w-full text-left border-collapse text-[13px]">
             <thead>
                 <tr class="bg-slate-900 border-b border-white/20 text-slate-200">
                     <th class="py-2.5 px-3">Rank</th>
                     <th class="py-2.5 px-3">Model Perangkat</th>
                     <th class="py-2.5 px-3">Segmen</th>
-                    <th class="py-2.5 px-3 font-mono">C1 (CPU)</th>
-                    <th class="py-2.5 px-3 font-mono">C2 (GPU)</th>
-                    <th class="py-2.5 px-3 font-mono">C3/C4</th>
-                    <th class="py-2.5 px-3 font-mono">C5 (Harga)</th>
+                    <th class="py-2.5 px-3 font-mono">${showSAWNormMatrix ? "r₁ (CPU)" : "C1 (CPU)"}</th>
+                    <th class="py-2.5 px-3 font-mono">${showSAWNormMatrix ? "r₂ (GPU)" : "C2 (GPU)"}</th>
+                    <th class="py-2.5 px-3 font-mono">${showSAWNormMatrix ? "r₃ / r₄" : "C3 / C4"}</th>
+                    <th class="py-2.5 px-3 font-mono">${showSAWNormMatrix ? "r₅ (Cost)" : "C5 (Harga)"}</th>
                     <th class="py-2.5 px-3 font-mono text-emerald-300">Skor V<sub>i</sub></th>
                     <th class="py-2.5 px-3 text-right">Aksi</th>
                 </tr>
@@ -1998,10 +2134,10 @@ function updateRecommendation() {
                         <td class="py-2.5 px-3 font-mono font-bold ${idx === 0 ? "text-cyan-300" : "text-slate-400"}">#${idx + 1}</td>
                         <td class="py-2.5 px-3 font-semibold text-white">${item.name}</td>
                         <td class="py-2.5 px-3">${getTierBadgeHTML(item.tier)}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-200">${item.c1_cpu.toLocaleString("id-ID")}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-200">${item.c2_gpu.toLocaleString("id-ID")}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-200">${item.c3_ram}G/${item.c4_storage}G</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-200">${formatRupiah(item.c5_price)}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${showSAWNormMatrix ? item.norm.r1 : item.c1_cpu.toLocaleString("id-ID")}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${showSAWNormMatrix ? item.norm.r2 : item.c2_gpu.toLocaleString("id-ID")}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${showSAWNormMatrix ? `${item.norm.r3} / ${item.norm.r4}` : `${item.c3_ram}G/${item.c4_storage}G`}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${showSAWNormMatrix ? item.norm.r5 : formatRupiah(item.c5_price)}</td>
                         <td class="py-2.5 px-3 font-mono font-bold text-emerald-300">${item.sawScore}</td>
                         <td class="py-2.5 px-3 text-right">
                             <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 text-xs font-semibold transition-colors">Bandingkan</button>
@@ -2016,6 +2152,17 @@ function updateRecommendation() {
 }
 
 // ==================== MODUL 3: KOMPARASI PERANGKAT (LAPTOP, HP, PC) ====================
+function detectInventoryCategory(inv) {
+    const text = `${inv.nama_perangkat || ""} ${inv.catatan_aset || ""} ${inv.prosesor_chipset || ""}`.toLowerCase();
+    if (/\b(hp|smartphone|iphone|galaxy s|galaxy a|redmi|poco|xiaomi|realme|oppo|vivo|infinix|tecno|rog phone|iqoo|pixel)\b/.test(text)) {
+        return "HP";
+    }
+    if (/\b(pc|desktop|workstation|tower|mini pc|imac|mac mini|mac studio|ryzen 9 7950|i9-14900k|i7-14700k|i5-14400f)\b/.test(text)) {
+        return "PC";
+    }
+    return "Laptop";
+}
+
 function quickCompare(type, id) {
     switchTab("benchmark");
     setBenchmarkCategory(type || "Laptop");
@@ -2048,45 +2195,48 @@ function setBenchmarkCategory(cat) {
 
 function getMergedComparableItems(cat) {
     const catItems = catalogDB.filter((item) => item.type === cat).map((item) => ({ ...item, source: "Katalog" }));
-    if (cat !== "Laptop") return catItems;
 
-    const invItems = inventoryDB.map((inv) => {
-        const perf = Number(inv.skor_performa) || 65;
-        const eff = Number(inv.skor_efisiensi) || 80;
-        const price = Number(inv.harga_beli_idr) || 10000000;
-        const ramGb = Number(inv.ram_gb) || 8;
-        const storageGb = Number(inv.storage_gb) || 512;
-        const hasDiscreteGPU = /(RTX|GTX|RX\s*\d|ARC\s*A)/i.test(inv.gpu_grafis || "");
-        const priceInMillion = Math.max(1, price / 1000000);
-        const priceToPerfRatio = Number(((perf / priceInMillion) * 10).toFixed(2));
+    const invItems = inventoryDB
+        .filter((inv) => detectInventoryCategory(inv) === cat)
+        .map((inv) => {
+            const perf = Number(inv.skor_performa) || 65;
+            const eff = Number(inv.skor_efisiensi) || 80;
+            const price = Number(inv.harga_beli_idr) || 10000000;
+            const ramGb = Number(inv.ram_gb) || 8;
+            const storageGb = Number(inv.storage_gb) || 512;
+            const hasDiscreteGPU = /(RTX|GTX|RX\s*\d|RADEON\s*PRO|ARC\s*A|ADRENO\s*7|IMMORTALIS)/i.test(inv.gpu_grafis || "");
+            const priceInMillion = Math.max(1, price / 1000000);
+            const priceToPerfRatio = Number(((perf / priceInMillion) * 10).toFixed(2));
 
-        return {
-            id: `inv-${inv.id}`,
-            name: inv.nama_perangkat,
-            brand: "Aset Inventaris",
-            type: "Laptop",
-            tier: perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End",
-            cpu: inv.prosesor_chipset,
-            gpu: inv.gpu_grafis,
-            ram: `${ramGb}GB RAM`,
-            storage: `${storageGb}GB ${inv.tipe_storage || "NVMe SSD"}`,
-            display: inv.layar_display || '14" FHD',
-            cooling: inv.sistem_pendingin || "Standard Cooling",
-            price,
-            c1_cpu: Math.round(perf * 235 + ramGb * 45),
-            c2_gpu: hasDiscreteGPU ? Math.round(perf * 135 + 1200) : Math.round(perf * 42 + 450),
-            c3_ram: ramGb,
-            c4_storage: storageGb,
-            overallScore: perf,
-            singleCore: Math.min(99, perf + 3),
-            multiCore: perf,
-            gaming: hasDiscreteGPU ? Math.min(99, perf + 2) : Math.max(30, perf - 8),
-            efficiency: eff,
-            priceToPerfRatio,
-            valueScore: Math.min(98, Math.max(45, Math.round(priceToPerfRatio * 1.15 + 32))),
-            source: "Inventaris"
-        };
-    });
+            return {
+                id: `inv-${inv.id}`,
+                name: inv.nama_perangkat,
+                brand: "Aset Inventaris",
+                type: cat,
+                tier: perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End",
+                cpu: inv.prosesor_chipset,
+                gpu: inv.gpu_grafis,
+                ram: `${ramGb}GB RAM`,
+                ramGb,
+                storage: `${storageGb}GB ${inv.tipe_storage || (cat === "HP" ? "UFS" : "NVMe SSD")}`,
+                storageGb,
+                display: inv.layar_display || '14" FHD',
+                cooling: inv.sistem_pendingin || "Standard Cooling",
+                price,
+                c1_cpu: Math.round(perf * 235 + ramGb * 45),
+                c2_gpu: hasDiscreteGPU ? Math.round(perf * 135 + 1200) : Math.round(perf * 42 + 450),
+                c3_ram: ramGb,
+                c4_storage: storageGb,
+                overallScore: perf,
+                singleCore: Math.min(99, perf + 3),
+                multiCore: perf,
+                gaming: hasDiscreteGPU ? Math.min(99, perf + 2) : Math.max(30, perf - 8),
+                efficiency: eff,
+                priceToPerfRatio,
+                valueScore: Math.min(98, Math.max(45, Math.round(priceToPerfRatio * 1.15 + 32))),
+                source: "Inventaris"
+            };
+        });
     return [...invItems, ...catItems];
 }
 
@@ -2127,11 +2277,20 @@ function renderComparison() {
     const bestRatio = [...activeDevices].sort((a, b) => b.priceToPerfRatio - a.priceToPerfRatio)[0];
     const highestGPU = [...activeDevices].sort((a, b) => b.c2_gpu - a.c2_gpu)[0];
 
+    const perfDiffAB = hwA.overallScore - hwB.overallScore;
+    const priceDiffAB = Math.abs(hwA.price - hwB.price);
+    const fasterName = perfDiffAB >= 0 ? hwA.name : hwB.name;
+    const cheaperName = hwA.price <= hwB.price ? hwA.name : hwB.name;
+
     const winnerSummary = document.getElementById("comp-winner-summary");
     winnerSummary.innerHTML = `
         <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45"><span class="text-[11px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-[15px] font-bold text-white mt-0.5">${highestPerf.name}</p><span class="text-xs text-slate-200 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
         <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45"><span class="text-[11px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-[15px] font-bold text-white mt-0.5">${bestRatio.name}</p><span class="text-xs text-slate-200 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
         <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/20 border border-purple-400/45"><span class="text-[11px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-[15px] font-bold text-white mt-0.5">${highestGPU.name}</p><span class="text-xs text-slate-200 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
+        <div class="col-span-full p-3 rounded-xl bg-slate-900/75 border border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+            <span><strong>Analisis Selisih A vs B:</strong> <span class="text-cyan-300 font-semibold">${fasterName}</span> unggul <strong class="font-mono">${Math.abs(perfDiffAB)} poin</strong> pada skor performa keseluruhan.</span>
+            <span><strong class="text-emerald-300">${cheaperName}</strong> lebih hemat <strong class="font-mono">${formatRupiah(priceDiffAB)}</strong>.</span>
+        </div>
     `;
     observeScrollBubbles(winnerSummary);
 
@@ -2177,15 +2336,43 @@ function renderComparison() {
     `).join("");
     observeScrollBubbles(barsContainer);
 
+    const maxCpu = Math.max(...activeDevices.map((d) => d.c1_cpu));
+    const maxGpu = Math.max(...activeDevices.map((d) => d.c2_gpu));
+    const maxMem = Math.max(...activeDevices.map((d) => (d.ramGb || 0) * 1000 + (d.storageGb || 0)));
+    const minPrice = Math.min(...activeDevices.map((d) => d.price));
+    const maxRatio = Math.max(...activeDevices.map((d) => d.priceToPerfRatio));
+
+    const winBadge = (label = "Terbaik") =>
+        `<span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 align-middle">${label}</span>`;
+
     const specRows = [
         { label: "Segmen Kelas", getVal: (d) => getTierBadgeHTML(d.tier) },
         { label: "Prosesor / Chipset (CPU)", getVal: (d) => d.cpu },
-        { label: "Skor Benchmark CPU (C1)", getVal: (d) => `<span class="font-mono text-cyan-300">${d.c1_cpu.toLocaleString("id-ID")} pts</span>` },
+        {
+            label: "Skor Benchmark CPU (C1)",
+            getVal: (d) => `<span class="font-mono text-cyan-300 font-semibold">${d.c1_cpu.toLocaleString("id-ID")} pts</span>${d.c1_cpu === maxCpu ? winBadge() : ""}`
+        },
         { label: "Kartu Grafis (GPU)", getVal: (d) => d.gpu },
-        { label: "Skor Benchmark GPU (C2)", getVal: (d) => `<span class="font-mono text-emerald-300">${d.c2_gpu.toLocaleString("id-ID")} pts</span>` },
-        { label: "Kapasitas RAM & Storage", getVal: (d) => `${d.ram} • ${d.storage}` },
-        { label: "Harga Perangkat (C5)", getVal: (d) => `<strong class="text-white font-mono">${formatRupiah(d.price)}</strong>` },
-        { label: "Rasio Price-to-Performance", getVal: (d) => `<strong class="text-emerald-300 font-mono">${d.priceToPerfRatio} pts / Juta Rp</strong>` }
+        {
+            label: "Skor Benchmark GPU (C2)",
+            getVal: (d) => `<span class="font-mono text-emerald-300 font-semibold">${d.c2_gpu.toLocaleString("id-ID")} pts</span>${d.c2_gpu === maxGpu ? winBadge() : ""}`
+        },
+        {
+            label: "Kapasitas RAM & Storage",
+            getVal: (d) => {
+                const score = (d.ramGb || 0) * 1000 + (d.storageGb || 0);
+                return `${d.ram} • ${d.storage}${score === maxMem ? winBadge("Kapasitas Maks") : ""}`;
+            }
+        },
+        { label: "Layar / Display", getVal: (d) => d.display || "-" },
+        {
+            label: "Harga Perangkat (C5)",
+            getVal: (d) => `<strong class="text-white font-mono">${formatRupiah(d.price)}</strong>${d.price === minPrice ? winBadge("Termurah") : ""}`
+        },
+        {
+            label: "Rasio Price-to-Performance",
+            getVal: (d) => `<strong class="text-emerald-300 font-mono">${d.priceToPerfRatio} pts / Juta Rp</strong>${d.priceToPerfRatio === maxRatio ? winBadge("Paling Worth It") : ""}`
+        }
     ];
     const specTableContainer = document.getElementById("comparison-spec-table");
     specTableContainer.innerHTML = `
@@ -2284,8 +2471,11 @@ function compareSelectedInventoryLaptops() {
         showToast("Centang minimal 2 perangkat untuk dibandingkan!", "warning");
         return;
     }
+    const firstItem = inventoryDB.find((i) => i.id === selectedInventoryIds[0]);
+    const targetCat = firstItem ? detectInventoryCategory(firstItem) : "Laptop";
+
     switchTab("benchmark");
-    setBenchmarkCategory("Laptop");
+    setBenchmarkCategory(targetCat);
     setCompareCount(selectedInventoryIds.length);
     document.getElementById("select-hw-a").value = `inv-${selectedInventoryIds[0]}`;
     document.getElementById("select-hw-b").value = `inv-${selectedInventoryIds[1]}`;
@@ -2320,17 +2510,18 @@ function renderInventoryTable(globalQuery = null) {
         const isChecked = selectedInventoryIds.includes(item.id);
         const perf = Number(item.skor_performa || 70);
         const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
+        const cat = detectInventoryCategory(item);
         return `
             <tr style="--stagger-delay: ${(idx % 8) * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${isChecked ? "bg-cyan-400/15" : ""}">
                 <td class="py-3 px-3 text-center"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleInventoryCompare(${item.id}, this)" class="w-4 h-4 rounded cursor-pointer"></td>
                 <td class="py-3 px-3 font-mono text-xs text-cyan-300 font-semibold">${item.kode_aset}<span class="block text-[11px] text-slate-400 font-sans">${item.sistem_pendingin || ""}</span></td>
-                <td class="py-3 px-3"><div class="font-semibold text-white text-[14px]">${item.nama_perangkat}</div><div class="mt-1">${getTierBadgeHTML(seg)}</div></td>
+                <td class="py-3 px-3"><div class="font-semibold text-white text-[14px]">${item.nama_perangkat}</div><div class="mt-1 flex items-center gap-1.5">${getTierBadgeHTML(seg)}<span class="px-2 py-0.5 rounded text-[10px] bg-white/10 text-slate-300">${cat}</span></div></td>
                 <td class="py-3 px-3 text-[13px] text-slate-200">${item.prosesor_chipset}<span class="block text-slate-300">${item.gpu_grafis} • ${item.ram_gb}GB/${item.storage_gb}GB</span></td>
                 <td class="py-3 px-3">${getStatusBadgeHTML(item.kondisi)}</td>
                 <td class="py-3 px-3 text-[13px] text-slate-100 font-medium">${item.pemilik_divisi}</td>
                 <td class="py-3 px-3 text-[13px] text-slate-300 max-w-[180px] truncate" title="${item.catatan_aset || '-'}">${item.catatan_aset || "-"}</td>
                 <td class="py-3 px-3 text-right whitespace-nowrap">
-                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
+                    <button onclick="quickCompare('${cat}', 'inv-${item.id}')" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
                     <button onclick="openEditAssetModal(${item.id})" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-cyan-300 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
                     <button onclick="deleteAsset(${item.id})" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-rose-400" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </td>
