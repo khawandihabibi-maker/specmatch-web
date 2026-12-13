@@ -2,6 +2,7 @@ let catalogDB = [];
 let inventoryDB = [];
 let currentCatalogFilter = "ALL";
 let currentTierFilter = "ALL";
+let currentCatalogSort = "DEFAULT";
 let currentRecCategory = "Laptop";
 let currentUseCase = "programming";
 let currentBenchCat = "Laptop";
@@ -396,7 +397,8 @@ function injectSmoothAnimations() {
         }
 
         #asset-modal > div,
-        #edit-asset-modal > div {
+        #edit-asset-modal > div,
+        #catalog-detail-modal > div {
             background:
                 radial-gradient(120% 70% at 12% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
                 linear-gradient(
@@ -662,7 +664,8 @@ function injectSmoothAnimations() {
         }
 
         body.specmatch-light #asset-modal > div,
-        body.specmatch-light #edit-asset-modal > div {
+        body.specmatch-light #edit-asset-modal > div,
+        body.specmatch-light #catalog-detail-modal > div {
             background:
                 radial-gradient(120% 70% at 12% 0%, rgba(255, 255, 255, 0.96) 0%, transparent 55%),
                 linear-gradient(
@@ -1575,7 +1578,7 @@ function updateDashboardStats(fromZero = false) {
     dashboardCounterRaf = requestAnimationFrame(stepCounter);
 }
 
-// ==================== MODUL 1: KATALOG PERANGKAT (DESAIN KARTU BARU) ====================
+// ==================== MODUL 1: KATALOG PERANGKAT (SORTING + DETAIL MODAL) ====================
 function filterCatalog(category, btnEl) {
     currentCatalogFilter = category;
     document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
@@ -1594,11 +1597,152 @@ function filterTier(tier, btnEl) {
     renderCatalog(document.getElementById("global-search").value);
 }
 
+function setCatalogSort(sortType) {
+    currentCatalogSort = sortType;
+    renderCatalog(document.getElementById("global-search").value);
+}
+
+function ensureCatalogSortControl() {
+    const countLabel = document.getElementById("catalog-count-label");
+    if (!countLabel || document.getElementById("catalog-sort-select")) return;
+
+    const parent = countLabel.parentElement;
+    if (parent) {
+        parent.classList.add("flex", "flex-wrap", "items-center", "justify-between", "gap-2.5");
+    }
+
+    const sortWrapper = document.createElement("div");
+    sortWrapper.className = "flex items-center gap-2";
+    sortWrapper.innerHTML = `
+        <label for="catalog-sort-select" class="text-xs text-slate-400 whitespace-nowrap">Urutkan:</label>
+        <select id="catalog-sort-select" onchange="setCatalogSort(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-100 cursor-pointer focus:outline-none">
+            <option value="DEFAULT">Standar Katalog</option>
+            <option value="PERF_DESC">Performa Tertinggi</option>
+            <option value="VALUE_DESC">Price-to-Perf Terbaik</option>
+            <option value="PRICE_ASC">Harga Termurah</option>
+            <option value="PRICE_DESC">Harga Termahal</option>
+        </select>
+    `;
+    countLabel.insertAdjacentElement("afterend", sortWrapper);
+}
+
+function openCatalogDetailModal(rawId) {
+    const hw = catalogDB.find((item) => item.rawId === rawId);
+    if (!hw) return;
+
+    let modal = document.getElementById("catalog-detail-modal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "catalog-detail-modal";
+        modal.className = "fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm";
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeCatalogDetailModal();
+        });
+        document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
+        <div class="glass-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-5 relative">
+            <div class="flex items-start justify-between gap-3 pb-4 border-b border-white/20">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap mb-2">
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white/15 text-slate-100 border border-white/25">${hw.type} • ${hw.brand}</span>
+                        ${getTierBadgeHTML(hw.tier)}
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-400/35">${hw.priceToPerfRatio} pts/Jt</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white">${hw.name}</h3>
+                </div>
+                <button onclick="closeCatalogDetailModal()" class="p-2 rounded-xl bg-white/10 hover:bg-rose-500/25 text-slate-200 hover:text-rose-300 border border-white/20 transition-colors" title="Tutup">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 font-mono">
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <span class="text-[11px] font-sans text-slate-400 block">Skor Total</span>
+                    <span class="text-lg sm:text-xl font-black text-emerald-300">${hw.overallScore}/100</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <span class="text-[11px] font-sans text-slate-400 block">CPU Benchmark</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-cyan-300">${hw.c1_cpu.toLocaleString("id-ID")}</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <span class="text-[11px] font-sans text-slate-400 block">GPU Benchmark</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-purple-300">${hw.c2_gpu.toLocaleString("id-ID")}</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Prosesor / Chipset</span>
+                    <strong class="text-white mt-0.5 block">${hw.cpu}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Kartu Grafis (GPU)</span>
+                    <strong class="text-white mt-0.5 block">${hw.gpu}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Memori & Penyimpanan</span>
+                    <strong class="text-white mt-0.5 block">${hw.ram} • ${hw.storage}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Layar / Display</span>
+                    <strong class="text-white mt-0.5 block">${hw.display}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Sistem Pendingin</span>
+                    <strong class="text-slate-100 mt-0.5 block">${hw.cooling}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Baterai & Daya</span>
+                    <strong class="text-slate-100 mt-0.5 block">${hw.battery}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Bobot & Dimensi</span>
+                    <strong class="text-slate-100 mt-0.5 block">${hw.weight}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+                    <span class="text-[11px] text-slate-400 block">Slot Upgrade</span>
+                    <strong class="text-slate-100 mt-0.5 block">${hw.upgrade}</strong>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800 text-[13px] space-y-1.5">
+                <div><span class="text-cyan-300 font-semibold">Fitur Unggulan:</span> <span class="text-slate-200">${hw.features}</span></div>
+                <div><span class="text-emerald-300 font-semibold">Catatan Teknis:</span> <span class="text-slate-300">${hw.notes}</span></div>
+            </div>
+
+            <div class="pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs text-slate-400 block">Harga Pasar</span>
+                    <span class="font-mono font-extrabold text-xl text-white">${formatRupiah(hw.price)}</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="closeCatalogDetailModal(); quickCompare('${hw.type}', '${hw.id}')" class="px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-[13px] transition-all">
+                        Bandingkan Perangkat
+                    </button>
+                    <button onclick="closeCatalogDetailModal(); addCatalogToInventory(${hw.rawId})" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-slate-100 hover:text-emerald-300 font-semibold text-[13px] border border-white/25 transition-all">
+                        + Inventaris
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    animateModalOpen(modal);
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeCatalogDetailModal() {
+    animateModalClose(document.getElementById("catalog-detail-modal"));
+}
+
 function renderCatalog(searchQuery = "") {
+    ensureCatalogSortControl();
     const grid = document.getElementById("catalog-grid");
     const q = searchQuery.toLowerCase().trim();
 
-    const filtered = catalogDB.filter((item) => {
+    let filtered = catalogDB.filter((item) => {
         const matchCat = currentCatalogFilter === "ALL" || item.type === currentCatalogFilter;
         const matchTier = currentTierFilter === "ALL" || item.tier === currentTierFilter;
         const matchSearch =
@@ -1611,6 +1755,16 @@ function renderCatalog(searchQuery = "") {
         return matchCat && matchTier && matchSearch;
     });
 
+    if (currentCatalogSort === "PRICE_ASC") {
+        filtered = [...filtered].sort((a, b) => a.price - b.price);
+    } else if (currentCatalogSort === "PRICE_DESC") {
+        filtered = [...filtered].sort((a, b) => b.price - a.price);
+    } else if (currentCatalogSort === "PERF_DESC") {
+        filtered = [...filtered].sort((a, b) => b.overallScore - a.overallScore);
+    } else if (currentCatalogSort === "VALUE_DESC") {
+        filtered = [...filtered].sort((a, b) => b.priceToPerfRatio - a.priceToPerfRatio);
+    }
+
     document.getElementById("catalog-count-label").textContent = `Menampilkan ${filtered.length} perangkat`;
 
     if (filtered.length === 0) {
@@ -1621,13 +1775,11 @@ function renderCatalog(searchQuery = "") {
     grid.innerHTML = filtered.map((hw, idx) => `
         <div style="--stagger-delay: ${(idx % 3) * 60}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between transition-all group">
             <div>
-                <!-- Baris Atas: Kategori & Segmen -->
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white/15 text-slate-100 border border-white/25">${hw.type} • ${hw.brand}</span>
                     ${getTierBadgeHTML(hw.tier)}
                 </div>
 
-                <!-- Nama Perangkat & Skor Utama yang Menonjol -->
                 <h4 class="text-[17px] leading-snug font-extrabold text-white group-hover:text-cyan-400 transition-colors">${hw.name}</h4>
                 <div class="mt-2.5 mb-3.5 flex items-baseline justify-between gap-2 pb-3 border-b border-white/15">
                     <div>
@@ -1639,7 +1791,6 @@ function renderCatalog(searchQuery = "") {
                     </span>
                 </div>
 
-                <!-- Tabel Spesifikasi Terstruktur (13px) -->
                 <div class="space-y-2 text-[13px] bg-slate-900/75 p-3.5 rounded-xl border border-slate-800/80">
                     <div class="flex items-center justify-between gap-3">
                         <span class="text-slate-400 shrink-0">CPU</span>
@@ -1659,7 +1810,6 @@ function renderCatalog(searchQuery = "") {
                     </div>
                 </div>
 
-                <!-- 2 Kotak Benchmark Besar -->
                 <div class="mt-3 grid grid-cols-2 gap-2.5 font-mono">
                     <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                         <span class="text-[11px] font-sans text-slate-400 block">CPU Benchmark</span>
@@ -1672,15 +1822,18 @@ function renderCatalog(searchQuery = "") {
                 </div>
             </div>
 
-            <!-- Harga Pasar Besar & Tombol Aksi Ramah Sentuhan -->
             <div class="mt-4 pt-3.5 border-t border-white/20 space-y-3">
                 <div class="flex items-baseline justify-between gap-2">
                     <span class="text-xs text-slate-400">Harga pasar</span>
                     <span class="font-mono font-extrabold text-lg text-white">${formatRupiah(hw.price)}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="flex-1 min-h-[40px] px-3.5 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-bold text-[13px] border border-cyan-400/45 transition-all flex items-center justify-center gap-1.5">
-                        <span>Bandingkan Perangkat</span>
+                    <button onclick="openCatalogDetailModal(${hw.rawId})" class="min-h-[40px] px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-slate-100 font-semibold text-[13px] border border-white/25 transition-all flex items-center justify-center gap-1.5" title="Lihat Spesifikasi Lengkap">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span>Detail</span>
+                    </button>
+                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-bold text-[13px] border border-cyan-400/45 transition-all flex items-center justify-center gap-1.5">
+                        <span>Bandingkan</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                     <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="min-h-[40px] min-w-[40px] px-3 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-slate-100 hover:text-emerald-300 border border-white/25 transition-colors flex items-center justify-center">
