@@ -1288,6 +1288,545 @@ function showToast(message, type = "success") {
     }, 3200);
 }
 
+// ==================== ENGINE EKSPOR LAPORAN CSV & PDF (TAHAP 3) ====================
+function getExportDateStamp() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function escapeHTMLText(val) {
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function downloadCSVFile(filename, headers, rows) {
+    const escapeCell = (cell) => {
+        const str = String(cell ?? "");
+        if (/[",\n\r]/.test(str)) {
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+    };
+
+    const csvContent =
+        "\uFEFF" +
+        [headers.map(escapeCell).join(","), ...rows.map((r) => r.map(escapeCell).join(","))].join("\r\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`File CSV "${filename}" berhasil diunduh!`);
+}
+
+function openPrintReportWindow({ title, subtitle, summaryCards = [], headers = [], rows = [], footnote = "" }) {
+    const printWin = window.open("", "_blank", "width=1120,height=780");
+    if (!printWin) {
+        showToast("Izinkan pop-up browser untuk membuka pratinjau cetak / simpan PDF.", "warning");
+        return;
+    }
+
+    const printedAt = new Date().toLocaleString("id-ID", {
+        dateStyle: "full",
+        timeStyle: "short"
+    });
+    const operatorName = currentUser ? `${currentUser.name} (${currentUser.email})` : "Pengguna Umum";
+
+    const summaryHTML = summaryCards.length
+        ? `<div class="summary-grid">${summaryCards
+              .map(
+                  (c) => `
+                <div class="summary-card">
+                    <div class="summary-label">${escapeHTMLText(c.label)}</div>
+                    <div class="summary-value">${escapeHTMLText(c.value)}</div>
+                    ${c.sub ? `<div class="summary-sub">${escapeHTMLText(c.sub)}</div>` : ""}
+                </div>
+            `
+              )
+              .join("")}</div>`
+        : "";
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <title>${escapeHTMLText(title)} — SpecMatch</title>
+    <style>
+        @page { size: A4 landscape; margin: 12mm; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #0f172a;
+            background: #ffffff;
+            margin: 0;
+            padding: 18px;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            gap: 16px;
+        }
+        .brand-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #0284c7;
+            background: #e0f2fe;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .subtitle {
+            margin: 3px 0 0;
+            color: #475569;
+            font-size: 11.5px;
+        }
+        .meta-box {
+            text-align: right;
+            font-size: 10.5px;
+            color: #334155;
+            white-space: nowrap;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .summary-card {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 9px 11px;
+        }
+        .summary-label {
+            font-size: 9.5px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #64748b;
+        }
+        .summary-value {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+        .summary-sub {
+            font-size: 10px;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+        th {
+            background: #0f172a;
+            color: #ffffff;
+            text-align: left;
+            padding: 7px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border: 1px solid #0f172a;
+        }
+        td {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+            font-size: 10.5px;
+        }
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        tbody tr:first-child {
+            background: #ecfeff;
+            font-weight: 600;
+        }
+        .report-footer {
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            font-size: 9.5px;
+            color: #64748b;
+        }
+        .no-print-bar {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .no-print-btn {
+            background: #22d3ee;
+            color: #0f172a;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        @media print {
+            body { padding: 0; }
+            .no-print-bar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print-bar">
+        <span><strong>Pratinjau Laporan PDF SpecMatch</strong> — Pilih tujuan printer <em>"Save as PDF / Simpan sebagai PDF"</em>.</span>
+        <button class="no-print-btn" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+    <div class="report-header">
+        <div>
+            <span class="brand-tag">SpecMatch Analytics &amp; Asset System</span>
+            <h1>${escapeHTMLText(title)}</h1>
+            <p class="subtitle">${escapeHTMLText(subtitle)}</p>
+        </div>
+        <div class="meta-box">
+            <div><strong>Tanggal Cetak:</strong> ${escapeHTMLText(printedAt)}</div>
+            <div><strong>Operator:</strong> ${escapeHTMLText(operatorName)}</div>
+        </div>
+    </div>
+    ${summaryHTML}
+    <table>
+        <thead>
+            <tr>${headers.map((h) => `<th>${escapeHTMLText(h)}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+            ${rows
+                .map(
+                    (row) =>
+                        `<tr>${row.map((cell) => `<td>${escapeHTMLText(cell)}</td>`).join("")}</tr>`
+                )
+                .join("")}
+        </tbody>
+    </table>
+    <div class="report-footer">
+        <span>${escapeHTMLText(footnote || "Dokumen dihasilkan otomatis oleh platform SpecMatch.")}</span>
+        <span>Universitas Satya Terra Bhinneka • Teknik Informatika</span>
+    </div>
+    <script>
+        window.onload = function() {
+            setTimeout(function() { window.print(); }, 250);
+        };
+    </script>
+</body>
+</html>`;
+
+    printWin.document.open();
+    printWin.document.write(htmlDoc);
+    printWin.document.close();
+}
+
+function exportSAWToCSV() {
+    if (!lastSAWRankedList || lastSAWRankedList.length === 0) {
+        showToast("Belum ada data pemeringkatan SAW untuk diekspor.", "warning");
+        return;
+    }
+
+    const headers = [
+        "Peringkat",
+        "Kategori",
+        "Nama Perangkat",
+        "Merek",
+        "Segmen",
+        "Prosesor (CPU)",
+        "Kartu Grafis (GPU)",
+        "RAM (GB)",
+        "Storage (GB)",
+        "Harga (IDR)",
+        "C1 CPU Score",
+        "C2 GPU Score",
+        "r1 (Norm CPU)",
+        "r2 (Norm GPU)",
+        "r3 (Norm RAM)",
+        "r4 (Norm Storage)",
+        "r5 (Norm Harga)",
+        "Skor Akhir SAW (Vi)",
+        "Price-to-Perf (pts/Jt)"
+    ];
+
+    const rows = lastSAWRankedList.map((item, idx) => [
+        idx + 1,
+        item.type,
+        item.name,
+        item.brand,
+        item.tier,
+        item.cpu,
+        item.gpu,
+        item.ramGb,
+        item.storageGb,
+        item.price,
+        item.c1_cpu,
+        item.c2_gpu,
+        item.norm.r1,
+        item.norm.r2,
+        item.norm.r3,
+        item.norm.r4,
+        item.norm.r5,
+        item.sawScore,
+        item.priceToPerfRatio
+    ]);
+
+    downloadCSVFile(`SpecMatch_Rekomendasi_SAW_${currentRecCategory}_${getExportDateStamp()}.csv`, headers, rows);
+}
+
+function exportSAWToPDF() {
+    if (!lastSAWRankedList || lastSAWRankedList.length === 0) {
+        showToast("Belum ada data pemeringkatan SAW untuk dicetak.", "warning");
+        return;
+    }
+
+    const w = getActiveSAWWeights();
+    const budgetMillion = Number(document.getElementById("budget-slider")?.value || 15);
+    const profileLabel = customSAWWeights
+        ? "Bobot Kustom Manual"
+        : (SAW_PROFILES[currentUseCase] || SAW_PROFILES.programming).label;
+    const top1 = lastSAWRankedList[0];
+
+    const weightSummary = `C1:${Math.round(w.c1 * 100)}% • C2:${Math.round(w.c2 * 100)}% • C3:${Math.round(w.c3 * 100)}% • C4:${Math.round(w.c4 * 100)}% • C5:${Math.round(w.c5 * 100)}%`;
+
+    const summaryCards = [
+        { label: "Kategori Perangkat", value: currentRecCategory, sub: `${lastSAWRankedList.length} kandidat dievaluasi` },
+        { label: "Profil Kebutuhan", value: profileLabel, sub: weightSummary },
+        { label: "Batas Anggaran", value: formatRupiah(budgetMillion * 1000000), sub: "Kriteria Cost (C5)" },
+        { label: "Rekomendasi #1 SAW", value: top1.name, sub: `Skor Preferensi V1 = ${top1.sawScore}` }
+    ];
+
+    const headers = [
+        "Rank",
+        "Nama Perangkat",
+        "Segmen",
+        "Spesifikasi Utama (CPU / GPU / Memori)",
+        "Harga (C5)",
+        "Normalisasi (r1 | r2 | r3 | r4 | r5)",
+        "Skor Vi"
+    ];
+
+    const rows = lastSAWRankedList.slice(0, 15).map((item, idx) => [
+        `#${idx + 1}`,
+        `${item.name} (${item.brand})`,
+        item.tier,
+        `${item.cpu} | ${item.gpu} | ${item.ram} / ${item.storage}`,
+        formatRupiah(item.price),
+        `${item.norm.r1} | ${item.norm.r2} | ${item.norm.r3} | ${item.norm.r4} | ${item.norm.r5}`,
+        item.sawScore
+    ]);
+
+    openPrintReportWindow({
+        title: `Laporan Hasil Rekomendasi Metode SAW — ${currentRecCategory}`,
+        subtitle: "Pemeringkatan perangkat keras berbasis normalisasi matriks keputusan 5 kriteria (Simple Additive Weighting).",
+        summaryCards,
+        headers,
+        rows,
+        footnote: `Bobot Aktif: ${weightSummary}`
+    });
+}
+
+function getFilteredInventoryForExport() {
+    const statusFilter = document.getElementById("filter-inv-status")?.value || "ALL";
+    const invSearchInput = document.getElementById("inv-search-input");
+    const searchQuery = invSearchInput ? invSearchInput.value.toLowerCase().trim() : "";
+
+    return inventoryDB.filter((item) => {
+        const normalizedSt = normalizeAssetStatus(item.kondisi);
+        const matchStatus = statusFilter === "ALL" || normalizedSt === statusFilter;
+        return (
+            matchStatus &&
+            (!searchQuery ||
+                item.nama_perangkat.toLowerCase().includes(searchQuery) ||
+                item.kode_aset.toLowerCase().includes(searchQuery) ||
+                (item.pemilik_divisi || "").toLowerCase().includes(searchQuery))
+        );
+    });
+}
+
+function exportInventoryToCSV() {
+    if (!guardGoogleAccess("ekspor laporan inventaris")) return;
+    const list = getFilteredInventoryForExport();
+    if (list.length === 0) {
+        showToast("Tidak ada data inventaris untuk diekspor.", "warning");
+        return;
+    }
+
+    const headers = [
+        "Kode Aset",
+        "Nama Perangkat",
+        "Kategori",
+        "Segmen",
+        "Status Kondisi",
+        "Pemilik / Divisi",
+        "Prosesor / Chipset",
+        "Kartu Grafis (GPU)",
+        "RAM (GB)",
+        "Storage (GB)",
+        "Sistem Pendingin",
+        "Harga Beli (IDR)",
+        "Skor Performa",
+        "Catatan Aset"
+    ];
+
+    const rows = list.map((item) => {
+        const perf = Number(item.skor_performa || 70);
+        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
+        return [
+            item.kode_aset,
+            item.nama_perangkat,
+            detectInventoryCategory(item),
+            seg,
+            normalizeAssetStatus(item.kondisi),
+            item.pemilik_divisi || "-",
+            item.prosesor_chipset || "-",
+            item.gpu_grafis || "-",
+            item.ram_gb || 0,
+            item.storage_gb || 0,
+            item.sistem_pendingin || "-",
+            Number(item.harga_beli_idr || 0),
+            perf,
+            item.catatan_aset || "-"
+        ];
+    });
+
+    downloadCSVFile(`SpecMatch_Rekap_Inventaris_${getExportDateStamp()}.csv`, headers, rows);
+}
+
+function exportInventoryToPDF() {
+    if (!guardGoogleAccess("cetak laporan inventaris")) return;
+    const list = getFilteredInventoryForExport();
+    if (list.length === 0) {
+        showToast("Tidak ada data inventaris untuk dicetak.", "warning");
+        return;
+    }
+
+    const tersedia = list.filter((i) => normalizeAssetStatus(i.kondisi) === "Tersedia").length;
+    const digunakan = list.filter((i) => normalizeAssetStatus(i.kondisi) === "Digunakan").length;
+    const bermasalah = list.filter((i) => {
+        const st = normalizeAssetStatus(i.kondisi);
+        return st === "Dalam Perbaikan" || st === "Rusak";
+    }).length;
+    const totalNilai = list.reduce((sum, i) => sum + Number(i.harga_beli_idr || 0), 0);
+
+    const summaryCards = [
+        { label: "Total Unit Tercatat", value: `${list.length} Unit`, sub: "Sesuai filter aktif" },
+        { label: "Status Operasional", value: `${tersedia} Tersedia`, sub: `${digunakan} Sedang Digunakan` },
+        { label: "Perbaikan / Rusak", value: `${bermasalah} Unit`, sub: "Perlu tindak lanjut" },
+        { label: "Total Valuasi Aset", value: formatRupiah(totalNilai), sub: "Akumulasi harga perolehan" }
+    ];
+
+    const headers = [
+        "Kode Aset",
+        "Nama Perangkat",
+        "Kategori & Segmen",
+        "Spesifikasi Teknis",
+        "Status",
+        "Pemilik / Divisi",
+        "Harga Beli",
+        "Catatan"
+    ];
+
+    const rows = list.map((item) => {
+        const perf = Number(item.skor_performa || 70);
+        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
+        return [
+            item.kode_aset,
+            item.nama_perangkat,
+            `${detectInventoryCategory(item)} (${seg})`,
+            `${item.prosesor_chipset} | ${item.gpu_grafis} | ${item.ram_gb}GB/${item.storage_gb}GB`,
+            normalizeAssetStatus(item.kondisi),
+            item.pemilik_divisi || "-",
+            formatRupiah(item.harga_beli_idr || 0),
+            item.catatan_aset || "-"
+        ];
+    });
+
+    openPrintReportWindow({
+        title: "Laporan Rekapitulasi Inventaris Aset Perangkat Keras",
+        subtitle: "Daftar status ketersediaan, alokasi divisi, dan valuasi aset perangkat keras terdata.",
+        summaryCards,
+        headers,
+        rows,
+        footnote: `Total ${list.length} unit aset diekspor • Valuasi: ${formatRupiah(totalNilai)}`
+    });
+}
+
+function exportComparisonToPDF() {
+    const items = getMergedComparableItems(currentBenchCat);
+    if (items.length === 0) return;
+
+    const hwA = items.find((i) => i.id === document.getElementById("select-hw-a")?.value) || items[0];
+    const hwB = items.find((i) => i.id === document.getElementById("select-hw-b")?.value) || items[Math.min(1, items.length - 1)];
+    const hwC =
+        currentCompareCount === 3
+            ? items.find((i) => i.id === document.getElementById("select-hw-c")?.value) || items[Math.min(2, items.length - 1)]
+            : null;
+    const activeDevices = hwC ? [hwA, hwB, hwC] : [hwA, hwB];
+
+    const highestPerf = [...activeDevices].sort((a, b) => b.overallScore - a.overallScore)[0];
+    const bestRatio = [...activeDevices].sort((a, b) => b.priceToPerfRatio - a.priceToPerfRatio)[0];
+
+    const summaryCards = [
+        { label: "Kategori Komparasi", value: currentBenchCat, sub: `${activeDevices.length} perangkat dibandingkan` },
+        { label: "Performa Tertinggi", value: highestPerf.name, sub: `Skor ${highestPerf.overallScore}/100` },
+        { label: "Price-to-Perf Terbaik", value: bestRatio.name, sub: `${bestRatio.priceToPerfRatio} pts / Juta Rp` }
+    ];
+
+    const headers = ["Parameter Kriteria", hwA.name, hwB.name, ...(hwC ? [hwC.name] : [])];
+    const rows = [
+        ["Sumber & Segmen", `${hwA.source} (${hwA.tier})`, `${hwB.source} (${hwB.tier})`, ...(hwC ? [`${hwC.source} (${hwC.tier})`] : [])],
+        ["Prosesor / Chipset", hwA.cpu, hwB.cpu, ...(hwC ? [hwC.cpu] : [])],
+        ["Skor CPU (C1)", `${hwA.c1_cpu.toLocaleString("id-ID")} pts`, `${hwB.c1_cpu.toLocaleString("id-ID")} pts`, ...(hwC ? [`${hwC.c1_cpu.toLocaleString("id-ID")} pts`] : [])],
+        ["Kartu Grafis (GPU)", hwA.gpu, hwB.gpu, ...(hwC ? [hwC.gpu] : [])],
+        ["Skor GPU (C2)", `${hwA.c2_gpu.toLocaleString("id-ID")} pts`, `${hwB.c2_gpu.toLocaleString("id-ID")} pts`, ...(hwC ? [`${hwC.c2_gpu.toLocaleString("id-ID")} pts`] : [])],
+        ["RAM & Storage", `${hwA.ram} • ${hwA.storage}`, `${hwB.ram} • ${hwB.storage}`, ...(hwC ? [`${hwC.ram} • ${hwC.storage}`] : [])],
+        ["Layar / Display", hwA.display || "-", hwB.display || "-", ...(hwC ? [hwC.display || "-"] : [])],
+        ["Harga Perangkat (C5)", formatRupiah(hwA.price), formatRupiah(hwB.price), ...(hwC ? [formatRupiah(hwC.price)] : [])],
+        ["Skor Keseluruhan", `${hwA.overallScore}/100`, `${hwB.overallScore}/100`, ...(hwC ? [`${hwC.overallScore}/100`] : [])],
+        ["Price-to-Performance", `${hwA.priceToPerfRatio} pts/Jt`, `${hwB.priceToPerfRatio} pts/Jt`, ...(hwC ? [`${hwC.priceToPerfRatio} pts/Jt`] : [])]
+    ];
+
+    openPrintReportWindow({
+        title: `Laporan Komparasi Perangkat Side-by-Side (${currentBenchCat})`,
+        subtitle: "Matriks evaluasi spesifikasi teknis, skor benchmark sintetis, dan rasio price-to-performance.",
+        summaryCards,
+        headers,
+        rows
+    });
+}
+
 // ==================== PEMODELAN 5 KRITERIA TABEL 3.3 ====================
 function normalizeCatalogItem(row) {
     const perf = Number(row.skor_performa) || 70;
@@ -2110,9 +2649,19 @@ function updateRecommendation() {
                 Menampilkan <strong>${Math.min(8, rankedList.length)}</strong> dari ${rankedList.length} kandidat •
                 Mode: <strong class="text-cyan-300">${showSAWNormMatrix ? "Matriks Normalisasi (r₁–r₅)" : "Nilai Kriteria Asli (Xᵢⱼ)"}</strong>
             </span>
-            <button type="button" onclick="toggleSAWNormView()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 transition-all">
-                ${showSAWNormMatrix ? "Lihat Nilai Asli (Xᵢⱼ)" : "Lihat Matriks Normalisasi (Rᵢⱼ)"}
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleSAWNormView()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 transition-all">
+                    ${showSAWNormMatrix ? "Lihat Nilai Asli (Xᵢⱼ)" : "Lihat Matriks Normalisasi (Rᵢⱼ)"}
+                </button>
+                <button type="button" onclick="exportSAWToCSV()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition-all" title="Unduh CSV">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    <span>CSV</span>
+                </button>
+                <button type="button" onclick="exportSAWToPDF()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 transition-all" title="Cetak / Simpan PDF">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span>PDF</span>
+                </button>
+            </div>
         </div>
         <table class="w-full text-left border-collapse text-[13px]">
             <thead>
@@ -2376,15 +2925,45 @@ function renderComparison() {
     ];
     const specTableContainer = document.getElementById("comparison-spec-table");
     specTableContainer.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs text-slate-300">Matriks Komparasi Teknis (${activeDevices.length} Perangkat)</span>
+            <button type="button" onclick="exportComparisonToPDF()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 transition-all">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Cetak / PDF Komparasi</span>
+            </button>
+        </div>
         <table class="w-full text-left border-collapse text-[13px]">
             <thead><tr class="bg-slate-900 border-b border-white/20"><th class="py-3 px-4 text-slate-200">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-300">${hwA.name}</th><th class="py-3 px-4 text-emerald-300">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-300">${hwC.name}</th>` : ""}</tr></thead>
             <tbody class="divide-y divide-white/15">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors"><td class="py-2.5 px-4 text-slate-200 bg-white/5">${r.label}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-100">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
         </table>
     `;
     observeScrollBubbles(specTableContainer);
+    if (window.lucide) lucide.createIcons();
 }
 
 // ==================== MODUL 4: MANAJEMEN INVENTARIS ASET ====================
+function ensureInventoryExportControls() {
+    if (document.getElementById("inv-export-controls")) return;
+    const statusFilterEl = document.getElementById("filter-inv-status");
+    const targetParent = statusFilterEl ? statusFilterEl.parentElement : null;
+    if (!targetParent) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "inv-export-controls";
+    wrap.className = "flex items-center gap-2";
+    wrap.innerHTML = `
+        <button type="button" onclick="exportInventoryToCSV()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition-all" title="Unduh CSV Inventaris">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>CSV</span>
+        </button>
+        <button type="button" onclick="exportInventoryToPDF()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 transition-all" title="Cetak / Simpan PDF Inventaris">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>PDF</span>
+        </button>
+    `;
+    targetParent.appendChild(wrap);
+}
+
 async function addCatalogToInventory(rawId) {
     if (!requireAdminAccess()) return;
     const hw = catalogDB.find((item) => item.rawId === rawId);
@@ -2484,6 +3063,7 @@ function compareSelectedInventoryLaptops() {
 }
 
 function renderInventoryTable(globalQuery = null) {
+    ensureInventoryExportControls();
     const statusFilter = document.getElementById("filter-inv-status").value;
     const invSearchInput = document.getElementById("inv-search-input");
     const searchQuery = globalQuery !== null ? globalQuery : invSearchInput ? invSearchInput.value : "";
@@ -2503,6 +3083,7 @@ function renderInventoryTable(globalQuery = null) {
 
     if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-300 text-sm">Tidak ada data inventaris aset yang sesuai.</td></tr>`;
+        if (window.lucide) lucide.createIcons();
         return;
     }
 
