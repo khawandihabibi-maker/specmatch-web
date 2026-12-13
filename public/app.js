@@ -29,14 +29,51 @@ localStorage.removeItem("specmatch_google_user");
 let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
 let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
-// ==================== ENGINE LIQUID GLASS & CYBER BINARY (GPU-OPTIMIZED) ====================
+// ==================== DETEKSI & SINKRONISASI DARK / LIGHT MODE ====================
+function isLightModeActive() {
+    const html = document.documentElement;
+    const body = document.body;
+    if (!body) return false;
+
+    if (
+        html.classList.contains("light-mode") ||
+        html.classList.contains("light") ||
+        body.classList.contains("light-mode") ||
+        body.classList.contains("light") ||
+        html.getAttribute("data-theme") === "light" ||
+        body.getAttribute("data-theme") === "light"
+    ) {
+        return true;
+    }
+
+    const headerBtns = document.querySelectorAll("header button, #sidebar button");
+    for (const btn of headerBtns) {
+        const txt = (btn.textContent || "").trim().toLowerCase();
+        if (txt === "dark mode" || txt.includes("dark mode")) return true;
+        if (txt === "light mode" || txt.includes("light mode")) return false;
+    }
+
+    const savedTheme =
+        localStorage.getItem("theme") ||
+        localStorage.getItem("specmatch_theme") ||
+        localStorage.getItem("color-theme");
+    return savedTheme === "light";
+}
+
+function syncLiquidGlassTheme() {
+    if (!document.body) return;
+    const isLight = isLightModeActive();
+    document.body.classList.toggle("specmatch-light", isLight);
+}
+
+// ==================== ENGINE LIQUID GLASS & CYBER BINARY (DARK & LIGHT) ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
     const style = document.createElement("style");
     style.id = "specmatch-motion-styles";
     style.textContent = `
-        /* Latar belakang Cyber Base + Ambient Light Orbs untuk refraksi Liquid Glass */
+        /* ==================== DARK MODE LIQUID GLASS (DEFAULT) ==================== */
         body {
             background-color: #030816 !important;
             background-image:
@@ -69,7 +106,6 @@ function injectSmoothAnimations() {
             opacity: 0.94;
         }
 
-        /* ==================== LIQUID GLASS (SINGLE-LAYER BLUR + SPECULAR RIM) ==================== */
         #sidebar {
             background:
                 radial-gradient(140% 60% at 0% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
@@ -88,15 +124,10 @@ function injectSmoothAnimations() {
                 14px 0 36px -12px rgba(2, 6, 23, 0.68) !important;
         }
 
-        /* Kotak ikon chip SpecMatch di header sidebar kiri */
         #sidebar > div:first-child div[class*="rounded-"] {
             background:
                 radial-gradient(100% 100% at 20% 15%, rgba(255, 255, 255, 0.38) 0%, transparent 60%),
-                linear-gradient(
-                    135deg,
-                    rgba(34, 211, 238, 0.34) 0%,
-                    rgba(16, 185, 129, 0.24) 100%
-                ) !important;
+                linear-gradient(135deg, rgba(34, 211, 238, 0.34) 0%, rgba(16, 185, 129, 0.24) 100%) !important;
             border: 1px solid rgba(165, 243, 252, 0.55) !important;
             box-shadow:
                 inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.65),
@@ -135,7 +166,6 @@ function injectSmoothAnimations() {
                 0 10px 28px -12px rgba(2, 6, 23, 0.58) !important;
         }
 
-        /* Kartu utama Liquid Glass dengan kilau lengkung atas & pantulan tepi cyan */
         .glass-panel {
             background:
                 radial-gradient(120% 75% at 10% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 72%),
@@ -168,7 +198,6 @@ function injectSmoothAnimations() {
                 0 0 28px -8px rgba(34, 211, 238, 0.30) !important;
         }
 
-        /* Sub-kotak di dalam kartu memakai kaca tipis non-blur agar GPU tetap ringan */
         .glass-panel .bg-slate-900\\/75,
         .glass-panel .bg-slate-900\\/80,
         .glass-panel .bg-slate-900\\/90,
@@ -189,7 +218,6 @@ function injectSmoothAnimations() {
             box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18) !important;
         }
 
-        /* Kolom Input & Select bergaya Liquid Glass */
         input[type="text"],
         input[type="number"],
         select,
@@ -225,7 +253,6 @@ function injectSmoothAnimations() {
             color: #f8fafc;
         }
 
-        /* ==================== TOMBOL NAVIGASI SIDEBAR KAPSUL LIQUID GLASS ==================== */
         .nav-btn {
             border-radius: 16px !important;
             transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease !important;
@@ -277,7 +304,6 @@ function injectSmoothAnimations() {
             transform: scale(0.97);
         }
 
-        /* Modal pop-up bergaya Liquid Glass */
         #asset-modal > div,
         #edit-asset-modal > div {
             background:
@@ -296,6 +322,270 @@ function injectSmoothAnimations() {
                 0 24px 56px -12px rgba(0, 0, 0, 0.80) !important;
         }
 
+        /* ==================== LIGHT MODE LIQUID GLASS (CRYSTAL FROSTED) ==================== */
+        body.specmatch-light,
+        body.light-mode,
+        html.light-mode body,
+        body.light,
+        html.light body,
+        [data-theme="light"] body {
+            background-color: #eef6ff !important;
+            background-image:
+                radial-gradient(circle at 12% 16%, rgba(56, 189, 248, 0.32) 0%, transparent 42%),
+                radial-gradient(circle at 86% 22%, rgba(34, 211, 238, 0.26) 0%, transparent 44%),
+                radial-gradient(circle at 52% 52%, rgba(125, 211, 252, 0.22) 0%, transparent 50%),
+                radial-gradient(circle at 78% 84%, rgba(52, 211, 153, 0.26) 0%, transparent 45%),
+                linear-gradient(180deg, #f8fafc 0%, #e0f2fe 52%, #f0f9ff 100%) !important;
+            color: #0f172a !important;
+        }
+
+        body.specmatch-light #specmatch-cyber-grid,
+        body.light-mode #specmatch-cyber-grid,
+        html.light-mode #specmatch-cyber-grid,
+        body.light #specmatch-cyber-grid {
+            background-image:
+                linear-gradient(to right, rgba(2, 132, 199, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+        }
+
+        body.specmatch-light #specmatch-cyber-canvas,
+        body.light-mode #specmatch-cyber-canvas,
+        html.light-mode #specmatch-cyber-canvas,
+        body.light #specmatch-cyber-canvas {
+            opacity: 0.42;
+        }
+
+        body.specmatch-light #sidebar,
+        body.light-mode #sidebar,
+        html.light-mode #sidebar,
+        body.light #sidebar {
+            background:
+                radial-gradient(140% 60% at 0% 0%, rgba(255, 255, 255, 0.96) 0%, transparent 58%),
+                linear-gradient(
+                    165deg,
+                    rgba(255, 255, 255, 0.85) 0%,
+                    rgba(240, 249, 255, 0.74) 50%,
+                    rgba(224, 242, 254, 0.80) 100%
+                ) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.95) !important;
+            box-shadow:
+                inset -1px 0 1px 0 rgba(255, 255, 255, 0.95),
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+                12px 0 32px -12px rgba(15, 23, 42, 0.12) !important;
+        }
+
+        body.specmatch-light #sidebar > div:first-child div[class*="rounded-"],
+        body.light-mode #sidebar > div:first-child div[class*="rounded-"],
+        html.light-mode #sidebar > div:first-child div[class*="rounded-"],
+        body.light #sidebar > div:first-child div[class*="rounded-"] {
+            background:
+                radial-gradient(100% 100% at 20% 15%, rgba(255, 255, 255, 0.92) 0%, transparent 60%),
+                linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, rgba(16, 185, 129, 0.20) 100%) !important;
+            border: 1px solid rgba(2, 132, 199, 0.42) !important;
+            box-shadow:
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
+                0 6px 18px -4px rgba(14, 165, 233, 0.28) !important;
+        }
+
+        body.specmatch-light #sidebar > div:first-child div[class*="rounded-"] svg,
+        body.light-mode #sidebar > div:first-child div[class*="rounded-"] svg,
+        html.light-mode #sidebar > div:first-child div[class*="rounded-"] svg,
+        body.light #sidebar > div:first-child div[class*="rounded-"] svg {
+            color: #0284c7 !important;
+            stroke: #0284c7 !important;
+            filter: none;
+        }
+
+        body.specmatch-light header,
+        body.light-mode header,
+        html.light-mode header,
+        body.light header {
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(255, 255, 255, 0.86) 0%,
+                    rgba(240, 249, 255, 0.74) 100%
+                ) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.95) !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 1),
+                0 8px 24px -10px rgba(15, 23, 42, 0.10) !important;
+        }
+
+        body.specmatch-light .glass-panel,
+        body.light-mode .glass-panel,
+        html.light-mode .glass-panel,
+        body.light .glass-panel {
+            background:
+                radial-gradient(120% 75% at 10% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.48) 46%, transparent 74%),
+                linear-gradient(
+                    145deg,
+                    rgba(255, 255, 255, 0.84) 0%,
+                    rgba(240, 249, 255, 0.70) 52%,
+                    rgba(224, 242, 254, 0.64) 100%
+                ) !important;
+            border: 1px solid rgba(255, 255, 255, 0.94) !important;
+            box-shadow:
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+                inset 1px 0 1px 0 rgba(255, 255, 255, 0.88),
+                inset 0 -1px 1px 0 rgba(14, 165, 233, 0.18),
+                0 12px 30px -10px rgba(15, 23, 42, 0.12),
+                0 0 22px -10px rgba(14, 165, 233, 0.16) !important;
+        }
+
+        body.specmatch-light .glass-panel:hover,
+        body.light-mode .glass-panel:hover,
+        html.light-mode .glass-panel:hover,
+        body.light .glass-panel:hover {
+            border-color: rgba(56, 189, 248, 0.65) !important;
+            box-shadow:
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+                0 16px 34px -10px rgba(15, 23, 42, 0.16),
+                0 0 26px -8px rgba(14, 165, 233, 0.24) !important;
+        }
+
+        body.specmatch-light .glass-panel .bg-slate-900\\/75,
+        body.specmatch-light .glass-panel .bg-slate-900\\/80,
+        body.specmatch-light .glass-panel .bg-slate-900\\/90,
+        body.specmatch-light .glass-panel .bg-slate-900\\/70,
+        body.specmatch-light .glass-panel .bg-slate-900\\/60,
+        body.specmatch-light .glass-panel .bg-slate-900,
+        body.specmatch-light .glass-panel .bg-slate-950,
+        body.specmatch-light #sidebar .bg-slate-900\\/80,
+        body.specmatch-light #sidebar .bg-slate-900\\/60,
+        body.specmatch-light #sidebar .bg-slate-900,
+        body.specmatch-light #sidebar .bg-slate-950 {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.82) 0%,
+                rgba(241, 245, 249, 0.72) 100%
+            ) !important;
+            border-color: rgba(148, 163, 184, 0.35) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92) !important;
+        }
+
+        body.specmatch-light input[type="text"],
+        body.specmatch-light input[type="number"],
+        body.specmatch-light select,
+        body.specmatch-light textarea {
+            background: rgba(255, 255, 255, 0.88) !important;
+            border: 1px solid rgba(148, 163, 184, 0.45) !important;
+            color: #0f172a !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+                0 4px 12px -4px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        body.specmatch-light select option {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        body.specmatch-light .spec-nav-pill {
+            background: rgba(255, 255, 255, 0.38) !important;
+            border: 1px solid transparent !important;
+            color: #334155 !important;
+        }
+
+        body.specmatch-light .spec-nav-pill:hover {
+            background: rgba(255, 255, 255, 0.88) !important;
+            border-color: rgba(14, 165, 233, 0.38) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.98) !important;
+            color: #0f172a !important;
+        }
+
+        body.specmatch-light .spec-nav-pill-active {
+            background:
+                radial-gradient(100% 90% at 15% 0%, rgba(255, 255, 255, 0.98) 0%, transparent 65%),
+                linear-gradient(
+                    135deg,
+                    rgba(255, 255, 255, 0.94) 0%,
+                    rgba(186, 230, 253, 0.78) 60%,
+                    rgba(167, 243, 208, 0.55) 100%
+                ) !important;
+            border: 1px solid rgba(56, 189, 248, 0.58) !important;
+            box-shadow:
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+                0 8px 20px -6px rgba(14, 165, 233, 0.25) !important;
+            color: #0f172a !important;
+        }
+
+        body.specmatch-light .spec-nav-pill-active i,
+        body.specmatch-light .spec-nav-pill-active svg {
+            color: #0284c7 !important;
+            filter: none;
+        }
+
+        /* Kontras teks dinamis pada kartu, tabel & modal di Light Mode */
+        body.specmatch-light .glass-panel h1,
+        body.specmatch-light .glass-panel h2,
+        body.specmatch-light .glass-panel h3,
+        body.specmatch-light .glass-panel h4,
+        body.specmatch-light .glass-panel .text-white,
+        body.specmatch-light #sidebar .text-white,
+        body.specmatch-light header .text-white {
+            color: #0f172a !important;
+        }
+
+        body.specmatch-light button.bg-slate-900,
+        body.specmatch-light button.bg-cyan-600,
+        body.specmatch-light button.bg-emerald-600 {
+            color: #ffffff !important;
+        }
+
+        body.specmatch-light .glass-panel .text-slate-100,
+        body.specmatch-light .glass-panel .text-slate-200,
+        body.specmatch-light #sidebar .text-slate-200 {
+            color: #1e293b !important;
+        }
+
+        body.specmatch-light .glass-panel .text-slate-300,
+        body.specmatch-light #sidebar .text-slate-300 {
+            color: #475569 !important;
+        }
+
+        body.specmatch-light .glass-panel .text-cyan-300,
+        body.specmatch-light .glass-panel .text-cyan-200,
+        body.specmatch-light .spec-stat-counting {
+            color: #0284c7 !important;
+        }
+
+        body.specmatch-light .glass-panel .text-emerald-300,
+        body.specmatch-light .glass-panel .text-emerald-200 {
+            color: #059669 !important;
+        }
+
+        body.specmatch-light .glass-panel .text-purple-300 {
+            color: #7c3aed !important;
+        }
+
+        body.specmatch-light .glass-panel .bg-white\\/10,
+        body.specmatch-light .glass-panel .bg-white\\/15 {
+            background-color: rgba(15, 23, 42, 0.06) !important;
+        }
+
+        body.specmatch-light .glass-panel .border-white\\/15,
+        body.specmatch-light .glass-panel .border-white\\/20,
+        body.specmatch-light .glass-panel .border-white\\/25,
+        body.specmatch-light .glass-panel .divide-white\\/15 > * {
+            border-color: rgba(148, 163, 184, 0.28) !important;
+        }
+
+        body.specmatch-light #asset-modal > div,
+        body.specmatch-light #edit-asset-modal > div {
+            background:
+                radial-gradient(120% 70% at 12% 0%, rgba(255, 255, 255, 0.96) 0%, transparent 55%),
+                linear-gradient(
+                    155deg,
+                    rgba(255, 255, 255, 0.92) 0%,
+                    rgba(240, 249, 255, 0.88) 100%
+                ) !important;
+            border: 1px solid rgba(255, 255, 255, 0.95) !important;
+            color: #0f172a !important;
+            box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.22) !important;
+        }
+
+        /* ==================== KEYFRAMES & INTERACTION ==================== */
         @keyframes specTabEnter {
             0% { opacity: 0; transform: translateY(12px); }
             100% { opacity: 1; transform: translateY(0); }
@@ -404,6 +694,15 @@ function injectSmoothAnimations() {
     `;
     document.head.appendChild(style);
 
+    syncLiquidGlassTheme();
+    const themeObserver = new MutationObserver(() => syncLiquidGlassTheme());
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    document.addEventListener("click", () => {
+        setTimeout(syncLiquidGlassTheme, 0);
+        requestAnimationFrame(syncLiquidGlassTheme);
+    });
+
     initCyberBinaryBackground();
     initScrollBubbleObserver();
 }
@@ -439,7 +738,6 @@ function initCyberBinaryBackground() {
     let isScrolling = false;
     let scrollPauseTimer = null;
 
-    // Jeda sejenak animasi kanvas saat user melakukan scroll agar mulus tanpa frame drop
     window.addEventListener(
         "scroll",
         () => {
@@ -511,6 +809,8 @@ function initCyberBinaryBackground() {
         if (now - lastFrameTime < frameInterval) return;
         lastFrameTime = now;
 
+        const isLight = document.body.classList.contains("specmatch-light");
+
         ctx.clearRect(0, 0, width, height);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -543,14 +843,26 @@ function initCyberBinaryBackground() {
                 }
 
                 if (j === 0) {
-                    ctx.fillStyle = st.isEmerald
-                        ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.42 + hoverBoost).toFixed(2)})`
-                        : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.44 + hoverBoost).toFixed(2)})`;
+                    if (isLight) {
+                        ctx.fillStyle = st.isEmerald
+                            ? `rgba(5, 150, 105, ${Math.min(0.85, st.baseAlpha + 0.35 + hoverBoost).toFixed(2)})`
+                            : `rgba(2, 132, 199, ${Math.min(0.85, st.baseAlpha + 0.38 + hoverBoost).toFixed(2)})`;
+                    } else {
+                        ctx.fillStyle = st.isEmerald
+                            ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.42 + hoverBoost).toFixed(2)})`
+                            : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.44 + hoverBoost).toFixed(2)})`;
+                    }
                 } else {
                     const alpha = Math.min(0.85, st.baseAlpha * fade + hoverBoost * fade);
-                    ctx.fillStyle = st.isEmerald
-                        ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
-                        : `rgba(34, 211, 238, ${alpha.toFixed(2)})`;
+                    if (isLight) {
+                        ctx.fillStyle = st.isEmerald
+                            ? `rgba(5, 150, 105, ${alpha.toFixed(2)})`
+                            : `rgba(2, 132, 199, ${alpha.toFixed(2)})`;
+                    } else {
+                        ctx.fillStyle = st.isEmerald
+                            ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
+                            : `rgba(34, 211, 238, ${alpha.toFixed(2)})`;
+                    }
                 }
 
                 ctx.fillText(st.chars[j], st.x, charY);
@@ -650,7 +962,6 @@ function getAuthHeaders(extraHeaders = {}) {
     return headers;
 }
 
-// Cek status login; jika belum login, beri peringatan & minta login Google
 function guardGoogleAccess(namaFitur = "fitur ini") {
     if (!currentUser || !googleIdToken) {
         alert(`Silakan login dengan akun Google terlebih dahulu untuk mengakses ${namaFitur}.`);
@@ -666,7 +977,6 @@ function requireAdminAccess() {
     return guardGoogleAccess("fitur manajemen aset");
 }
 
-// Inisialisasi Google Sign-In saat halaman dimuat
 async function initGoogleAuth() {
     updateAuthUI();
     try {
@@ -763,7 +1073,7 @@ function updateAuthUI() {
         document.getElementById("user-email").textContent = currentUser.email;
         if (roleBadge) {
             roleBadge.textContent = "Terverifikasi";
-            roleBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+            roleBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-500 border border-emerald-500/30";
         }
     } else {
         signInBtn.style.display = "flex";
@@ -778,7 +1088,6 @@ function updateAuthUI() {
     }
 }
 
-// Bobot Kriteria SAW sesuai Tabel 3.3 (C1: CPU, C2: GPU, C3: RAM, C4: Storage, C5: Harga)
 const SAW_PROFILES = {
     office: {
         label: "Office / Kuliah / Harian",
@@ -816,11 +1125,11 @@ function normalizeSegmentName(tier) {
 function getTierBadgeHTML(tier) {
     const seg = normalizeSegmentName(tier);
     if (seg === "High-End") {
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40">High-End</span>`;
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-500 border border-purple-500/40">High-End</span>`;
     } else if (seg === "Mid-Range") {
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Mid-Range</span>`;
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-600 border border-cyan-500/40">Mid-Range</span>`;
     } else {
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Low-End</span>`;
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-600 border border-emerald-500/40">Low-End</span>`;
     }
 }
 
@@ -835,13 +1144,13 @@ function normalizeAssetStatus(status) {
 function getStatusBadgeHTML(rawStatus) {
     const status = normalizeAssetStatus(rawStatus);
     if (status === "Tersedia") {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Tersedia</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Tersedia</span>`;
     } else if (status === "Digunakan") {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Digunakan</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-500 border border-cyan-500/30">Digunakan</span>`;
     } else if (status === "Dalam Perbaikan") {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Dalam Perbaikan</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/30">Dalam Perbaikan</span>`;
     } else {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Rusak</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-500 border border-rose-500/30">Rusak</span>`;
     }
 }
 
@@ -1169,7 +1478,7 @@ function updateDashboardStats(fromZero = false) {
     dashboardCounterRaf = requestAnimationFrame(stepCounter);
 }
 
-// ==================== MODUL 1: KATALOG PERANGKAT (LAPTOP, HP, PC + TIER) ====================
+// ==================== MODUL 1: KATALOG PERANGKAT ====================
 function filterCatalog(category, btnEl) {
     currentCatalogFilter = category;
     document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
@@ -1183,8 +1492,8 @@ function filterCatalog(category, btnEl) {
 
 function filterTier(tier, btnEl) {
     currentTierFilter = tier;
-    document.querySelectorAll(".tier-filter-btn").forEach((btn) => btn.classList.remove("ring-2", "ring-white/70"));
-    if (btnEl) btnEl.classList.add("ring-2", "ring-white/70");
+    document.querySelectorAll(".tier-filter-btn").forEach((btn) => btn.classList.remove("ring-2", "ring-cyan-400"));
+    if (btnEl) btnEl.classList.add("ring-2", "ring-cyan-400");
     renderCatalog(document.getElementById("global-search").value);
 }
 
@@ -1222,7 +1531,7 @@ function renderCatalog(searchQuery = "") {
                     </div>
                     <span class="text-xs font-mono font-bold text-cyan-200 bg-cyan-500/20 px-2 py-0.5 rounded-md border border-cyan-400/40">Skor ${hw.overallScore}/100</span>
                 </div>
-                <h4 class="text-base font-bold text-white group-hover:text-cyan-300 transition-colors">${hw.name}</h4>
+                <h4 class="text-base font-bold text-white group-hover:text-cyan-400 transition-colors">${hw.name}</h4>
                 <div class="mt-3 space-y-1.5 text-xs bg-slate-900/75 p-3 rounded-xl border border-slate-800/80">
                     <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">CPU/SoC:</span><span class="text-slate-100 font-medium line-clamp-1">${hw.cpu}</span></div>
                     <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">GPU:</span><span class="text-slate-100 font-medium line-clamp-1">${hw.gpu}</span></div>
@@ -1242,14 +1551,14 @@ function renderCatalog(searchQuery = "") {
             </div>
             <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between gap-2">
                 <div>
-                    <span class="text-[10px] text-slate-300 block">Harga Pasar</span>
+                    <span class="text-[10px] text-slate-400 block">Harga Pasar</span>
                     <span class="font-mono font-bold text-sm text-white">${formatRupiah(hw.price)}</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-slate-100 hover:text-emerald-200 border border-white/25 transition-colors">
+                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-slate-100 hover:text-emerald-500 border border-white/25 transition-colors">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold text-xs border border-cyan-400/45 transition-all flex items-center gap-1">
+                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 font-semibold text-xs border border-cyan-400/45 transition-all flex items-center gap-1">
                         <span>Bandingkan</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
@@ -1267,7 +1576,7 @@ function switchRecCategory(cat) {
     ["laptop", "hp", "pc"].forEach((k) => {
         const btn = document.getElementById(`rec-cat-${k}`);
         if (btn) {
-            btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all";
+            btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-cyan-400 transition-all";
         }
     });
     const activeBtn = document.getElementById(`rec-cat-${cat.toLowerCase()}`);
@@ -1282,7 +1591,7 @@ function selectUseCase(useCase) {
     document.querySelectorAll(".usecase-btn").forEach((btn) => {
         btn.className = btn.dataset.case === useCase
             ? "usecase-btn w-full p-3.5 rounded-xl border border-cyan-400/70 bg-cyan-500/20 text-left transition-all shadow-md shadow-cyan-500/15"
-            : "usecase-btn w-full p-3.5 rounded-xl border border-white/20 bg-slate-900/60 text-left hover:border-white/35 transition-all";
+            : "usecase-btn w-full p-3.5 rounded-xl border border-white/20 bg-slate-900/60 text-left hover:border-cyan-400/40 transition-all";
     });
     updateRecommendation();
 }
@@ -1349,7 +1658,7 @@ function updateRecommendation() {
     let outOfBudgetNote = "";
     if (candidates.length === 0) {
         candidates = [...categoryItems].sort((a, b) => a.price - b.price).slice(0, 5);
-        outOfBudgetNote = `<span class="text-xs text-amber-300 block mt-1">* Menampilkan 5 opsi ${currentRecCategory} terdekat karena anggaran di bawah harga minimum katalog.</span>`;
+        outOfBudgetNote = `<span class="text-xs text-amber-500 block mt-1">* Menampilkan 5 opsi ${currentRecCategory} terdekat karena anggaran di bawah harga minimum katalog.</span>`;
     }
 
     const rankedList = calculateSAWRanking(candidates, w);
@@ -1362,7 +1671,7 @@ function updateRecommendation() {
         <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/20">
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/45">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/45">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/15 text-slate-100 border border-white/25">${bestMatch.type}</span>
                     ${getTierBadgeHTML(bestMatch.tier)}
                 </div>
@@ -1370,7 +1679,7 @@ function updateRecommendation() {
                 ${outOfBudgetNote}
             </div>
             <div class="text-left sm:text-right">
-                <span class="text-[11px] text-slate-300 block">Harga Pasar (C5)</span>
+                <span class="text-[11px] text-slate-400 block">Harga Pasar (C5)</span>
                 <span class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-300">${formatRupiah(bestMatch.price)}</span>
             </div>
         </div>
@@ -1382,7 +1691,7 @@ function updateRecommendation() {
         <div class="pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-slate-200">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-cyan-200 border border-cyan-400/40">Komparasi Side-by-Side</button>
+                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-cyan-300 border border-cyan-400/40">Komparasi Side-by-Side</button>
                 <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25">Catat ke Inventaris</button>
             </div>
         </div>
@@ -1417,7 +1726,7 @@ function updateRecommendation() {
                         <td class="py-2.5 px-3 font-mono text-slate-200">${formatRupiah(item.c5_price)}</td>
                         <td class="py-2.5 px-3 font-mono font-bold text-emerald-300">${item.sawScore}</td>
                         <td class="py-2.5 px-3 text-right">
-                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-200 transition-colors">Bandingkan</button>
+                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 transition-colors">Bandingkan</button>
                         </td>
                     </tr>
                 `).join("")}
@@ -1438,8 +1747,8 @@ function quickCompare(type, id) {
 
 function setCompareCount(count) {
     currentCompareCount = count;
-    document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300";
-    document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300";
+    document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
+    document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
     document.getElementById("comp-selectors-grid").className = count === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-4 items-end" : "grid grid-cols-1 md:grid-cols-3 gap-4 items-end";
     const selC = document.getElementById("selector-c-wrapper");
     selC.classList.toggle("hidden", count === 2);
@@ -1541,19 +1850,23 @@ function renderComparison() {
 
     const winnerSummary = document.getElementById("comp-winner-summary");
     winnerSummary.innerHTML = `
-        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45"><span class="text-[10px] uppercase text-cyan-200 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-200 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
-        <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45"><span class="text-[10px] uppercase text-emerald-200 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-200 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
-        <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/20 border border-purple-400/45"><span class="text-[10px] uppercase text-purple-200 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-200 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
+        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45"><span class="text-[10px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-200 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
+        <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45"><span class="text-[10px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-200 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
+        <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/20 border border-purple-400/45"><span class="text-[10px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-200 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
     `;
     observeScrollBubbles(winnerSummary);
+
+    const isLight = document.body.classList.contains("specmatch-light");
+    const gridStroke = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(255, 255, 255, 0.16)";
+    const labelColor = isLight ? "#1e293b" : "#e2e8f0";
 
     const ctx = document.getElementById("comparisonRadarChart").getContext("2d");
     if (radarChartInstance) radarChartInstance.destroy();
     const datasets = [
-        { label: hwA.name, data: [hwA.singleCore, hwA.multiCore, hwA.gaming, hwA.efficiency, hwA.valueScore], backgroundColor: "rgba(6, 182, 212, 0.24)", borderColor: "#22d3ee", borderWidth: 2 },
-        { label: hwB.name, data: [hwB.singleCore, hwB.multiCore, hwB.gaming, hwB.efficiency, hwB.valueScore], backgroundColor: "rgba(16, 185, 129, 0.24)", borderColor: "#34d399", borderWidth: 2 }
+        { label: hwA.name, data: [hwA.singleCore, hwA.multiCore, hwA.gaming, hwA.efficiency, hwA.valueScore], backgroundColor: "rgba(6, 182, 212, 0.24)", borderColor: "#0284c7", borderWidth: 2 },
+        { label: hwB.name, data: [hwB.singleCore, hwB.multiCore, hwB.gaming, hwB.efficiency, hwB.valueScore], backgroundColor: "rgba(16, 185, 129, 0.24)", borderColor: "#059669", borderWidth: 2 }
     ];
-    if (hwC) datasets.push({ label: hwC.name, data: [hwC.singleCore, hwC.multiCore, hwC.gaming, hwC.efficiency, hwC.valueScore], backgroundColor: "rgba(168, 85, 247, 0.24)", borderColor: "#c084fc", borderWidth: 2 });
+    if (hwC) datasets.push({ label: hwC.name, data: [hwC.singleCore, hwC.multiCore, hwC.gaming, hwC.efficiency, hwC.valueScore], backgroundColor: "rgba(168, 85, 247, 0.24)", borderColor: "#7c3aed", borderWidth: 2 });
 
     radarChartInstance = new Chart(ctx, {
         type: "radar",
@@ -1562,8 +1875,8 @@ function renderComparison() {
             responsive: true,
             maintainAspectRatio: false,
             animation: { duration: 350, easing: "easeOutQuart" },
-            scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(255,255,255,0.16)" }, angleLines: { color: "rgba(255,255,255,0.16)" }, pointLabels: { color: "#e2e8f0" } } },
-            plugins: { legend: { position: "bottom", labels: { color: "#f1f5f9" } } }
+            scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: gridStroke }, angleLines: { color: gridStroke }, pointLabels: { color: labelColor } } },
+            plugins: { legend: { position: "bottom", labels: { color: labelColor } } }
         }
     });
 
@@ -1740,7 +2053,7 @@ function renderInventoryTable(globalQuery = null) {
                 <td class="py-3 px-3 text-right whitespace-nowrap">
                     <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
                     <button onclick="openEditAssetModal(${item.id})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-cyan-300 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
-                    <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-rose-300" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-rose-400" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </td>
             </tr>
         `;
