@@ -10,6 +10,7 @@ let radarChartInstance = null;
 let selectedInventoryIds = [];
 let specScrollObserver = null;
 let dashboardCounterRaf = null;
+let cyberBgRaf = null;
 let lastDashboardStats = {
     totalUnits: 0,
     tersediaCount: 0,
@@ -28,13 +29,46 @@ localStorage.removeItem("specmatch_google_user");
 let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
 let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
-// ==================== ENGINE ANIMASI UI & SCROLL BUBBLE POP-UP ====================
+// ==================== ENGINE ANIMASI UI, CYBER BINARY BG & SCROLL BUBBLE ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
     const style = document.createElement("style");
     style.id = "specmatch-motion-styles";
     style.textContent = `
+        /* Latar belakang Cyber Base + Grid */
+        body {
+            background-color: #030712 !important;
+            background-image:
+                radial-gradient(circle at 18% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+                linear-gradient(180deg, #020617 0%, #040d1a 50%, #020617 100%) !important;
+            background-attachment: fixed !important;
+        }
+
+        #specmatch-cyber-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 35%, rgba(0, 0, 0, 0.25) 100%);
+            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 35%, rgba(0, 0, 0, 0.25) 100%);
+        }
+
+        #specmatch-cyber-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
         @keyframes specTabEnter {
             0% {
                 opacity: 0;
@@ -286,7 +320,150 @@ function injectSmoothAnimations() {
         setTimeout(() => dot.remove(), 560);
     });
 
+    initCyberBinaryBackground();
     initScrollBubbleObserver();
+}
+
+// ==================== BACKGROUND CYBER ANGKA BINER (0 & 1) ====================
+function initCyberBinaryBackground() {
+    if (document.getElementById("specmatch-cyber-canvas")) return;
+
+    // Pastikan lapisan konten utama berada di atas layer background biner
+    Array.from(document.body.children).forEach((el) => {
+        if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+            if (getComputedStyle(el).position === "static") {
+                el.style.position = "relative";
+                el.style.zIndex = "1";
+            }
+        }
+    });
+
+    const gridLayer = document.createElement("div");
+    gridLayer.id = "specmatch-cyber-grid";
+    document.body.prepend(gridLayer);
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "specmatch-cyber-canvas";
+    document.body.prepend(canvas);
+
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let streams = [];
+    const colSpacing = 26;
+    const rowSpacing = 20;
+    const mouse = { x: -9999, y: -9999 };
+
+    window.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+    });
+    window.addEventListener("mouseleave", () => {
+        mouse.x = -9999;
+        mouse.y = -9999;
+    });
+
+    function createStream(colIndex, randomStartY = false) {
+        const length = 8 + Math.floor(Math.random() * 14);
+        const chars = Array.from({ length }, () => (Math.random() > 0.5 ? "1" : "0"));
+        const isEmerald = Math.random() < 0.22;
+        return {
+            x: colIndex * colSpacing + colSpacing / 2,
+            y: randomStartY
+                ? Math.random() * (height + length * rowSpacing) - length * rowSpacing
+                : -Math.random() * 260 - length * rowSpacing,
+            speed: 0.45 + Math.random() * 0.95,
+            length,
+            chars,
+            isEmerald,
+            fontSize: Math.random() < 0.35 ? 12 : 14,
+            baseAlpha: 0.16 + Math.random() * 0.22,
+            tick: Math.floor(Math.random() * 30)
+        };
+    }
+
+    function setupCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cols = Math.ceil(width / colSpacing);
+        streams = [];
+        for (let i = 0; i < cols; i++) {
+            // Sebagian kolom aktif agar tampilan cyber rapi dan tidak terlalu penuh
+            if (Math.random() < 0.72) {
+                streams.push(createStream(i, true));
+            }
+        }
+    }
+
+    setupCanvas();
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(setupCanvas, 150);
+    });
+
+    function renderCyberFrame() {
+        if (!document.hidden) {
+            ctx.clearRect(0, 0, width, height);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            for (let s = 0; s < streams.length; s++) {
+                const st = streams[s];
+                st.y += st.speed;
+                st.tick++;
+
+                // Sesekali acak salah satu digit biner agar terasa hidup
+                if (st.tick % 14 === 0) {
+                    const randIdx = Math.floor(Math.random() * st.chars.length);
+                    st.chars[randIdx] = st.chars[randIdx] === "1" ? "0" : "1";
+                }
+
+                ctx.font = `600 ${st.fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+
+                for (let j = 0; j < st.length; j++) {
+                    const charY = st.y - j * rowSpacing;
+                    if (charY < -rowSpacing || charY > height + rowSpacing) continue;
+
+                    const fade = 1 - j / st.length;
+                    const dx = st.x - mouse.x;
+                    const dy = charY - mouse.y;
+                    const dist = Math.hypot(dx, dy);
+                    const hoverBoost = dist < 130 ? (1 - dist / 130) * 0.45 : 0;
+
+                    if (j === 0) {
+                        // Kepala aliran digit biner dengan kilau terang
+                        ctx.fillStyle = st.isEmerald
+                            ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.42 + hoverBoost)})`
+                            : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.45 + hoverBoost)})`;
+                    } else {
+                        const alpha = Math.min(0.85, st.baseAlpha * fade + hoverBoost * fade);
+                        ctx.fillStyle = st.isEmerald
+                            ? `rgba(16, 185, 129, ${alpha.toFixed(3)})`
+                            : `rgba(34, 211, 238, ${alpha.toFixed(3)})`;
+                    }
+
+                    ctx.fillText(st.chars[j], st.x, charY);
+                }
+
+                // Reset aliran ke atas setelah seluruh ekor melewati batas bawah layar
+                if (st.y - st.length * rowSpacing > height) {
+                    const colIdx = Math.floor(st.x / colSpacing);
+                    streams[s] = createStream(colIdx, false);
+                }
+            }
+        }
+
+        cyberBgRaf = requestAnimationFrame(renderCyberFrame);
+    }
+
+    if (cyberBgRaf) cancelAnimationFrame(cyberBgRaf);
+    cyberBgRaf = requestAnimationFrame(renderCyberFrame);
 }
 
 function triggerBubbleReveal(el) {
