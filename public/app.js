@@ -8,6 +8,7 @@ let currentBenchCat = "Laptop";
 let currentCompareCount = 2;
 let radarChartInstance = null;
 let selectedInventoryIds = [];
+let specScrollObserver = null;
 
 // Hapus sisa sesi lama di localStorage agar sesi otomatis reset saat tab/browser ditutup
 localStorage.removeItem("specmatch_google_token");
@@ -16,7 +17,7 @@ localStorage.removeItem("specmatch_google_user");
 let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
 let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
-// ==================== ENGINE ANIMASI UI RINGAN (GPU ACCELERATED) ====================
+// ==================== ENGINE ANIMASI UI & SCROLL BUBBLE POP-UP ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
@@ -56,6 +57,36 @@ function injectSmoothAnimations() {
             }
         }
 
+        /* Animasi timbul ke atas membal seperti gelembung saat di-scroll */
+        @keyframes specBubbleRise {
+            0% {
+                opacity: 0;
+                transform: translateY(42px) scale(0.88);
+            }
+            55% {
+                opacity: 1;
+                transform: translateY(-7px) scale(1.025);
+            }
+            78% {
+                transform: translateY(2px) scale(0.995);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes specBubbleHalo {
+            0% {
+                opacity: 0.65;
+                transform: scale(0.6);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.9);
+            }
+        }
+
         @keyframes specModalOpen {
             0% {
                 opacity: 0;
@@ -92,6 +123,31 @@ function injectSmoothAnimations() {
                 transform: translate(-50%, -50%) scale(2.8);
                 opacity: 0;
             }
+        }
+
+        /* State awal elemen sebelum masuk layar saat scroll */
+        .spec-scroll-bubble {
+            opacity: 0;
+            transform: translateY(42px) scale(0.88);
+            will-change: transform, opacity;
+        }
+
+        /* State aktif saat elemen tersentuh scroll ke bawah */
+        .spec-scroll-bubble.spec-bubble-visible {
+            animation: specBubbleRise 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) var(--stagger-delay, 0ms) both;
+        }
+
+        .spec-bubble-ring {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(34, 211, 238, 0.55);
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.22) 0%, transparent 70%);
+            pointer-events: none;
+            animation: specBubbleHalo 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .spec-anim-tab {
@@ -149,13 +205,15 @@ function injectSmoothAnimations() {
         }
 
         #catalog-grid > .glass-panel {
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
                         border-color 0.25s ease,
                         box-shadow 0.25s ease !important;
         }
         #catalog-grid > .glass-panel:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 30px -10px rgba(6, 182, 212, 0.22);
+            transform: translateY(-6px) scale(1.012);
+            box-shadow: 0 16px 32px -10px rgba(6, 182, 212, 0.26);
         }
 
         .spec-ripple-dot {
@@ -182,6 +240,75 @@ function injectSmoothAnimations() {
         btn.appendChild(dot);
         setTimeout(() => dot.remove(), 560);
     });
+
+    initScrollBubbleObserver();
+}
+
+function triggerBubbleReveal(el) {
+    if (!el || el.classList.contains("spec-bubble-visible")) return;
+    el.classList.add("spec-bubble-visible");
+
+    // Tambahkan efek cincin gelembung tipis saat kartu muncul
+    if (el.closest("#catalog-grid")) {
+        const ring = document.createElement("span");
+        ring.className = "spec-bubble-ring";
+        el.appendChild(ring);
+        setTimeout(() => ring.remove(), 720);
+    }
+}
+
+function initScrollBubbleObserver() {
+    if (!("IntersectionObserver" in window)) return;
+
+    specScrollObserver = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    triggerBubbleReveal(entry.target);
+                } else if (entry.boundingClientRect.top > window.innerHeight + 20) {
+                    // Reset jika pengguna scroll balik ke atas jauh sehingga kartu turun ke bawah layar lagi
+                    entry.target.classList.remove("spec-bubble-visible");
+                }
+            });
+        },
+        {
+            root: null,
+            threshold: 0.08,
+            rootMargin: "0px 0px -24px 0px"
+        }
+    );
+}
+
+function observeScrollBubbles(rootEl = document) {
+    const targets = rootEl.querySelectorAll(".spec-scroll-bubble");
+    targets.forEach((el, idx) => {
+        if (!el.style.getPropertyValue("--stagger-delay")) {
+            el.style.setProperty("--stagger-delay", `${(idx % 3) * 75}ms`);
+        }
+
+        if (!specScrollObserver) {
+            triggerBubbleReveal(el);
+            return;
+        }
+
+        specScrollObserver.observe(el);
+
+        // Jika sudah berada di area layar saat ini, langsung munculkan secara halus
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 20 && rect.bottom > 0) {
+            requestAnimationFrame(() => triggerBubbleReveal(el));
+        }
+    });
+}
+
+function setupDashboardPanelsBubble() {
+    const dashboardPanels = document.querySelectorAll("#tab-dashboard > div:not(#catalog-grid), #tab-dashboard .glass-panel");
+    dashboardPanels.forEach((panel, idx) => {
+        if (panel.closest("#catalog-grid")) return;
+        panel.classList.add("spec-scroll-bubble");
+        panel.style.setProperty("--stagger-delay", `${(idx % 4) * 65}ms`);
+    });
+    observeScrollBubbles(document.getElementById("tab-dashboard") || document);
 }
 
 function replayAnimation(el, className) {
@@ -488,6 +615,7 @@ async function initSystem() {
         console.error(e);
     }
     updateDashboardStats();
+    setupDashboardPanelsBubble();
     renderCatalog();
     updateRecommendation();
     setBenchmarkCategory("Laptop");
@@ -581,7 +709,10 @@ function switchTab(tabName) {
     }
 
     if (tabName === "benchmark") populateComparisonDropdowns(false);
-    if (tabName === "dashboard") renderCatalog(document.getElementById("global-search").value);
+    if (tabName === "dashboard") {
+        setupDashboardPanelsBubble();
+        renderCatalog(document.getElementById("global-search").value);
+    }
     if (window.innerWidth < 1024) document.getElementById("sidebar").classList.add("hidden");
 }
 
@@ -667,7 +798,7 @@ function renderCatalog(searchQuery = "") {
     }
 
     grid.innerHTML = filtered.map((hw, idx) => `
-        <div style="animation-delay: ${Math.min(idx * 40, 400)}ms" class="spec-anim-card glass-panel rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/40 transition-all group">
+        <div style="--stagger-delay: ${(idx % 3) * 80}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/40 transition-all group">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -710,6 +841,8 @@ function renderCatalog(searchQuery = "") {
             </div>
         </div>
     `).join("");
+
+    observeScrollBubbles(grid);
     if (window.lucide) lucide.createIcons();
 }
 
