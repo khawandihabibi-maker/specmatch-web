@@ -16,6 +16,181 @@ localStorage.removeItem("specmatch_google_user");
 let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
 let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
+// ==================== ENGINE ANIMASI UI RINGAN (GPU ACCELERATED) ====================
+function injectSmoothAnimations() {
+    if (document.getElementById("specmatch-motion-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "specmatch-motion-styles";
+    style.textContent = `
+        @keyframes specTabEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.99);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes specHeaderGlide {
+            0% {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes specCardPop {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes specModalOpen {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.94);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes specModalClose {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(12px) scale(0.95);
+            }
+        }
+
+        @keyframes specBackdropFade {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes specRippleWave {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0.55;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2.8);
+                opacity: 0;
+            }
+        }
+
+        .spec-anim-tab {
+            animation: specTabEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+        }
+
+        .spec-anim-header {
+            animation: specHeaderGlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .spec-anim-card {
+            animation: specCardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+        }
+
+        .spec-modal-backdrop {
+            animation: specBackdropFade 0.22s ease-out both;
+        }
+
+        .spec-modal-box-in {
+            animation: specModalOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .spec-modal-box-out {
+            animation: specModalClose 0.18s ease-in both;
+        }
+
+        /* Interaksi halus pada navigasi, tombol, dan panel */
+        .nav-btn {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.22s ease,
+                        color 0.22s ease,
+                        border-color 0.22s ease,
+                        box-shadow 0.22s ease !important;
+        }
+        .nav-btn:hover {
+            transform: translateX(4px);
+        }
+        .nav-btn:active {
+            transform: scale(0.97);
+        }
+
+        button, .cat-filter-btn, .tier-filter-btn, .usecase-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.2s ease,
+                        border-color 0.2s ease,
+                        box-shadow 0.2s ease,
+                        color 0.2s ease !important;
+        }
+        button:active, .cat-filter-btn:active, .tier-filter-btn:active, .usecase-btn:active {
+            transform: scale(0.96);
+        }
+
+        #catalog-grid > .glass-panel {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease !important;
+        }
+        #catalog-grid > .glass-panel:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px -10px rgba(6, 182, 212, 0.22);
+        }
+
+        .spec-ripple-dot {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.45) 0%, rgba(16, 185, 129, 0.15) 60%, transparent 100%);
+            pointer-events: none;
+            animation: specRippleWave 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Efek ripple ringan saat tombol diklik
+    document.addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest("button, .nav-btn, .cat-filter-btn, .tier-filter-btn, .usecase-btn");
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        const dot = document.createElement("span");
+        dot.className = "spec-ripple-dot";
+        dot.style.left = `${e.clientX - rect.left}px`;
+        dot.style.top = `${e.clientY - rect.top}px`;
+        btn.appendChild(dot);
+        setTimeout(() => dot.remove(), 560);
+    });
+}
+
+function replayAnimation(el, className) {
+    if (!el) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
+}
+
 // Helper header otentikasi untuk endpoint privat
 function getAuthHeaders(extraHeaders = {}) {
     const headers = { ...extraHeaders };
@@ -131,6 +306,7 @@ function updateAuthUI() {
         profileBox.style.display = "flex";
         profileBox.classList.remove("hidden");
         profileBox.classList.add("flex");
+        replayAnimation(profileBox, "spec-anim-header");
         document.getElementById("user-avatar").src =
             currentUser.picture || "https://ui-avatars.com/api/?name=" + encodeURIComponent(currentUser.name);
         document.getElementById("user-name").textContent = currentUser.name;
@@ -229,14 +405,14 @@ function showToast(message, type = "success") {
             : type === "info"
               ? "bg-cyan-950/95 border-cyan-500/50 text-cyan-200"
               : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200";
-    toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all transform translate-y-2 opacity-0 backdrop-blur-md ${bgColor}`;
+    toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-3 opacity-0 backdrop-blur-md ${bgColor}`;
     toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
     container.appendChild(toast);
     if (window.lucide) lucide.createIcons();
 
-    requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
+    requestAnimationFrame(() => toast.classList.remove("translate-y-3", "opacity-0"));
     setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.add("opacity-0", "translate-y-3");
         setTimeout(() => toast.remove(), 300);
     }, 3200);
 }
@@ -303,6 +479,7 @@ function normalizeCatalogItem(row) {
 
 // ==================== INISIALISASI SISTEM ====================
 async function initSystem() {
+    injectSmoothAnimations();
     if (window.lucide) lucide.createIcons();
     initGoogleAuth();
     try {
@@ -315,6 +492,7 @@ async function initSystem() {
     updateRecommendation();
     setBenchmarkCategory("Laptop");
     renderInventoryTable();
+    replayAnimation(document.getElementById("tab-dashboard"), "spec-anim-tab");
     if (window.lucide) lucide.createIcons();
 }
 
@@ -366,8 +544,16 @@ function switchTab(tabName) {
         if (!guardGoogleAccess("Manajemen Inventaris Aset")) return;
     }
 
-    document.querySelectorAll(".tab-content").forEach((el) => el.classList.add("hidden"));
-    document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+    document.querySelectorAll(".tab-content").forEach((el) => {
+        el.classList.add("hidden");
+        el.classList.remove("spec-anim-tab");
+    });
+
+    const targetTab = document.getElementById(`tab-${tabName}`);
+    if (targetTab) {
+        targetTab.classList.remove("hidden");
+        replayAnimation(targetTab, "spec-anim-tab");
+    }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.className = "nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all";
@@ -375,7 +561,7 @@ function switchTab(tabName) {
 
     const activeBtn = document.getElementById(`nav-${tabName}`);
     if (activeBtn) {
-        activeBtn.className = "nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-400 border border-cyan-500/30";
+        activeBtn.className = "nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-lg shadow-cyan-500/10";
     }
 
     const titles = {
@@ -384,16 +570,26 @@ function switchTab(tabName) {
         benchmark: ["Komparasi Perangkat (Side-by-Side)", "Perbandingan matriks spesifikasi teknis, selisih skor benchmark, dan rasio price-to-performance."],
         inventaris: ["Manajemen Inventaris Aset Perangkat Keras", "Pelacakan status ketersediaan (Tersedia, Digunakan, Dalam Perbaikan, Rusak) & riwayat pemeliharaan."]
     };
-    document.getElementById("page-title").textContent = titles[tabName][0];
-    document.getElementById("page-subtitle").textContent = titles[tabName][1];
+
+    const pageTitle = document.getElementById("page-title");
+    const pageSub = document.getElementById("page-subtitle");
+    if (pageTitle && pageSub) {
+        pageTitle.textContent = titles[tabName][0];
+        pageSub.textContent = titles[tabName][1];
+        replayAnimation(pageTitle, "spec-anim-header");
+        replayAnimation(pageSub, "spec-anim-header");
+    }
 
     if (tabName === "benchmark") populateComparisonDropdowns(false);
+    if (tabName === "dashboard") renderCatalog(document.getElementById("global-search").value);
     if (window.innerWidth < 1024) document.getElementById("sidebar").classList.add("hidden");
 }
 
 document.getElementById("mobile-menu-btn").addEventListener("click", () => {
-    document.getElementById("sidebar").classList.remove("hidden");
-    document.getElementById("sidebar").classList.add("flex");
+    const sb = document.getElementById("sidebar");
+    sb.classList.remove("hidden");
+    sb.classList.add("flex");
+    replayAnimation(sb, "spec-anim-header");
 });
 document.getElementById("close-mobile-menu").addEventListener("click", () => {
     document.getElementById("sidebar").classList.add("hidden");
@@ -434,7 +630,7 @@ function filterCatalog(category, btnEl) {
         btn.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center gap-1.5 transition-all";
     });
     if (btnEl) {
-        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 flex items-center gap-1.5 transition-all";
+        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/20";
     }
     renderCatalog(document.getElementById("global-search").value);
 }
@@ -466,12 +662,12 @@ function renderCatalog(searchQuery = "") {
     document.getElementById("catalog-count-label").textContent = `Menampilkan ${filtered.length} perangkat`;
 
     if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-400">Tidak ditemukan perangkat yang sesuai filter.</div>`;
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-400 spec-anim-card">Tidak ditemukan perangkat yang sesuai filter.</div>`;
         return;
     }
 
-    grid.innerHTML = filtered.map((hw) => `
-        <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/40 transition-all group">
+    grid.innerHTML = filtered.map((hw, idx) => `
+        <div style="animation-delay: ${Math.min(idx * 40, 400)}ms" class="spec-anim-card glass-panel rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/40 transition-all group">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -528,7 +724,7 @@ function switchRecCategory(cat) {
     });
     const activeBtn = document.getElementById(`rec-cat-${cat.toLowerCase()}`);
     if (activeBtn) {
-        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition-all";
+        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition-all shadow-md shadow-cyan-500/20";
     }
     updateRecommendation();
 }
@@ -611,7 +807,8 @@ function updateRecommendation() {
     const rankedList = calculateSAWRanking(candidates, w);
     const bestMatch = rankedList[0];
 
-    document.getElementById("rec-main-card").innerHTML = `
+    const mainCard = document.getElementById("rec-main-card");
+    mainCard.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-800">
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
@@ -640,6 +837,7 @@ function updateRecommendation() {
             </div>
         </div>
     `;
+    replayAnimation(mainCard, "spec-anim-card");
 
     document.getElementById("saw-ranking-table").innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
@@ -658,7 +856,7 @@ function updateRecommendation() {
             </thead>
             <tbody class="divide-y divide-slate-800/70">
                 ${rankedList.slice(0, 8).map((item, idx) => `
-                    <tr class="hover:bg-slate-800/40 ${idx === 0 ? "bg-cyan-950/20" : ""}">
+                    <tr class="hover:bg-slate-800/40 transition-colors ${idx === 0 ? "bg-cyan-950/20" : ""}">
                         <td class="py-2.5 px-3 font-mono font-bold ${idx === 0 ? "text-cyan-400" : "text-slate-400"}">#${idx + 1}</td>
                         <td class="py-2.5 px-3 font-semibold text-white">${item.name}</td>
                         <td class="py-2.5 px-3">${getTierBadgeHTML(item.tier)}</td>
@@ -691,7 +889,9 @@ function setCompareCount(count) {
     document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
     document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
     document.getElementById("comp-selectors-grid").className = count === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-4 items-end" : "grid grid-cols-1 md:grid-cols-3 gap-4 items-end";
-    document.getElementById("selector-c-wrapper").classList.toggle("hidden", count === 2);
+    const selC = document.getElementById("selector-c-wrapper");
+    selC.classList.toggle("hidden", count === 2);
+    if (count === 3) replayAnimation(selC, "spec-anim-card");
     renderComparison();
 }
 
@@ -702,7 +902,7 @@ function setBenchmarkCategory(cat) {
         if (btn) btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
     });
     const activeBtn = document.getElementById(`bench-cat-${cat.toLowerCase()}`);
-    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950";
+    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20";
     populateComparisonDropdowns(true);
 }
 
@@ -787,11 +987,13 @@ function renderComparison() {
     const bestRatio = [...activeDevices].sort((a, b) => b.priceToPerfRatio - a.priceToPerfRatio)[0];
     const highestGPU = [...activeDevices].sort((a, b) => b.c2_gpu - a.c2_gpu)[0];
 
-    document.getElementById("comp-winner-summary").innerHTML = `
+    const winnerSummary = document.getElementById("comp-winner-summary");
+    winnerSummary.innerHTML = `
         <div class="p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30"><span class="text-[10px] uppercase text-cyan-400 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-400 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
         <div class="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30"><span class="text-[10px] uppercase text-emerald-400 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-400 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
         <div class="p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30"><span class="text-[10px] uppercase text-purple-400 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-400 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
     `;
+    replayAnimation(winnerSummary, "spec-anim-card");
 
     const ctx = document.getElementById("comparisonRadarChart").getContext("2d");
     if (radarChartInstance) radarChartInstance.destroy();
@@ -804,7 +1006,13 @@ function renderComparison() {
     radarChartInstance = new Chart(ctx, {
         type: "radar",
         data: { labels: ["Single-Core CPU", "Multi-Core CPU", "Benchmark GPU", "Efisiensi Daya", "Price-to-Perf"], datasets },
-        options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(148,163,184,0.15)" }, angleLines: { color: "rgba(148,163,184,0.15)" }, pointLabels: { color: "#cbd5e1" } } }, plugins: { legend: { position: "bottom", labels: { color: "#e2e8f0" } } } }
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 450, easing: "easeOutQuart" },
+            scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(148,163,184,0.15)" }, angleLines: { color: "rgba(148,163,184,0.15)" }, pointLabels: { color: "#cbd5e1" } } },
+            plugins: { legend: { position: "bottom", labels: { color: "#e2e8f0" } } }
+        }
     });
 
     const metricDefs = [
@@ -817,9 +1025,9 @@ function renderComparison() {
     document.getElementById("comparison-bars-container").innerHTML = metricDefs.map((m) => `
         <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
             <div class="flex justify-between text-xs"><span class="text-slate-300 font-semibold">${m.label}</span><span class="font-mono"><span class="text-cyan-400">A:${hwA[m.key]}</span> <span class="text-emerald-400">B:${hwB[m.key]}</span>${hwC ? ` <span class="text-purple-400">C:${hwC[m.key]}</span>` : ""}</span></div>
-            <div class="w-full bg-slate-800 h-2 rounded-full"><div class="bg-cyan-500 h-full rounded-full" style="width:${hwA[m.key]}%"></div></div>
-            <div class="w-full bg-slate-800 h-2 rounded-full"><div class="bg-emerald-500 h-full rounded-full" style="width:${hwB[m.key]}%"></div></div>
-            ${hwC ? `<div class="w-full bg-slate-800 h-2 rounded-full"><div class="bg-purple-500 h-full rounded-full" style="width:${hwC[m.key]}%"></div></div>` : ""}
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-cyan-500 h-full rounded-full transition-all duration-500" style="width:${hwA[m.key]}%"></div></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width:${hwB[m.key]}%"></div></div>
+            ${hwC ? `<div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-purple-500 h-full rounded-full transition-all duration-500" style="width:${hwC[m.key]}%"></div></div>` : ""}
         </div>
     `).join("");
 
@@ -836,7 +1044,7 @@ function renderComparison() {
     document.getElementById("comparison-spec-table").innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
             <thead><tr class="bg-slate-900 border-b border-slate-800"><th class="py-3 px-4 text-slate-400">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-400">${hwA.name}</th><th class="py-3 px-4 text-emerald-400">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-400">${hwC.name}</th>` : ""}</tr></thead>
-            <tbody class="divide-y divide-slate-800/70">${specRows.map((r) => `<tr><td class="py-2.5 px-4 text-slate-400 bg-slate-900/40">${r.label}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-200">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
+            <tbody class="divide-y divide-slate-800/70">${specRows.map((r) => `<tr class="hover:bg-slate-800/30 transition-colors"><td class="py-2.5 px-4 text-slate-400 bg-slate-900/40">${r.label}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-200">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
         </table>
     `;
 }
@@ -911,6 +1119,7 @@ function updateInventoryCompareBar() {
     }
     bar.classList.remove("hidden");
     bar.classList.add("flex");
+    replayAnimation(bar, "spec-anim-card");
     document.getElementById("inv-selected-count").textContent = selectedInventoryIds.length;
     const selectedItems = selectedInventoryIds.map((id) => inventoryDB.find((i) => i.id === id)).filter(Boolean);
     document.getElementById("inv-selected-names").textContent = selectedItems.map((i) => `${i.nama_perangkat} (${i.kode_aset})`).join(" VS ");
@@ -964,7 +1173,7 @@ function renderInventoryTable(globalQuery = null) {
         const perf = Number(item.skor_performa || 70);
         const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
         return `
-            <tr class="hover:bg-slate-800/40 ${isChecked ? "bg-cyan-950/25" : ""}">
+            <tr class="hover:bg-slate-800/40 transition-colors ${isChecked ? "bg-cyan-950/25" : ""}">
                 <td class="py-3 px-3 text-center"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleInventoryCompare(${item.id}, this)" class="w-4 h-4 rounded cursor-pointer"></td>
                 <td class="py-3 px-3 font-mono text-xs text-cyan-400 font-semibold">${item.kode_aset}<span class="block text-[10px] text-slate-500 font-sans">${item.sistem_pendingin || ""}</span></td>
                 <td class="py-3 px-3"><div class="font-semibold text-white">${item.nama_perangkat}</div><div class="mt-1">${getTierBadgeHTML(seg)}</div></td>
@@ -983,6 +1192,34 @@ function renderInventoryTable(globalQuery = null) {
     if (window.lucide) lucide.createIcons();
 }
 
+function animateModalOpen(modalEl) {
+    if (!modalEl) return;
+    modalEl.classList.remove("hidden");
+    modalEl.classList.add("flex", "spec-modal-backdrop");
+    const box = modalEl.firstElementChild;
+    if (box) {
+        box.classList.remove("spec-modal-box-out");
+        replayAnimation(box, "spec-modal-box-in");
+    }
+}
+
+function animateModalClose(modalEl) {
+    if (!modalEl) return;
+    const box = modalEl.firstElementChild;
+    if (box) {
+        box.classList.remove("spec-modal-box-in");
+        box.classList.add("spec-modal-box-out");
+        setTimeout(() => {
+            modalEl.classList.add("hidden");
+            modalEl.classList.remove("flex", "spec-modal-backdrop");
+            box.classList.remove("spec-modal-box-out");
+        }, 170);
+    } else {
+        modalEl.classList.add("hidden");
+        modalEl.classList.remove("flex");
+    }
+}
+
 function openEditAssetModal(id) {
     if (!requireAdminAccess()) return;
     const item = inventoryDB.find((i) => i.id === id);
@@ -995,13 +1232,11 @@ function openEditAssetModal(id) {
     document.getElementById("edit-asset-storage").value = item.storage_gb || 512;
     document.getElementById("edit-asset-notes").value = item.catatan_aset || "";
 
-    document.getElementById("edit-asset-modal").classList.remove("hidden");
-    document.getElementById("edit-asset-modal").classList.add("flex");
+    animateModalOpen(document.getElementById("edit-asset-modal"));
 }
 
 function closeEditAssetModal() {
-    document.getElementById("edit-asset-modal").classList.add("hidden");
-    document.getElementById("edit-asset-modal").classList.remove("flex");
+    animateModalClose(document.getElementById("edit-asset-modal"));
 }
 
 async function handleEditAssetSubmit(e) {
@@ -1075,13 +1310,11 @@ function openAddModal() {
     document.getElementById("asset-form").reset();
     document.getElementById("input-asset-code").value = `INV-AST-${String(inventoryDB.length + 1).padStart(3, "0")}`;
     populateQuickFillDropdown();
-    document.getElementById("asset-modal").classList.remove("hidden");
-    document.getElementById("asset-modal").classList.add("flex");
+    animateModalOpen(document.getElementById("asset-modal"));
 }
 
 function closeAddModal() {
-    document.getElementById("asset-modal").classList.add("hidden");
-    document.getElementById("asset-modal").classList.remove("flex");
+    animateModalClose(document.getElementById("asset-modal"));
 }
 
 async function handleAssetSubmit(e) {
