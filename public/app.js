@@ -29,21 +29,22 @@ localStorage.removeItem("specmatch_google_user");
 let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
 let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
-// ==================== ENGINE ANIMASI UI, LIQUID GLASS RINGAN & CYBER BINARY ====================
+// ==================== ENGINE LIQUID GLASS & CYBER BINARY (GPU-OPTIMIZED) ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
     const style = document.createElement("style");
     style.id = "specmatch-motion-styles";
     style.textContent = `
-        /* Latar belakang Cyber Base + Ambient Light */
+        /* Latar belakang Cyber Base + Ambient Light Orbs untuk refraksi Liquid Glass */
         body {
-            background-color: #030712 !important;
+            background-color: #030816 !important;
             background-image:
-                radial-gradient(circle at 14% 18%, rgba(6, 182, 212, 0.18) 0%, transparent 42%),
-                radial-gradient(circle at 84% 26%, rgba(56, 189, 248, 0.12) 0%, transparent 44%),
-                radial-gradient(circle at 76% 82%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
-                linear-gradient(180deg, #020617 0%, #040d1c 50%, #020617 100%) !important;
+                radial-gradient(circle at 12% 16%, rgba(34, 211, 238, 0.28) 0%, transparent 40%),
+                radial-gradient(circle at 86% 22%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 52% 52%, rgba(14, 165, 233, 0.12) 0%, transparent 48%),
+                radial-gradient(circle at 78% 84%, rgba(16, 185, 129, 0.22) 0%, transparent 44%),
+                linear-gradient(180deg, #020617 0%, #051126 50%, #020617 100%) !important;
             background-attachment: fixed !important;
         }
 
@@ -53,8 +54,8 @@ function injectSmoothAnimations() {
             z-index: 0;
             pointer-events: none;
             background-image:
-                linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+                linear-gradient(to right, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 211, 238, 0.055) 1px, transparent 1px);
             background-size: 40px 40px;
         }
 
@@ -65,24 +66,48 @@ function injectSmoothAnimations() {
             height: 100%;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.88;
+            opacity: 0.94;
         }
 
-        /* ==================== LIQUID GLASS RINGAN (SINGLE-LAYER BLUR) ==================== */
+        /* ==================== LIQUID GLASS (SINGLE-LAYER BLUR + SPECULAR RIM) ==================== */
         #sidebar {
-            background: linear-gradient(
-                165deg,
-                rgba(255, 255, 255, 0.09) 0%,
-                rgba(11, 19, 36, 0.62) 45%,
-                rgba(6, 13, 26, 0.72) 100%
-            ) !important;
-            backdrop-filter: blur(14px) !important;
-            -webkit-backdrop-filter: blur(14px) !important;
-            border-right: 1px solid rgba(255, 255, 255, 0.18) !important;
+            background:
+                radial-gradient(140% 60% at 0% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
+                linear-gradient(
+                    165deg,
+                    rgba(255, 255, 255, 0.12) 0%,
+                    rgba(12, 24, 46, 0.48) 48%,
+                    rgba(6, 14, 30, 0.62) 100%
+                ) !important;
+            backdrop-filter: blur(16px) saturate(170%) brightness(1.06) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.06) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.26) !important;
             box-shadow:
-                inset -1px 0 0 0 rgba(255, 255, 255, 0.16),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-                12px 0 32px -12px rgba(2, 6, 23, 0.65) !important;
+                inset -1px 0 1px 0 rgba(255, 255, 255, 0.26),
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.42),
+                14px 0 36px -12px rgba(2, 6, 23, 0.68) !important;
+        }
+
+        /* Kotak ikon chip SpecMatch di header sidebar kiri */
+        #sidebar > div:first-child div[class*="rounded-"] {
+            background:
+                radial-gradient(100% 100% at 20% 15%, rgba(255, 255, 255, 0.38) 0%, transparent 60%),
+                linear-gradient(
+                    135deg,
+                    rgba(34, 211, 238, 0.34) 0%,
+                    rgba(16, 185, 129, 0.24) 100%
+                ) !important;
+            border: 1px solid rgba(165, 243, 252, 0.55) !important;
+            box-shadow:
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.65),
+                inset 0 -1px 1px 0 rgba(34, 211, 238, 0.35),
+                0 6px 20px -4px rgba(34, 211, 238, 0.45) !important;
+        }
+
+        #sidebar > div:first-child div[class*="rounded-"] svg {
+            color: #a5f3fc !important;
+            stroke: #a5f3fc !important;
+            filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
         }
 
         @media (min-width: 1024px) {
@@ -95,42 +120,55 @@ function injectSmoothAnimations() {
         }
 
         header {
-            background: linear-gradient(
-                180deg,
-                rgba(255, 255, 255, 0.07) 0%,
-                rgba(9, 16, 30, 0.65) 100%
-            ) !important;
-            backdrop-filter: blur(12px) !important;
-            -webkit-backdrop-filter: blur(12px) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(255, 255, 255, 0.13) 0%,
+                    rgba(11, 22, 42, 0.50) 100%
+                ) !important;
+            backdrop-filter: blur(14px) saturate(165%) brightness(1.05) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(165%) brightness(1.05) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.20),
-                0 8px 24px -12px rgba(2, 6, 23, 0.55) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+                inset 0 -1px 0 0 rgba(103, 232, 249, 0.16),
+                0 10px 28px -12px rgba(2, 6, 23, 0.58) !important;
         }
 
-        /* Panel kaca tembus pandang ringan tanpa nested blur */
+        /* Kartu utama Liquid Glass dengan kilau lengkung atas & pantulan tepi cyan */
         .glass-panel {
-            background: linear-gradient(
-                145deg,
-                rgba(255, 255, 255, 0.08) 0%,
-                rgba(12, 21, 38, 0.56) 50%,
-                rgba(7, 14, 28, 0.64) 100%
-            ) !important;
-            backdrop-filter: blur(8px) !important;
-            -webkit-backdrop-filter: blur(8px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            background:
+                radial-gradient(120% 75% at 10% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 72%),
+                linear-gradient(
+                    145deg,
+                    rgba(255, 255, 255, 0.13) 0%,
+                    rgba(14, 26, 48, 0.44) 48%,
+                    rgba(8, 18, 36, 0.54) 100%
+                ) !important;
+            backdrop-filter: blur(14px) saturate(165%) brightness(1.06) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(165%) brightness(1.06) !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-                inset 0 -1px 0 0 rgba(255, 255, 255, 0.07),
-                0 10px 26px -12px rgba(2, 6, 23, 0.58) !important;
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.48),
+                inset 1px 0 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.24),
+                0 14px 34px -10px rgba(2, 6, 23, 0.65),
+                0 0 24px -12px rgba(34, 211, 238, 0.20) !important;
             contain: layout style;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
         }
 
         .glass-panel:hover {
-            border-color: rgba(255, 255, 255, 0.28) !important;
+            border-color: rgba(165, 243, 252, 0.46) !important;
+            box-shadow:
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.60),
+                inset 1px 0 1px 0 rgba(255, 255, 255, 0.30),
+                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.36),
+                0 18px 38px -10px rgba(2, 6, 23, 0.72),
+                0 0 28px -8px rgba(34, 211, 238, 0.30) !important;
         }
 
-        /* Elemen dalam kartu memakai transparansi murni tanpa backdrop-filter tambahan */
+        /* Sub-kotak di dalam kartu memakai kaca tipis non-blur agar GPU tetap ringan */
         .glass-panel .bg-slate-900\\/75,
         .glass-panel .bg-slate-900\\/80,
         .glass-panel .bg-slate-900\\/90,
@@ -142,85 +180,120 @@ function injectSmoothAnimations() {
         #sidebar .bg-slate-900\\/60,
         #sidebar .bg-slate-900,
         #sidebar .bg-slate-950 {
-            background-color: rgba(4, 10, 22, 0.42) !important;
-            border-color: rgba(255, 255, 255, 0.12) !important;
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.08) 0%,
+                rgba(6, 14, 30, 0.38) 100%
+            ) !important;
+            border-color: rgba(255, 255, 255, 0.18) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18) !important;
         }
 
+        /* Kolom Input & Select bergaya Liquid Glass */
         input[type="text"],
         input[type="number"],
         select,
         textarea {
-            background-color: rgba(6, 13, 26, 0.52) !important;
-            border-color: rgba(255, 255, 255, 0.18) !important;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.09) 0%,
+                rgba(7, 16, 34, 0.48) 100%
+            ) !important;
+            border: 1px solid rgba(255, 255, 255, 0.24) !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+                0 4px 12px -4px rgba(2, 6, 23, 0.45) !important;
         }
 
         input[type="text"]:focus,
         input[type="number"]:focus,
         select:focus,
         textarea:focus {
-            border-color: rgba(34, 211, 238, 0.55) !important;
-            background-color: rgba(8, 18, 36, 0.68) !important;
+            border-color: rgba(103, 232, 249, 0.65) !important;
+            background: linear-gradient(
+                180deg,
+                rgba(34, 211, 238, 0.12) 0%,
+                rgba(8, 20, 42, 0.60) 100%
+            ) !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+                0 0 0 3px rgba(34, 211, 238, 0.16) !important;
         }
 
-        /* ==================== TOMBOL NAVIGASI SIDEBAR MODEL KAPSUL IPHONE ==================== */
+        select option {
+            background-color: #071226;
+            color: #f8fafc;
+        }
+
+        /* ==================== TOMBOL NAVIGASI SIDEBAR KAPSUL LIQUID GLASS ==================== */
         .nav-btn {
             border-radius: 16px !important;
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease !important;
         }
 
         .spec-nav-pill {
-            background: rgba(255, 255, 255, 0.02) !important;
+            background: rgba(255, 255, 255, 0.03) !important;
             border: 1px solid transparent !important;
             color: #cbd5e1 !important;
         }
 
         .spec-nav-pill:hover {
-            background: rgba(255, 255, 255, 0.09) !important;
-            border-color: rgba(255, 255, 255, 0.16) !important;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.14) 0%,
+                rgba(255, 255, 255, 0.05) 100%
+            ) !important;
+            border-color: rgba(255, 255, 255, 0.24) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28) !important;
             color: #ffffff !important;
             transform: translateX(3px);
         }
 
         .spec-nav-pill-active {
-            background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.20) 0%,
-                rgba(34, 211, 238, 0.16) 55%,
-                rgba(255, 255, 255, 0.08) 100%
-            ) !important;
-            border: 1px solid rgba(255, 255, 255, 0.32) !important;
+            background:
+                radial-gradient(100% 90% at 15% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 65%),
+                linear-gradient(
+                    135deg,
+                    rgba(255, 255, 255, 0.24) 0%,
+                    rgba(34, 211, 238, 0.22) 55%,
+                    rgba(16, 185, 129, 0.14) 100%
+                ) !important;
+            border: 1px solid rgba(255, 255, 255, 0.42) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.44),
-                inset 0 -1px 0 0 rgba(255, 255, 255, 0.12),
-                0 6px 18px -6px rgba(6, 182, 212, 0.30) !important;
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.60),
+                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.30),
+                0 8px 22px -6px rgba(6, 182, 212, 0.38) !important;
             color: #ffffff !important;
             font-weight: 600 !important;
         }
 
         .spec-nav-pill-active i,
         .spec-nav-pill-active svg {
-            color: #67e8f9 !important;
+            color: #a5f3fc !important;
+            filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.55));
         }
 
         .nav-btn:active {
             transform: scale(0.97);
         }
 
-        /* Modal pop-up bergaya Frosted Glass */
+        /* Modal pop-up bergaya Liquid Glass */
         #asset-modal > div,
         #edit-asset-modal > div {
-            background: linear-gradient(
-                155deg,
-                rgba(255, 255, 255, 0.11) 0%,
-                rgba(10, 18, 34, 0.82) 100%
-            ) !important;
-            backdrop-filter: blur(16px) !important;
-            -webkit-backdrop-filter: blur(16px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.24) !important;
+            background:
+                radial-gradient(120% 70% at 12% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
+                linear-gradient(
+                    155deg,
+                    rgba(255, 255, 255, 0.14) 0%,
+                    rgba(10, 20, 38, 0.78) 100%
+                ) !important;
+            backdrop-filter: blur(18px) saturate(175%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.32) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
-                0 20px 50px -12px rgba(0, 0, 0, 0.75) !important;
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.48),
+                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.24),
+                0 24px 56px -12px rgba(0, 0, 0, 0.80) !important;
         }
 
         @keyframes specTabEnter {
@@ -316,17 +389,10 @@ function injectSmoothAnimations() {
         }
 
         button, .cat-filter-btn, .tier-filter-btn, .usecase-btn {
-            transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+            transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease !important;
         }
         button:active, .cat-filter-btn:active, .tier-filter-btn:active, .usecase-btn:active {
             transform: scale(0.97);
-        }
-
-        #catalog-grid > .glass-panel,
-        #comp-winner-summary > div,
-        #rec-main-card .grid > div,
-        #comparison-bars-container > div {
-            transition: transform 0.22s ease, border-color 0.22s ease !important;
         }
 
         #catalog-grid > .glass-panel:hover,
@@ -373,7 +439,7 @@ function initCyberBinaryBackground() {
     let isScrolling = false;
     let scrollPauseTimer = null;
 
-    // Jeda sebentar animasi kanvas saat user sedang scroll agar scroll mulus tanpa frame drop
+    // Jeda sejenak animasi kanvas saat user melakukan scroll agar mulus tanpa frame drop
     window.addEventListener(
         "scroll",
         () => {
@@ -399,7 +465,7 @@ function initCyberBinaryBackground() {
     function createStream(colIndex, randomStartY = false) {
         const length = 6 + Math.floor(Math.random() * 9);
         const chars = Array.from({ length }, () => (Math.random() > 0.5 ? "1" : "0"));
-        const isEmerald = Math.random() < 0.25;
+        const isEmerald = Math.random() < 0.28;
         return {
             x: colIndex * colSpacing + colSpacing / 2,
             y: randomStartY
@@ -409,7 +475,7 @@ function initCyberBinaryBackground() {
             length,
             chars,
             isEmerald,
-            baseAlpha: 0.18 + Math.random() * 0.22,
+            baseAlpha: 0.22 + Math.random() * 0.24,
             tick: Math.floor(Math.random() * 20)
         };
     }
@@ -423,7 +489,7 @@ function initCyberBinaryBackground() {
         const cols = Math.ceil(width / colSpacing);
         streams = [];
         for (let i = 0; i < cols; i++) {
-            if (Math.random() < 0.58) {
+            if (Math.random() < 0.62) {
                 streams.push(createStream(i, true));
             }
         }
@@ -437,7 +503,7 @@ function initCyberBinaryBackground() {
     });
 
     let lastFrameTime = 0;
-    const frameInterval = 1000 / 24; // 24 FPS cukup halus & hemat beban GPU >60%
+    const frameInterval = 1000 / 24;
 
     function renderCyberFrame(now) {
         cyberBgRaf = requestAnimationFrame(renderCyberFrame);
@@ -478,10 +544,10 @@ function initCyberBinaryBackground() {
 
                 if (j === 0) {
                     ctx.fillStyle = st.isEmerald
-                        ? `rgba(110, 231, 183, ${Math.min(0.92, st.baseAlpha + 0.4 + hoverBoost).toFixed(2)})`
-                        : `rgba(165, 243, 252, ${Math.min(0.92, st.baseAlpha + 0.42 + hoverBoost).toFixed(2)})`;
+                        ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.42 + hoverBoost).toFixed(2)})`
+                        : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.44 + hoverBoost).toFixed(2)})`;
                 } else {
-                    const alpha = Math.min(0.82, st.baseAlpha * fade + hoverBoost * fade);
+                    const alpha = Math.min(0.85, st.baseAlpha * fade + hoverBoost * fade);
                     ctx.fillStyle = st.isEmerald
                         ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
                         : `rgba(34, 211, 238, ${alpha.toFixed(2)})`;
@@ -1107,18 +1173,18 @@ function updateDashboardStats(fromZero = false) {
 function filterCatalog(category, btnEl) {
     currentCatalogFilter = category;
     document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
-        btn.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 hover:bg-slate-700/80 border border-white/10 flex items-center gap-1.5 transition-all";
+        btn.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/20 flex items-center gap-1.5 transition-all";
     });
     if (btnEl) {
-        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/25";
+        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/30";
     }
     renderCatalog(document.getElementById("global-search").value);
 }
 
 function filterTier(tier, btnEl) {
     currentTierFilter = tier;
-    document.querySelectorAll(".tier-filter-btn").forEach((btn) => btn.classList.remove("ring-2", "ring-white/60"));
-    if (btnEl) btnEl.classList.add("ring-2", "ring-white/60");
+    document.querySelectorAll(".tier-filter-btn").forEach((btn) => btn.classList.remove("ring-2", "ring-white/70"));
+    if (btnEl) btnEl.classList.add("ring-2", "ring-white/70");
     renderCatalog(document.getElementById("global-search").value);
 }
 
@@ -1151,10 +1217,10 @@ function renderCatalog(searchQuery = "") {
             <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-slate-200 border border-white/15">${hw.type} • ${hw.brand}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/15 text-slate-100 border border-white/25">${hw.type} • ${hw.brand}</span>
                         ${getTierBadgeHTML(hw.tier)}
                     </div>
-                    <span class="text-xs font-mono font-bold text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded-md border border-cyan-400/30">Skor ${hw.overallScore}/100</span>
+                    <span class="text-xs font-mono font-bold text-cyan-200 bg-cyan-500/20 px-2 py-0.5 rounded-md border border-cyan-400/40">Skor ${hw.overallScore}/100</span>
                 </div>
                 <h4 class="text-base font-bold text-white group-hover:text-cyan-300 transition-colors">${hw.name}</h4>
                 <div class="mt-3 space-y-1.5 text-xs bg-slate-900/75 p-3 rounded-xl border border-slate-800/80">
@@ -1174,16 +1240,16 @@ function renderCatalog(searchQuery = "") {
                     </div>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+            <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between gap-2">
                 <div>
-                    <span class="text-[10px] text-slate-400 block">Harga Pasar</span>
+                    <span class="text-[10px] text-slate-300 block">Harga Pasar</span>
                     <span class="font-mono font-bold text-sm text-white">${formatRupiah(hw.price)}</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-slate-200 hover:text-emerald-300 border border-white/15 transition-colors">
+                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-slate-100 hover:text-emerald-200 border border-white/25 transition-colors">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold text-xs border border-cyan-400/35 transition-all flex items-center gap-1">
+                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold text-xs border border-cyan-400/45 transition-all flex items-center gap-1">
                         <span>Bandingkan</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
@@ -1206,7 +1272,7 @@ function switchRecCategory(cat) {
     });
     const activeBtn = document.getElementById(`rec-cat-${cat.toLowerCase()}`);
     if (activeBtn) {
-        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-400 text-slate-950 transition-all shadow-md shadow-cyan-500/25";
+        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-400 text-slate-950 transition-all shadow-md shadow-cyan-500/30";
     }
     updateRecommendation();
 }
@@ -1215,8 +1281,8 @@ function selectUseCase(useCase) {
     currentUseCase = useCase;
     document.querySelectorAll(".usecase-btn").forEach((btn) => {
         btn.className = btn.dataset.case === useCase
-            ? "usecase-btn w-full p-3.5 rounded-xl border border-cyan-400/60 bg-cyan-500/15 text-left transition-all"
-            : "usecase-btn w-full p-3.5 rounded-xl border border-white/15 bg-slate-900/60 text-left hover:border-white/30 transition-all";
+            ? "usecase-btn w-full p-3.5 rounded-xl border border-cyan-400/70 bg-cyan-500/20 text-left transition-all shadow-md shadow-cyan-500/15"
+            : "usecase-btn w-full p-3.5 rounded-xl border border-white/20 bg-slate-900/60 text-left hover:border-white/35 transition-all";
     });
     updateRecommendation();
 }
@@ -1293,11 +1359,11 @@ function updateRecommendation() {
     mainCard.classList.add("spec-scroll-bubble");
     mainCard.classList.remove("spec-bubble-visible");
     mainCard.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/15">
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/20">
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-slate-200 border border-white/15">${bestMatch.type}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/45">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/15 text-slate-100 border border-white/25">${bestMatch.type}</span>
                     ${getTierBadgeHTML(bestMatch.tier)}
                 </div>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">${bestMatch.name}</h3>
@@ -1313,11 +1379,11 @@ function updateRecommendation() {
             <div style="--stagger-delay: 100ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
             <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-300">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
         </div>
-        <div class="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-xs text-slate-300">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
+        <div class="pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-200">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-cyan-300 border border-cyan-400/35">Komparasi Side-by-Side</button>
-                <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl">Catat ke Inventaris</button>
+                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-cyan-200 border border-cyan-400/40">Komparasi Side-by-Side</button>
+                <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25">Catat ke Inventaris</button>
             </div>
         </div>
     `;
@@ -1327,7 +1393,7 @@ function updateRecommendation() {
     rankingTableContainer.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
             <thead>
-                <tr class="bg-slate-900 border-b border-white/15 text-slate-300">
+                <tr class="bg-slate-900 border-b border-white/20 text-slate-200">
                     <th class="py-2.5 px-3">Rank</th>
                     <th class="py-2.5 px-3">Model Perangkat</th>
                     <th class="py-2.5 px-3">Segmen</th>
@@ -1339,9 +1405,9 @@ function updateRecommendation() {
                     <th class="py-2.5 px-3 text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/10">
+            <tbody class="divide-y divide-white/15">
                 ${rankedList.slice(0, 8).map((item, idx) => `
-                    <tr style="--stagger-delay: ${idx * 45}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${idx === 0 ? "bg-cyan-400/10" : ""}">
+                    <tr style="--stagger-delay: ${idx * 45}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${idx === 0 ? "bg-cyan-400/15" : ""}">
                         <td class="py-2.5 px-3 font-mono font-bold ${idx === 0 ? "text-cyan-300" : "text-slate-400"}">#${idx + 1}</td>
                         <td class="py-2.5 px-3 font-semibold text-white">${item.name}</td>
                         <td class="py-2.5 px-3">${getTierBadgeHTML(item.tier)}</td>
@@ -1351,7 +1417,7 @@ function updateRecommendation() {
                         <td class="py-2.5 px-3 font-mono text-slate-200">${formatRupiah(item.c5_price)}</td>
                         <td class="py-2.5 px-3 font-mono font-bold text-emerald-300">${item.sawScore}</td>
                         <td class="py-2.5 px-3 text-right">
-                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 transition-colors">Bandingkan</button>
+                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-200 transition-colors">Bandingkan</button>
                         </td>
                     </tr>
                 `).join("")}
@@ -1385,10 +1451,10 @@ function setBenchmarkCategory(cat) {
     currentBenchCat = cat;
     ["laptop", "hp", "pc"].forEach((k) => {
         const btn = document.getElementById(`bench-cat-${k}`);
-        if (btn) btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/15";
+        if (btn) btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/20";
     });
     const activeBtn = document.getElementById(`bench-cat-${cat.toLowerCase()}`);
-    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/25";
+    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/30";
     populateComparisonDropdowns(true);
 }
 
@@ -1475,9 +1541,9 @@ function renderComparison() {
 
     const winnerSummary = document.getElementById("comp-winner-summary");
     winnerSummary.innerHTML = `
-        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35"><span class="text-[10px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-300 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
-        <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35"><span class="text-[10px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-300 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
-        <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/15 border border-purple-400/35"><span class="text-[10px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-300 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
+        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45"><span class="text-[10px] uppercase text-cyan-200 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-200 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
+        <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45"><span class="text-[10px] uppercase text-emerald-200 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-200 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
+        <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/20 border border-purple-400/45"><span class="text-[10px] uppercase text-purple-200 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-200 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
     `;
     observeScrollBubbles(winnerSummary);
 
@@ -1496,7 +1562,7 @@ function renderComparison() {
             responsive: true,
             maintainAspectRatio: false,
             animation: { duration: 350, easing: "easeOutQuart" },
-            scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(255,255,255,0.14)" }, angleLines: { color: "rgba(255,255,255,0.14)" }, pointLabels: { color: "#e2e8f0" } } },
+            scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(255,255,255,0.16)" }, angleLines: { color: "rgba(255,255,255,0.16)" }, pointLabels: { color: "#e2e8f0" } } },
             plugins: { legend: { position: "bottom", labels: { color: "#f1f5f9" } } }
         }
     });
@@ -1532,8 +1598,8 @@ function renderComparison() {
     const specTableContainer = document.getElementById("comparison-spec-table");
     specTableContainer.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
-            <thead><tr class="bg-slate-900 border-b border-white/15"><th class="py-3 px-4 text-slate-300">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-300">${hwA.name}</th><th class="py-3 px-4 text-emerald-300">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-300">${hwC.name}</th>` : ""}</tr></thead>
-            <tbody class="divide-y divide-white/10">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors"><td class="py-2.5 px-4 text-slate-300 bg-white/5">${r.label}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-100">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
+            <thead><tr class="bg-slate-900 border-b border-white/20"><th class="py-3 px-4 text-slate-200">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-300">${hwA.name}</th><th class="py-3 px-4 text-emerald-300">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-300">${hwC.name}</th>` : ""}</tr></thead>
+            <tbody class="divide-y divide-white/15">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors"><td class="py-2.5 px-4 text-slate-200 bg-white/5">${r.label}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-100">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
         </table>
     `;
     observeScrollBubbles(specTableContainer);
@@ -1654,7 +1720,7 @@ function renderInventoryTable(globalQuery = null) {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">Tidak ada data inventaris aset yang sesuai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-300 text-sm">Tidak ada data inventaris aset yang sesuai.</td></tr>`;
         return;
     }
 
@@ -1672,9 +1738,9 @@ function renderInventoryTable(globalQuery = null) {
                 <td class="py-3 px-3 text-xs text-slate-100 font-medium">${item.pemilik_divisi}</td>
                 <td class="py-3 px-3 text-xs text-slate-300 max-w-[180px] truncate" title="${item.catatan_aset || '-'}">${item.catatan_aset || "-"}</td>
                 <td class="py-3 px-3 text-right whitespace-nowrap">
-                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
-                    <button onclick="openEditAssetModal(${item.id})" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
-                    <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-rose-300" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
+                    <button onclick="openEditAssetModal(${item.id})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-cyan-300 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                    <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-rose-300" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </td>
             </tr>
         `;
