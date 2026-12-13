@@ -29,26 +29,20 @@ localStorage.removeItem("specmatch_google_user");
 let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
 let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
-// ==================== ENGINE ANIMASI UI, IPHONE LIQUID GLASS & CYBER BINARY ====================
+// ==================== ENGINE ANIMASI UI, LIQUID GLASS RINGAN & CYBER BINARY ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
     const style = document.createElement("style");
     style.id = "specmatch-motion-styles";
     style.textContent = `
-        :root {
-            --glass-sheen-alpha: 0.26;
-            --glass-edge-glow: rgba(255, 255, 255, 0.22);
-        }
-
-        /* Latar belakang Cyber Base + Ambient Light agar bias warna tembus di balik kaca */
+        /* Latar belakang Cyber Base + Ambient Light */
         body {
             background-color: #030712 !important;
             background-image:
-                radial-gradient(circle at 14% 18%, rgba(6, 182, 212, 0.20) 0%, transparent 40%),
-                radial-gradient(circle at 84% 26%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
-                radial-gradient(circle at 76% 82%, rgba(16, 185, 129, 0.16) 0%, transparent 44%),
-                radial-gradient(circle at 22% 85%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 14% 18%, rgba(6, 182, 212, 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 84% 26%, rgba(56, 189, 248, 0.12) 0%, transparent 44%),
+                radial-gradient(circle at 76% 82%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
                 linear-gradient(180deg, #020617 0%, #040d1c 50%, #020617 100%) !important;
             background-attachment: fixed !important;
         }
@@ -59,11 +53,9 @@ function injectSmoothAnimations() {
             z-index: 0;
             pointer-events: none;
             background-image:
-                linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
-            background-size: 38px 38px;
-            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 38%, rgba(0, 0, 0, 0.28) 100%);
-            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 38%, rgba(0, 0, 0, 0.28) 100%);
+                linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+            background-size: 40px 40px;
         }
 
         #specmatch-cyber-canvas {
@@ -73,24 +65,24 @@ function injectSmoothAnimations() {
             height: 100%;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.92;
+            opacity: 0.88;
         }
 
-        /* ==================== IPHONE LIQUID GLASS: SIDEBAR KIRI & HEADER ==================== */
+        /* ==================== LIQUID GLASS RINGAN (SINGLE-LAYER BLUR) ==================== */
         #sidebar {
             background: linear-gradient(
                 165deg,
-                rgba(255, 255, 255, 0.11) 0%,
-                rgba(15, 23, 42, 0.30) 42%,
-                rgba(6, 15, 30, 0.38) 100%
+                rgba(255, 255, 255, 0.09) 0%,
+                rgba(11, 19, 36, 0.62) 45%,
+                rgba(6, 13, 26, 0.72) 100%
             ) !important;
-            backdrop-filter: blur(28px) saturate(200%) brightness(1.07) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.07) !important;
-            border-right: 1px solid var(--glass-edge-glow) !important;
+            backdrop-filter: blur(14px) !important;
+            -webkit-backdrop-filter: blur(14px) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.18) !important;
             box-shadow:
-                inset -1px 0 0 0 rgba(255, 255, 255, 0.20),
-                inset 0 1px 0 0 rgba(255, 255, 255, var(--glass-sheen-alpha)),
-                14px 0 40px -12px rgba(2, 6, 23, 0.65) !important;
+                inset -1px 0 0 0 rgba(255, 255, 255, 0.16),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+                12px 0 32px -12px rgba(2, 6, 23, 0.65) !important;
         }
 
         @media (min-width: 1024px) {
@@ -105,41 +97,40 @@ function injectSmoothAnimations() {
         header {
             background: linear-gradient(
                 180deg,
-                rgba(255, 255, 255, 0.08) 0%,
-                rgba(10, 18, 34, 0.32) 100%
+                rgba(255, 255, 255, 0.07) 0%,
+                rgba(9, 16, 30, 0.65) 100%
             ) !important;
-            backdrop-filter: blur(24px) saturate(195%) brightness(1.05) !important;
-            -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.05) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-                inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
-                0 10px 30px -12px rgba(2, 6, 23, 0.55) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.20),
+                0 8px 24px -12px rgba(2, 6, 23, 0.55) !important;
         }
 
-        /* ==================== IPHONE LIQUID GLASS: KOTAK STATISTIK & PANEL ==================== */
+        /* Panel kaca tembus pandang ringan tanpa nested blur */
         .glass-panel {
             background: linear-gradient(
                 145deg,
-                rgba(255, 255, 255, 0.10) 0%,
-                rgba(15, 23, 42, 0.28) 48%,
-                rgba(8, 16, 30, 0.36) 100%
+                rgba(255, 255, 255, 0.08) 0%,
+                rgba(12, 21, 38, 0.56) 50%,
+                rgba(7, 14, 28, 0.64) 100%
             ) !important;
-            backdrop-filter: blur(24px) saturate(195%) brightness(1.06) !important;
-            -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.06) !important;
-            border: 1px solid var(--glass-edge-glow) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, var(--glass-sheen-alpha)),
-                inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
-                inset 1px 0 0 0 rgba(255, 255, 255, 0.10),
-                0 14px 34px -12px rgba(2, 6, 23, 0.60) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.07),
+                0 10px 26px -12px rgba(2, 6, 23, 0.58) !important;
+            contain: layout style;
         }
 
         .glass-panel:hover {
-            border-color: rgba(255, 255, 255, 0.32) !important;
+            border-color: rgba(255, 255, 255, 0.28) !important;
         }
 
-        /* Kotak internal di dalam panel/kartu ikut transparan kaca lembut */
+        /* Elemen dalam kartu memakai transparansi murni tanpa backdrop-filter tambahan */
         .glass-panel .bg-slate-900\\/75,
         .glass-panel .bg-slate-900\\/80,
         .glass-panel .bg-slate-900\\/90,
@@ -151,22 +142,17 @@ function injectSmoothAnimations() {
         #sidebar .bg-slate-900\\/60,
         #sidebar .bg-slate-900,
         #sidebar .bg-slate-950 {
-            background-color: rgba(4, 10, 22, 0.30) !important;
+            background-color: rgba(4, 10, 22, 0.42) !important;
             border-color: rgba(255, 255, 255, 0.12) !important;
-            backdrop-filter: blur(12px) saturate(160%);
-            -webkit-backdrop-filter: blur(12px) saturate(160%);
         }
 
-        /* Input pencarian & select ikut bernuansa kaca tembus pandang */
         input[type="text"],
         input[type="number"],
         select,
         textarea {
-            background-color: rgba(6, 13, 26, 0.36) !important;
+            background-color: rgba(6, 13, 26, 0.52) !important;
             border-color: rgba(255, 255, 255, 0.18) !important;
-            backdrop-filter: blur(14px) saturate(170%) !important;
-            -webkit-backdrop-filter: blur(14px) saturate(170%) !important;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
         }
 
         input[type="text"]:focus,
@@ -174,17 +160,13 @@ function injectSmoothAnimations() {
         select:focus,
         textarea:focus {
             border-color: rgba(34, 211, 238, 0.55) !important;
-            background-color: rgba(8, 18, 36, 0.48) !important;
+            background-color: rgba(8, 18, 36, 0.68) !important;
         }
 
         /* ==================== TOMBOL NAVIGASI SIDEBAR MODEL KAPSUL IPHONE ==================== */
         .nav-btn {
             border-radius: 16px !important;
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-                        background 0.25s ease,
-                        color 0.22s ease,
-                        border-color 0.25s ease,
-                        box-shadow 0.25s ease !important;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
         }
 
         .spec-nav-pill {
@@ -194,32 +176,24 @@ function injectSmoothAnimations() {
         }
 
         .spec-nav-pill:hover {
-            background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.12) 0%,
-                rgba(255, 255, 255, 0.04) 100%
-            ) !important;
-            border-color: rgba(255, 255, 255, 0.18) !important;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22) !important;
+            background: rgba(255, 255, 255, 0.09) !important;
+            border-color: rgba(255, 255, 255, 0.16) !important;
             color: #ffffff !important;
-            transform: translateX(4px);
+            transform: translateX(3px);
         }
 
-        /* Kapsul aktif menyerupai pil Liquid Glass iPhone di gambar referensi */
         .spec-nav-pill-active {
             background: linear-gradient(
                 135deg,
-                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0.20) 0%,
                 rgba(34, 211, 238, 0.16) 55%,
-                rgba(255, 255, 255, 0.09) 100%
+                rgba(255, 255, 255, 0.08) 100%
             ) !important;
-            backdrop-filter: blur(18px) saturate(200%) brightness(1.12) !important;
-            -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.12) !important;
-            border: 1px solid rgba(255, 255, 255, 0.34) !important;
+            border: 1px solid rgba(255, 255, 255, 0.32) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.48),
-                inset 0 -1px 0 0 rgba(255, 255, 255, 0.14),
-                0 8px 22px -6px rgba(6, 182, 212, 0.32) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.44),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.12),
+                0 6px 18px -6px rgba(6, 182, 212, 0.30) !important;
             color: #ffffff !important;
             font-weight: 600 !important;
         }
@@ -227,117 +201,61 @@ function injectSmoothAnimations() {
         .spec-nav-pill-active i,
         .spec-nav-pill-active svg {
             color: #67e8f9 !important;
-            filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.45));
         }
 
         .nav-btn:active {
             transform: scale(0.97);
         }
 
-        /* Modal pop-up bergaya iPhone Frosted Glass */
+        /* Modal pop-up bergaya Frosted Glass */
         #asset-modal > div,
         #edit-asset-modal > div {
             background: linear-gradient(
                 155deg,
-                rgba(255, 255, 255, 0.13) 0%,
-                rgba(10, 18, 34, 0.62) 100%
+                rgba(255, 255, 255, 0.11) 0%,
+                rgba(10, 18, 34, 0.82) 100%
             ) !important;
-            backdrop-filter: blur(30px) saturate(200%) !important;
-            -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.26) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.24) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
-                0 24px 60px -12px rgba(0, 0, 0, 0.75) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
+                0 20px 50px -12px rgba(0, 0, 0, 0.75) !important;
         }
 
         @keyframes specTabEnter {
-            0% {
-                opacity: 0;
-                transform: translateY(16px) scale(0.99);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes specHeaderGlide {
-            0% {
-                opacity: 0;
-                transform: translateX(-10px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateX(0);
-            }
+            0% { opacity: 0; transform: translateX(-8px); }
+            100% { opacity: 1; transform: translateX(0); }
         }
 
         @keyframes specCardPop {
-            0% {
-                opacity: 0;
-                transform: translateY(18px) scale(0.97);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
-        /* Animasi timbul ke atas membal seperti gelembung saat di-scroll */
         @keyframes specBubbleRise {
-            0% {
-                opacity: 0;
-                transform: translateY(38px) scale(0.9);
-            }
-            55% {
-                opacity: 1;
-                transform: translateY(-6px) scale(1.02);
-            }
-            78% {
-                transform: translateY(2px) scale(0.996);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        @keyframes specBubbleHalo {
-            0% {
-                opacity: 0.65;
-                transform: scale(0.6);
-            }
-            100% {
-                opacity: 0;
-                transform: scale(1.9);
-            }
+            0% { opacity: 0; transform: translateY(24px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         @keyframes specStatLand {
-            0% { transform: scale(1.05); }
+            0% { transform: scale(1.04); }
             100% { transform: scale(1); }
         }
 
         @keyframes specModalOpen {
-            0% {
-                opacity: 0;
-                transform: translateY(18px) scale(0.94);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         @keyframes specModalClose {
-            0% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-            100% {
-                opacity: 0;
-                transform: translateY(12px) scale(0.95);
-            }
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(10px) scale(0.96); }
         }
 
         @keyframes specBackdropFade {
@@ -345,18 +263,6 @@ function injectSmoothAnimations() {
             100% { opacity: 1; }
         }
 
-        @keyframes specRippleWave {
-            0% {
-                transform: translate(-50%, -50%) scale(0);
-                opacity: 0.55;
-            }
-            100% {
-                transform: translate(-50%, -50%) scale(2.8);
-                opacity: 0;
-            }
-        }
-
-        /* Gaya angka berjalan pada kartu statistik dashboard */
         #stat-total-devices,
         #stat-laptop-count,
         #stat-segment-summary,
@@ -366,160 +272,80 @@ function injectSmoothAnimations() {
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            transition: text-shadow 0.25s ease, color 0.25s ease;
         }
 
         .spec-stat-counting {
-            text-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+            color: #67e8f9 !important;
         }
 
         .spec-stat-landed {
-            animation: specStatLand 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            animation: specStatLand 0.25s ease-out both;
         }
 
-        /* State awal elemen sebelum masuk layar saat scroll */
         .spec-scroll-bubble {
             opacity: 0;
-            transform: translateY(38px) scale(0.9);
-            will-change: transform, opacity;
+            transform: translateY(24px) scale(0.96);
         }
 
-        /* State aktif saat elemen tersentuh scroll ke bawah */
         .spec-scroll-bubble.spec-bubble-visible {
-            animation: specBubbleRise 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--stagger-delay, 0ms) both;
-        }
-
-        .spec-bubble-ring {
-            position: absolute;
-            top: 12px;
-            right: 14px;
-            width: 34px;
-            height: 34px;
-            border-radius: 9999px;
-            border: 1.5px solid rgba(255, 255, 255, 0.55);
-            background: radial-gradient(circle, rgba(34, 211, 238, 0.25) 0%, transparent 70%);
-            pointer-events: none;
-            animation: specBubbleHalo 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: specBubbleRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms) both;
         }
 
         .spec-anim-tab {
-            animation: specTabEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-            will-change: transform, opacity;
+            animation: specTabEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .spec-anim-header {
-            animation: specHeaderGlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: specHeaderGlide 0.26s ease-out both;
         }
 
         .spec-anim-card {
-            animation: specCardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-            will-change: transform, opacity;
+            animation: specCardPop 0.32s ease-out both;
         }
 
         .spec-modal-backdrop {
-            animation: specBackdropFade 0.22s ease-out both;
+            animation: specBackdropFade 0.2s ease-out both;
         }
 
         .spec-modal-box-in {
-            animation: specModalOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: specModalOpen 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .spec-modal-box-out {
-            animation: specModalClose 0.18s ease-in both;
+            animation: specModalClose 0.16s ease-in both;
         }
 
         button, .cat-filter-btn, .tier-filter-btn, .usecase-btn {
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-                        background-color 0.2s ease,
-                        border-color 0.2s ease,
-                        box-shadow 0.2s ease,
-                        color 0.2s ease !important;
+            transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
         }
         button:active, .cat-filter-btn:active, .tier-filter-btn:active, .usecase-btn:active {
-            transform: scale(0.96);
+            transform: scale(0.97);
         }
 
-        /* Hover melayang seragam untuk semua kartu katalog, pemenang komparasi, kriteria SAW & metrik */
         #catalog-grid > .glass-panel,
         #comp-winner-summary > div,
         #rec-main-card .grid > div,
         #comparison-bars-container > div {
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
-                        border-color 0.25s ease,
-                        box-shadow 0.25s ease !important;
+            transition: transform 0.22s ease, border-color 0.22s ease !important;
         }
 
         #catalog-grid > .glass-panel:hover,
         #comp-winner-summary > div:hover,
         #rec-main-card .grid > div:hover,
         #comparison-bars-container > div:hover {
-            transform: translateY(-5px) scale(1.012);
-            box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-                0 16px 32px -10px rgba(6, 182, 212, 0.28) !important;
-        }
-
-        .spec-ripple-dot {
-            position: absolute;
-            width: 90px;
-            height: 90px;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(34, 211, 238, 0.2) 60%, transparent 100%);
-            pointer-events: none;
-            animation: specRippleWave 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform: translateY(-4px);
         }
     `;
     document.head.appendChild(style);
 
-    // Efek ripple ringan saat tombol diklik
-    document.addEventListener("pointerdown", (e) => {
-        const btn = e.target.closest("button, .nav-btn, .cat-filter-btn, .tier-filter-btn, .usecase-btn");
-        if (!btn) return;
-        const rect = btn.getBoundingClientRect();
-        const dot = document.createElement("span");
-        dot.className = "spec-ripple-dot";
-        dot.style.left = `${e.clientX - rect.left}px`;
-        dot.style.top = `${e.clientY - rect.top}px`;
-        btn.appendChild(dot);
-        setTimeout(() => dot.remove(), 560);
-    });
-
     initCyberBinaryBackground();
-    initLiquidGlassScrollEffect();
     initScrollBubbleObserver();
 }
 
-// Efek pantulan tepi kaca dinamis saat halaman di-scroll (ala iPhone Liquid Glass)
-function initLiquidGlassScrollEffect() {
-    let ticking = false;
-    window.addEventListener(
-        "scroll",
-        () => {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => {
-                const y = window.scrollY || 0;
-                const pulse = Math.sin(y * 0.012) * 0.05;
-                const sheen = Math.min(0.36, Math.max(0.22, 0.26 + pulse));
-                const edgeAlpha = Math.min(0.30, Math.max(0.18, 0.22 + pulse * 0.8));
-                document.documentElement.style.setProperty("--glass-sheen-alpha", sheen.toFixed(3));
-                document.documentElement.style.setProperty("--glass-edge-glow", `rgba(255, 255, 255, ${edgeAlpha.toFixed(3)})`);
-                ticking = false;
-            });
-        },
-        { passive: true }
-    );
-}
-
-// ==================== BACKGROUND CYBER ANGKA BINER (0 & 1) ====================
+// ==================== BACKGROUND CYBER ANGKA BINER (OPTIMIZED 24FPS) ====================
 function initCyberBinaryBackground() {
     if (document.getElementById("specmatch-cyber-canvas")) return;
 
-    // Pastikan lapisan konten utama berada di atas layer background biner
     Array.from(document.body.children).forEach((el) => {
         if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
             if (getComputedStyle(el).position === "static") {
@@ -541,50 +367,63 @@ function initCyberBinaryBackground() {
     let width = 0;
     let height = 0;
     let streams = [];
-    const colSpacing = 26;
-    const rowSpacing = 20;
+    const colSpacing = 38;
+    const rowSpacing = 26;
     const mouse = { x: -9999, y: -9999 };
+    let isScrolling = false;
+    let scrollPauseTimer = null;
+
+    // Jeda sebentar animasi kanvas saat user sedang scroll agar scroll mulus tanpa frame drop
+    window.addEventListener(
+        "scroll",
+        () => {
+            isScrolling = true;
+            clearTimeout(scrollPauseTimer);
+            scrollPauseTimer = setTimeout(() => {
+                isScrolling = false;
+            }, 120);
+        },
+        { passive: true }
+    );
 
     window.addEventListener("mousemove", (e) => {
         mouse.x = e.clientX;
         mouse.y = e.clientY;
-    });
+    }, { passive: true });
+
     window.addEventListener("mouseleave", () => {
         mouse.x = -9999;
         mouse.y = -9999;
     });
 
     function createStream(colIndex, randomStartY = false) {
-        const length = 8 + Math.floor(Math.random() * 14);
+        const length = 6 + Math.floor(Math.random() * 9);
         const chars = Array.from({ length }, () => (Math.random() > 0.5 ? "1" : "0"));
-        const isEmerald = Math.random() < 0.24;
+        const isEmerald = Math.random() < 0.25;
         return {
             x: colIndex * colSpacing + colSpacing / 2,
             y: randomStartY
                 ? Math.random() * (height + length * rowSpacing) - length * rowSpacing
-                : -Math.random() * 260 - length * rowSpacing,
-            speed: 0.45 + Math.random() * 0.95,
+                : -Math.random() * 220 - length * rowSpacing,
+            speed: 1.4 + Math.random() * 2.2,
             length,
             chars,
             isEmerald,
-            fontSize: Math.random() < 0.35 ? 12 : 14,
-            baseAlpha: 0.20 + Math.random() * 0.24,
-            tick: Math.floor(Math.random() * 30)
+            baseAlpha: 0.18 + Math.random() * 0.22,
+            tick: Math.floor(Math.random() * 20)
         };
     }
 
     function setupCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         width = window.innerWidth;
         height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        canvas.width = width;
+        canvas.height = height;
 
         const cols = Math.ceil(width / colSpacing);
         streams = [];
         for (let i = 0; i < cols; i++) {
-            if (Math.random() < 0.76) {
+            if (Math.random() < 0.58) {
                 streams.push(createStream(i, true));
             }
         }
@@ -594,60 +433,68 @@ function initCyberBinaryBackground() {
     let resizeTimer = null;
     window.addEventListener("resize", () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(setupCanvas, 150);
+        resizeTimer = setTimeout(setupCanvas, 180);
     });
 
-    function renderCyberFrame() {
-        if (!document.hidden) {
-            ctx.clearRect(0, 0, width, height);
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
+    let lastFrameTime = 0;
+    const frameInterval = 1000 / 24; // 24 FPS cukup halus & hemat beban GPU >60%
 
-            for (let s = 0; s < streams.length; s++) {
-                const st = streams[s];
-                st.y += st.speed;
-                st.tick++;
+    function renderCyberFrame(now) {
+        cyberBgRaf = requestAnimationFrame(renderCyberFrame);
+        if (document.hidden || isScrolling) return;
+        if (now - lastFrameTime < frameInterval) return;
+        lastFrameTime = now;
 
-                // Sesekali acak salah satu digit biner agar terasa hidup
-                if (st.tick % 14 === 0) {
-                    const randIdx = Math.floor(Math.random() * st.chars.length);
-                    st.chars[randIdx] = st.chars[randIdx] === "1" ? "0" : "1";
-                }
+        ctx.clearRect(0, 0, width, height);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-                ctx.font = `600 ${st.fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+        for (let s = 0; s < streams.length; s++) {
+            const st = streams[s];
+            st.y += st.speed;
+            st.tick++;
 
-                for (let j = 0; j < st.length; j++) {
-                    const charY = st.y - j * rowSpacing;
-                    if (charY < -rowSpacing || charY > height + rowSpacing) continue;
+            if (st.tick % 10 === 0) {
+                const randIdx = Math.floor(Math.random() * st.chars.length);
+                st.chars[randIdx] = st.chars[randIdx] === "1" ? "0" : "1";
+            }
 
-                    const fade = 1 - j / st.length;
-                    const dx = st.x - mouse.x;
-                    const dy = charY - mouse.y;
-                    const dist = Math.hypot(dx, dy);
-                    const hoverBoost = dist < 140 ? (1 - dist / 140) * 0.48 : 0;
+            const dx = Math.abs(st.x - mouse.x);
+            const nearCol = dx < 120;
 
-                    if (j === 0) {
-                        ctx.fillStyle = st.isEmerald
-                            ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.44 + hoverBoost)})`
-                            : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.46 + hoverBoost)})`;
-                    } else {
-                        const alpha = Math.min(0.88, st.baseAlpha * fade + hoverBoost * fade);
-                        ctx.fillStyle = st.isEmerald
-                            ? `rgba(16, 185, 129, ${alpha.toFixed(3)})`
-                            : `rgba(34, 211, 238, ${alpha.toFixed(3)})`;
+            for (let j = 0; j < st.length; j++) {
+                const charY = st.y - j * rowSpacing;
+                if (charY < -rowSpacing || charY > height + rowSpacing) continue;
+
+                const fade = 1 - j / st.length;
+                let hoverBoost = 0;
+                if (nearCol) {
+                    const dy = Math.abs(charY - mouse.y);
+                    if (dy < 120) {
+                        hoverBoost = (1 - (dx + dy) / 240) * 0.42;
                     }
-
-                    ctx.fillText(st.chars[j], st.x, charY);
                 }
 
-                if (st.y - st.length * rowSpacing > height) {
-                    const colIdx = Math.floor(st.x / colSpacing);
-                    streams[s] = createStream(colIdx, false);
+                if (j === 0) {
+                    ctx.fillStyle = st.isEmerald
+                        ? `rgba(110, 231, 183, ${Math.min(0.92, st.baseAlpha + 0.4 + hoverBoost).toFixed(2)})`
+                        : `rgba(165, 243, 252, ${Math.min(0.92, st.baseAlpha + 0.42 + hoverBoost).toFixed(2)})`;
+                } else {
+                    const alpha = Math.min(0.82, st.baseAlpha * fade + hoverBoost * fade);
+                    ctx.fillStyle = st.isEmerald
+                        ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
+                        : `rgba(34, 211, 238, ${alpha.toFixed(2)})`;
                 }
+
+                ctx.fillText(st.chars[j], st.x, charY);
+            }
+
+            if (st.y - st.length * rowSpacing > height) {
+                const colIdx = Math.floor(st.x / colSpacing);
+                streams[s] = createStream(colIdx, false);
             }
         }
-
-        cyberBgRaf = requestAnimationFrame(renderCyberFrame);
     }
 
     if (cyberBgRaf) cancelAnimationFrame(cyberBgRaf);
@@ -657,23 +504,6 @@ function initCyberBinaryBackground() {
 function triggerBubbleReveal(el) {
     if (!el || el.classList.contains("spec-bubble-visible")) return;
     el.classList.add("spec-bubble-visible");
-
-    // Cincin gelembung tipis untuk kartu-kartu sorotan di semua tab
-    const isHaloCard =
-        el.closest("#catalog-grid") ||
-        el.closest("#comp-winner-summary") ||
-        el.id === "rec-main-card" ||
-        el.closest("#rec-main-card .grid");
-
-    if (isHaloCard) {
-        if (getComputedStyle(el).position === "static") {
-            el.style.position = "relative";
-        }
-        const ring = document.createElement("span");
-        ring.className = "spec-bubble-ring";
-        el.appendChild(ring);
-        setTimeout(() => ring.remove(), 720);
-    }
 }
 
 function initScrollBubbleObserver() {
@@ -684,15 +514,13 @@ function initScrollBubbleObserver() {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     triggerBubbleReveal(entry.target);
-                } else if (entry.boundingClientRect.top > window.innerHeight + 20) {
-                    entry.target.classList.remove("spec-bubble-visible");
                 }
             });
         },
         {
             root: null,
-            threshold: 0.06,
-            rootMargin: "0px 0px -20px 0px"
+            threshold: 0.05,
+            rootMargin: "0px 0px -15px 0px"
         }
     );
 }
@@ -702,7 +530,7 @@ function observeScrollBubbles(rootEl = document) {
     const targets = rootEl.querySelectorAll(".spec-scroll-bubble");
     targets.forEach((el, idx) => {
         if (!el.style.getPropertyValue("--stagger-delay")) {
-            el.style.setProperty("--stagger-delay", `${(idx % 4) * 70}ms`);
+            el.style.setProperty("--stagger-delay", `${(idx % 4) * 55}ms`);
         }
 
         if (!specScrollObserver) {
@@ -713,7 +541,7 @@ function observeScrollBubbles(rootEl = document) {
         specScrollObserver.observe(el);
 
         const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight - 15 && rect.bottom > 0) {
+        if (rect.top < window.innerHeight - 10 && rect.bottom > 0) {
             requestAnimationFrame(() => triggerBubbleReveal(el));
         }
     });
@@ -725,7 +553,7 @@ function applyBubbleRevealToTab(tabEl, reset = false) {
     panels.forEach((panel, idx) => {
         if (panel.closest("#catalog-grid")) return;
         panel.classList.add("spec-scroll-bubble");
-        panel.style.setProperty("--stagger-delay", `${(idx % 4) * 70}ms`);
+        panel.style.setProperty("--stagger-delay", `${(idx % 4) * 55}ms`);
         if (reset) {
             panel.classList.remove("spec-bubble-visible");
         }
@@ -957,11 +785,11 @@ function showToast(message, type = "success") {
     const toast = document.createElement("div");
     const bgColor =
         type === "warning"
-            ? "bg-amber-950/85 border-amber-400/50 text-amber-200"
+            ? "bg-amber-950/90 border-amber-400/50 text-amber-200"
             : type === "info"
-              ? "bg-cyan-950/85 border-cyan-400/50 text-cyan-200"
-              : "bg-emerald-950/85 border-emerald-400/50 text-emerald-200";
-    toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-3 opacity-0 backdrop-blur-xl ${bgColor}`;
+              ? "bg-cyan-950/90 border-cyan-400/50 text-cyan-200"
+              : "bg-emerald-950/90 border-emerald-400/50 text-emerald-200";
+    toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-3 opacity-0 ${bgColor}`;
     toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
     container.appendChild(toast);
     if (window.lucide) lucide.createIcons();
@@ -1036,7 +864,6 @@ function normalizeCatalogItem(row) {
 // ==================== INISIALISASI SISTEM ====================
 async function initSystem() {
     injectSmoothAnimations();
-    // Terapkan gaya kapsul Liquid Glass iPhone ke tombol navigasi sidebar saat halaman dibuka
     document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.className = "nav-btn spec-nav-pill w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-medium transition-all";
     });
@@ -1104,7 +931,6 @@ async function fetchInventory() {
 }
 
 function switchTab(tabName) {
-    // Wajib login Google untuk tab Rekomendasi SAW & Manajemen Inventaris Aset
     if (tabName === "rekomendasi") {
         if (!guardGoogleAccess("Sistem Rekomendasi SAW")) return;
     }
@@ -1156,7 +982,6 @@ function switchTab(tabName) {
     if (tabName === "rekomendasi") updateRecommendation();
     if (tabName === "inventaris") renderInventoryTable();
 
-    // Terapkan animasi bubble pop-up saat scroll pada semua panel di tab aktif
     applyBubbleRevealToTab(targetTab, true);
 
     if (window.innerWidth < 1024) document.getElementById("sidebar").classList.add("hidden");
@@ -1213,7 +1038,6 @@ function updateDashboardStats(fromZero = false) {
           }
         : { ...lastDashboardStats };
 
-    // Siapkan ikon Lucide sekali agar tidak ter-render ulang 60x per detik
     elLaptopCount.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i> <span id="stat-tersedia-num">${start.tersediaCount}</span> Tersedia • <span id="stat-digunakan-num">${start.digunakanCount}</span> Digunakan`;
     if (window.lucide) lucide.createIcons();
 
@@ -1240,7 +1064,7 @@ function updateDashboardStats(fromZero = false) {
         el.classList.add("spec-stat-counting");
     });
 
-    const duration = 950;
+    const duration = 800;
     const startTime = performance.now();
 
     function stepCounter(now) {
@@ -1323,7 +1147,7 @@ function renderCatalog(searchQuery = "") {
     }
 
     grid.innerHTML = filtered.map((hw, idx) => `
-        <div style="--stagger-delay: ${(idx % 3) * 80}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between transition-all group">
+        <div style="--stagger-delay: ${(idx % 3) * 60}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between transition-all group">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -1486,8 +1310,8 @@ function updateRecommendation() {
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div style="--stagger-delay: 40ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
-            <div style="--stagger-delay: 110ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
-            <div style="--stagger-delay: 180ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-300">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
+            <div style="--stagger-delay: 100ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
+            <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-300">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
         </div>
         <div class="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-slate-300">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
@@ -1517,7 +1341,7 @@ function updateRecommendation() {
             </thead>
             <tbody class="divide-y divide-white/10">
                 ${rankedList.slice(0, 8).map((item, idx) => `
-                    <tr style="--stagger-delay: ${idx * 55}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${idx === 0 ? "bg-cyan-400/10" : ""}">
+                    <tr style="--stagger-delay: ${idx * 45}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${idx === 0 ? "bg-cyan-400/10" : ""}">
                         <td class="py-2.5 px-3 font-mono font-bold ${idx === 0 ? "text-cyan-300" : "text-slate-400"}">#${idx + 1}</td>
                         <td class="py-2.5 px-3 font-semibold text-white">${item.name}</td>
                         <td class="py-2.5 px-3">${getTierBadgeHTML(item.tier)}</td>
@@ -1651,9 +1475,9 @@ function renderComparison() {
 
     const winnerSummary = document.getElementById("comp-winner-summary");
     winnerSummary.innerHTML = `
-        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 backdrop-blur-md"><span class="text-[10px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-300 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
-        <div style="--stagger-delay: 80ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 backdrop-blur-md"><span class="text-[10px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-300 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
-        <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/15 border border-purple-400/35 backdrop-blur-md"><span class="text-[10px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-300 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
+        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35"><span class="text-[10px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-300 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
+        <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35"><span class="text-[10px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-300 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
+        <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/15 border border-purple-400/35"><span class="text-[10px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-300 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
     `;
     observeScrollBubbles(winnerSummary);
 
@@ -1671,7 +1495,7 @@ function renderComparison() {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 450, easing: "easeOutQuart" },
+            animation: { duration: 350, easing: "easeOutQuart" },
             scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(255,255,255,0.14)" }, angleLines: { color: "rgba(255,255,255,0.14)" }, pointLabels: { color: "#e2e8f0" } } },
             plugins: { legend: { position: "bottom", labels: { color: "#f1f5f9" } } }
         }
@@ -1686,11 +1510,11 @@ function renderComparison() {
     ];
     const barsContainer = document.getElementById("comparison-bars-container");
     barsContainer.innerHTML = metricDefs.map((m, idx) => `
-        <div style="--stagger-delay: ${idx * 65}ms" class="spec-scroll-bubble p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
+        <div style="--stagger-delay: ${idx * 50}ms" class="spec-scroll-bubble p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
             <div class="flex justify-between text-xs"><span class="text-slate-200 font-semibold">${m.label}</span><span class="font-mono"><span class="text-cyan-300">A:${hwA[m.key]}</span> <span class="text-emerald-300">B:${hwB[m.key]}</span>${hwC ? ` <span class="text-purple-300">C:${hwC[m.key]}</span>` : ""}</span></div>
-            <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-cyan-400 h-full rounded-full transition-all duration-500" style="width:${hwA[m.key]}%"></div></div>
-            <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width:${hwB[m.key]}%"></div></div>
-            ${hwC ? `<div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-purple-400 h-full rounded-full transition-all duration-500" style="width:${hwC[m.key]}%"></div></div>` : ""}
+            <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-cyan-400 h-full rounded-full transition-all duration-400" style="width:${hwA[m.key]}%"></div></div>
+            <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full rounded-full transition-all duration-400" style="width:${hwB[m.key]}%"></div></div>
+            ${hwC ? `<div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-purple-400 h-full rounded-full transition-all duration-400" style="width:${hwC[m.key]}%"></div></div>` : ""}
         </div>
     `).join("");
     observeScrollBubbles(barsContainer);
@@ -1709,7 +1533,7 @@ function renderComparison() {
     specTableContainer.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
             <thead><tr class="bg-slate-900 border-b border-white/15"><th class="py-3 px-4 text-slate-300">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-300">${hwA.name}</th><th class="py-3 px-4 text-emerald-300">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-300">${hwC.name}</th>` : ""}</tr></thead>
-            <tbody class="divide-y divide-white/10">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 45}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors"><td class="py-2.5 px-4 text-slate-300 bg-white/5">${r.label}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-100">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
+            <tbody class="divide-y divide-white/10">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors"><td class="py-2.5 px-4 text-slate-300 bg-white/5">${r.label}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-100">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
         </table>
     `;
     observeScrollBubbles(specTableContainer);
@@ -1839,7 +1663,7 @@ function renderInventoryTable(globalQuery = null) {
         const perf = Number(item.skor_performa || 70);
         const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
         return `
-            <tr style="--stagger-delay: ${(idx % 8) * 50}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${isChecked ? "bg-cyan-400/15" : ""}">
+            <tr style="--stagger-delay: ${(idx % 8) * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${isChecked ? "bg-cyan-400/15" : ""}">
                 <td class="py-3 px-3 text-center"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleInventoryCompare(${item.id}, this)" class="w-4 h-4 rounded cursor-pointer"></td>
                 <td class="py-3 px-3 font-mono text-xs text-cyan-300 font-semibold">${item.kode_aset}<span class="block text-[10px] text-slate-400 font-sans">${item.sistem_pendingin || ""}</span></td>
                 <td class="py-3 px-3"><div class="font-semibold text-white">${item.nama_perangkat}</div><div class="mt-1">${getTierBadgeHTML(seg)}</div></td>
@@ -1881,7 +1705,7 @@ function animateModalClose(modalEl) {
             modalEl.classList.add("hidden");
             modalEl.classList.remove("flex", "spec-modal-backdrop");
             box.classList.remove("spec-modal-box-out");
-        }, 170);
+        }, 160);
     } else {
         modalEl.classList.add("hidden");
         modalEl.classList.remove("flex");
