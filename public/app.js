@@ -66,13 +66,18 @@ function syncLiquidGlassTheme() {
     document.body.classList.toggle("specmatch-light", isLight);
 }
 
-// ==================== ENGINE LIQUID GLASS & CYBER BINARY (DARK & LIGHT) ====================
+// ==================== ENGINE LIQUID GLASS, RESPONSIVE UI & CYBER BINARY ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
     const style = document.createElement("style");
     style.id = "specmatch-motion-styles";
     style.textContent = `
+        /* Transisi tema halus saat ganti Dark / Light Mode */
+        body, #sidebar, header, .glass-panel, input, select, textarea, .nav-btn {
+            transition: background-color 0.28s ease, color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, transform 0.22s ease;
+        }
+
         /* ==================== DARK MODE LIQUID GLASS (DEFAULT) ==================== */
         body {
             background-color: #030816 !important;
@@ -106,14 +111,102 @@ function injectSmoothAnimations() {
             opacity: 0.94;
         }
 
+        /* ==================== HIERARKI TIPOGRAFI & STATISTIK ==================== */
+        #page-title {
+            font-size: clamp(1.45rem, 2.2vw, 1.75rem) !important;
+            line-height: 1.25 !important;
+            letter-spacing: -0.02em;
+        }
+
+        #stat-total-devices,
+        #stat-segment-summary,
+        #stat-maintenance,
+        #stat-total-value {
+            font-size: clamp(1.35rem, 2vw, 1.7rem) !important;
+            font-weight: 800 !important;
+            line-height: 1.2 !important;
+            font-variant-numeric: tabular-nums;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        #stat-laptop-count {
+            font-size: 0.75rem !important;
+            font-variant-numeric: tabular-nums;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        /* ==================== RESPONSIVITAS GRID KATALOG & HEADER MOBILE ==================== */
+        #catalog-grid {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            gap: 1.15rem !important;
+        }
+
+        @media (min-width: 640px) {
+            #catalog-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media (min-width: 1180px) {
+            #catalog-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media (max-width: 639px) {
+            header > div {
+                flex-wrap: wrap !important;
+                gap: 0.65rem !important;
+            }
+            #global-search {
+                width: 100% !important;
+                min-width: 0 !important;
+                font-size: 0.875rem !important;
+            }
+            #sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                bottom: 0 !important;
+                width: min(85vw, 320px) !important;
+                z-index: 60 !important;
+                overflow-y: auto !important;
+            }
+        }
+
+        #specmatch-sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.62);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            animation: specBackdropFade 0.2s ease-out both;
+        }
+
+        @keyframes specSidebarSlideIn {
+            0% { opacity: 0; transform: translateX(-22px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .spec-sidebar-open {
+            animation: specSidebarSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* ==================== SIDEBAR, HEADER & GLASS PANEL ==================== */
         #sidebar {
             background:
                 radial-gradient(140% 60% at 0% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
                 linear-gradient(
                     165deg,
                     rgba(255, 255, 255, 0.12) 0%,
-                    rgba(12, 24, 46, 0.48) 48%,
-                    rgba(6, 14, 30, 0.62) 100%
+                    rgba(12, 24, 46, 0.56) 48%,
+                    rgba(6, 14, 30, 0.72) 100%
                 ) !important;
             backdrop-filter: blur(16px) saturate(170%) brightness(1.06) !important;
             -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.06) !important;
@@ -185,7 +278,6 @@ function injectSmoothAnimations() {
                 0 14px 34px -10px rgba(2, 6, 23, 0.65),
                 0 0 24px -12px rgba(34, 211, 238, 0.20) !important;
             contain: layout style;
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
         }
 
         .glass-panel:hover {
@@ -255,7 +347,6 @@ function injectSmoothAnimations() {
 
         .nav-btn {
             border-radius: 16px !important;
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease !important;
         }
 
         .spec-nav-pill {
@@ -363,15 +454,15 @@ function injectSmoothAnimations() {
                 radial-gradient(140% 60% at 0% 0%, rgba(255, 255, 255, 0.96) 0%, transparent 58%),
                 linear-gradient(
                     165deg,
-                    rgba(255, 255, 255, 0.85) 0%,
-                    rgba(240, 249, 255, 0.74) 50%,
-                    rgba(224, 242, 254, 0.80) 100%
+                    rgba(255, 255, 255, 0.92) 0%,
+                    rgba(240, 249, 255, 0.86) 50%,
+                    rgba(224, 242, 254, 0.90) 100%
                 ) !important;
             border-right: 1px solid rgba(255, 255, 255, 0.95) !important;
             box-shadow:
                 inset -1px 0 1px 0 rgba(255, 255, 255, 0.95),
                 inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
-                12px 0 32px -12px rgba(15, 23, 42, 0.12) !important;
+                12px 0 32px -12px rgba(15, 23, 42, 0.14) !important;
         }
 
         body.specmatch-light #sidebar > div:first-child div[class*="rounded-"],
@@ -457,8 +548,8 @@ function injectSmoothAnimations() {
         body.specmatch-light #sidebar .bg-slate-950 {
             background: linear-gradient(
                 145deg,
-                rgba(255, 255, 255, 0.82) 0%,
-                rgba(241, 245, 249, 0.72) 100%
+                rgba(255, 255, 255, 0.85) 0%,
+                rgba(241, 245, 249, 0.78) 100%
             ) !important;
             border-color: rgba(148, 163, 184, 0.35) !important;
             box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92) !important;
@@ -516,7 +607,6 @@ function injectSmoothAnimations() {
             filter: none;
         }
 
-        /* Kontras teks dinamis pada kartu, tabel & modal di Light Mode */
         body.specmatch-light .glass-panel h1,
         body.specmatch-light .glass-panel h2,
         body.specmatch-light .glass-panel h3,
@@ -626,17 +716,6 @@ function injectSmoothAnimations() {
             100% { opacity: 1; }
         }
 
-        #stat-total-devices,
-        #stat-laptop-count,
-        #stat-segment-summary,
-        #stat-maintenance,
-        #stat-total-value {
-            font-variant-numeric: tabular-nums;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
         .spec-stat-counting {
             color: #67e8f9 !important;
         }
@@ -707,12 +786,37 @@ function injectSmoothAnimations() {
     initScrollBubbleObserver();
 }
 
+// ==================== KONTROL OVERLAY SIDEBAR MOBILE ====================
+function openMobileSidebar() {
+    const sb = document.getElementById("sidebar");
+    if (!sb) return;
+    sb.classList.remove("hidden");
+    sb.classList.add("flex", "spec-sidebar-open");
+
+    if (!document.getElementById("specmatch-sidebar-backdrop")) {
+        const backdrop = document.createElement("div");
+        backdrop.id = "specmatch-sidebar-backdrop";
+        backdrop.addEventListener("click", closeMobileSidebar);
+        document.body.appendChild(backdrop);
+    }
+}
+
+function closeMobileSidebar() {
+    const sb = document.getElementById("sidebar");
+    if (sb && window.innerWidth < 1024) {
+        sb.classList.add("hidden");
+        sb.classList.remove("flex", "spec-sidebar-open");
+    }
+    const backdrop = document.getElementById("specmatch-sidebar-backdrop");
+    if (backdrop) backdrop.remove();
+}
+
 // ==================== BACKGROUND CYBER ANGKA BINER (OPTIMIZED 24FPS) ====================
 function initCyberBinaryBackground() {
     if (document.getElementById("specmatch-cyber-canvas")) return;
 
     Array.from(document.body.children).forEach((el) => {
-        if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+        if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE" && el.id !== "sidebar") {
             if (getComputedStyle(el).position === "static") {
                 el.style.position = "relative";
                 el.style.zIndex = "1";
@@ -797,7 +901,10 @@ function initCyberBinaryBackground() {
     let resizeTimer = null;
     window.addEventListener("resize", () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(setupCanvas, 180);
+        resizeTimer = setTimeout(() => {
+            setupCanvas();
+            if (window.innerWidth >= 1024) closeMobileSidebar();
+        }, 180);
     });
 
     let lastFrameTime = 0;
@@ -953,7 +1060,6 @@ function replayAnimation(el, className) {
     el.classList.add(className);
 }
 
-// Helper header otentikasi untuk endpoint privat
 function getAuthHeaders(extraHeaders = {}) {
     const headers = { ...extraHeaders };
     if (googleIdToken) {
@@ -1125,11 +1231,11 @@ function normalizeSegmentName(tier) {
 function getTierBadgeHTML(tier) {
     const seg = normalizeSegmentName(tier);
     if (seg === "High-End") {
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-500 border border-purple-500/40">High-End</span>`;
+        return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-400 border border-purple-500/40">High-End</span>`;
     } else if (seg === "Mid-Range") {
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-600 border border-cyan-500/40">Mid-Range</span>`;
+        return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-400 border border-cyan-500/40">Mid-Range</span>`;
     } else {
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-600 border border-emerald-500/40">Low-End</span>`;
+        return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">Low-End</span>`;
     }
 }
 
@@ -1144,13 +1250,13 @@ function normalizeAssetStatus(status) {
 function getStatusBadgeHTML(rawStatus) {
     const status = normalizeAssetStatus(rawStatus);
     if (status === "Tersedia") {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Tersedia</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Tersedia</span>`;
     } else if (status === "Digunakan") {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-500 border border-cyan-500/30">Digunakan</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">Digunakan</span>`;
     } else if (status === "Dalam Perbaikan") {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/30">Dalam Perbaikan</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">Dalam Perbaikan</span>`;
     } else {
-        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-500 border border-rose-500/30">Rusak</span>`;
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">Rusak</span>`;
     }
 }
 
@@ -1358,20 +1464,11 @@ function switchTab(tabName) {
     if (tabName === "inventaris") renderInventoryTable();
 
     applyBubbleRevealToTab(targetTab, true);
-
-    if (window.innerWidth < 1024) document.getElementById("sidebar").classList.add("hidden");
+    closeMobileSidebar();
 }
 
-document.getElementById("mobile-menu-btn").addEventListener("click", () => {
-    const sb = document.getElementById("sidebar");
-    sb.classList.remove("hidden");
-    sb.classList.add("flex");
-    replayAnimation(sb, "spec-anim-header");
-});
-document.getElementById("close-mobile-menu").addEventListener("click", () => {
-    document.getElementById("sidebar").classList.add("hidden");
-    document.getElementById("sidebar").classList.remove("flex");
-});
+document.getElementById("mobile-menu-btn").addEventListener("click", openMobileSidebar);
+document.getElementById("close-mobile-menu").addEventListener("click", closeMobileSidebar);
 
 // ==================== STATISTIK & REKAPITULASI ASET (COUNT-UP ANIMATION) ====================
 function updateDashboardStats(fromZero = false) {
@@ -1478,14 +1575,14 @@ function updateDashboardStats(fromZero = false) {
     dashboardCounterRaf = requestAnimationFrame(stepCounter);
 }
 
-// ==================== MODUL 1: KATALOG PERANGKAT ====================
+// ==================== MODUL 1: KATALOG PERANGKAT (DESAIN KARTU BARU) ====================
 function filterCatalog(category, btnEl) {
     currentCatalogFilter = category;
     document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
-        btn.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/20 flex items-center gap-1.5 transition-all";
+        btn.className = "cat-filter-btn px-3.5 py-2 rounded-xl text-[13px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/20 flex items-center gap-1.5 transition-all";
     });
     if (btnEl) {
-        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/30";
+        btnEl.className = "cat-filter-btn px-3.5 py-2 rounded-xl text-[13px] font-semibold bg-cyan-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/30";
     }
     renderCatalog(document.getElementById("global-search").value);
 }
@@ -1517,49 +1614,77 @@ function renderCatalog(searchQuery = "") {
     document.getElementById("catalog-count-label").textContent = `Menampilkan ${filtered.length} perangkat`;
 
     if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-300 spec-anim-card">Tidak ditemukan perangkat yang sesuai filter.</div>`;
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-300 text-sm spec-anim-card">Tidak ditemukan perangkat yang sesuai filter.</div>`;
         return;
     }
 
     grid.innerHTML = filtered.map((hw, idx) => `
         <div style="--stagger-delay: ${(idx % 3) * 60}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between transition-all group">
             <div>
+                <!-- Baris Atas: Kategori & Segmen -->
                 <div class="flex items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/15 text-slate-100 border border-white/25">${hw.type} • ${hw.brand}</span>
-                        ${getTierBadgeHTML(hw.tier)}
-                    </div>
-                    <span class="text-xs font-mono font-bold text-cyan-200 bg-cyan-500/20 px-2 py-0.5 rounded-md border border-cyan-400/40">Skor ${hw.overallScore}/100</span>
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white/15 text-slate-100 border border-white/25">${hw.type} • ${hw.brand}</span>
+                    ${getTierBadgeHTML(hw.tier)}
                 </div>
-                <h4 class="text-base font-bold text-white group-hover:text-cyan-400 transition-colors">${hw.name}</h4>
-                <div class="mt-3 space-y-1.5 text-xs bg-slate-900/75 p-3 rounded-xl border border-slate-800/80">
-                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">CPU/SoC:</span><span class="text-slate-100 font-medium line-clamp-1">${hw.cpu}</span></div>
-                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">GPU:</span><span class="text-slate-100 font-medium line-clamp-1">${hw.gpu}</span></div>
-                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">Memori:</span><span class="text-slate-200 line-clamp-1">${hw.ram} • ${hw.storage}</span></div>
-                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">Layar:</span><span class="text-slate-200 line-clamp-1">${hw.display}</span></div>
-                </div>
-                <div class="mt-3 grid grid-cols-2 gap-2 text-[11px] font-mono">
-                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between">
-                        <span class="text-slate-400">CPU Bench:</span>
-                        <span class="text-cyan-300 font-bold">${hw.c1_cpu.toLocaleString("id-ID")}</span>
+
+                <!-- Nama Perangkat & Skor Utama yang Menonjol -->
+                <h4 class="text-[17px] leading-snug font-extrabold text-white group-hover:text-cyan-400 transition-colors">${hw.name}</h4>
+                <div class="mt-2.5 mb-3.5 flex items-baseline justify-between gap-2 pb-3 border-b border-white/15">
+                    <div>
+                        <span class="text-2xl font-black font-mono text-emerald-300 tracking-tight">${hw.overallScore}<span class="text-sm font-bold text-slate-400">/100</span></span>
+                        <span class="block text-[11px] text-slate-400 mt-0.5">Skor performa keseluruhan</span>
                     </div>
-                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between">
-                        <span class="text-slate-400">GPU Bench:</span>
-                        <span class="text-emerald-300 font-bold">${hw.c2_gpu.toLocaleString("id-ID")}</span>
+                    <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                        ${hw.priceToPerfRatio} pts/Jt
+                    </span>
+                </div>
+
+                <!-- Tabel Spesifikasi Terstruktur (13px) -->
+                <div class="space-y-2 text-[13px] bg-slate-900/75 p-3.5 rounded-xl border border-slate-800/80">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-400 shrink-0">CPU</span>
+                        <span class="text-slate-100 font-semibold text-right truncate" title="${hw.cpu}">${hw.cpu}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-400 shrink-0">GPU</span>
+                        <span class="text-slate-100 font-semibold text-right truncate" title="${hw.gpu}">${hw.gpu}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-400 shrink-0">Memori</span>
+                        <span class="text-slate-100 font-semibold text-right truncate">${hw.ram} • ${hw.storage}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-400 shrink-0">Layar</span>
+                        <span class="text-slate-200 text-right truncate" title="${hw.display}">${hw.display}</span>
+                    </div>
+                </div>
+
+                <!-- 2 Kotak Benchmark Besar -->
+                <div class="mt-3 grid grid-cols-2 gap-2.5 font-mono">
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-[11px] font-sans text-slate-400 block">CPU Benchmark</span>
+                        <span class="text-[15px] text-cyan-300 font-extrabold mt-0.5 block">${hw.c1_cpu.toLocaleString("id-ID")}</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-[11px] font-sans text-slate-400 block">GPU Benchmark</span>
+                        <span class="text-[15px] text-emerald-300 font-extrabold mt-0.5 block">${hw.c2_gpu.toLocaleString("id-ID")}</span>
                     </div>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between gap-2">
-                <div>
-                    <span class="text-[10px] text-slate-400 block">Harga Pasar</span>
-                    <span class="font-mono font-bold text-sm text-white">${formatRupiah(hw.price)}</span>
+
+            <!-- Harga Pasar Besar & Tombol Aksi Ramah Sentuhan -->
+            <div class="mt-4 pt-3.5 border-t border-white/20 space-y-3">
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-xs text-slate-400">Harga pasar</span>
+                    <span class="font-mono font-extrabold text-lg text-white">${formatRupiah(hw.price)}</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-slate-100 hover:text-emerald-500 border border-white/25 transition-colors">
-                        <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                <div class="flex items-center gap-2">
+                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="flex-1 min-h-[40px] px-3.5 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-bold text-[13px] border border-cyan-400/45 transition-all flex items-center justify-center gap-1.5">
+                        <span>Bandingkan Perangkat</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 font-semibold text-xs border border-cyan-400/45 transition-all flex items-center gap-1">
-                        <span>Bandingkan</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="min-h-[40px] min-w-[40px] px-3 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-slate-100 hover:text-emerald-300 border border-white/25 transition-colors flex items-center justify-center">
+                        <i data-lucide="folder-plus" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
@@ -1576,12 +1701,12 @@ function switchRecCategory(cat) {
     ["laptop", "hp", "pc"].forEach((k) => {
         const btn = document.getElementById(`rec-cat-${k}`);
         if (btn) {
-            btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-cyan-400 transition-all";
+            btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] sm:text-sm font-semibold text-slate-400 hover:text-cyan-400 transition-all";
         }
     });
     const activeBtn = document.getElementById(`rec-cat-${cat.toLowerCase()}`);
     if (activeBtn) {
-        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-400 text-slate-950 transition-all shadow-md shadow-cyan-500/30";
+        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] sm:text-sm font-semibold bg-cyan-400 text-slate-950 transition-all shadow-md shadow-cyan-500/30";
     }
     updateRecommendation();
 }
@@ -1658,7 +1783,7 @@ function updateRecommendation() {
     let outOfBudgetNote = "";
     if (candidates.length === 0) {
         candidates = [...categoryItems].sort((a, b) => a.price - b.price).slice(0, 5);
-        outOfBudgetNote = `<span class="text-xs text-amber-500 block mt-1">* Menampilkan 5 opsi ${currentRecCategory} terdekat karena anggaran di bawah harga minimum katalog.</span>`;
+        outOfBudgetNote = `<span class="text-xs text-amber-400 block mt-1">* Menampilkan 5 opsi ${currentRecCategory} terdekat karena anggaran di bawah harga minimum katalog.</span>`;
     }
 
     const rankedList = calculateSAWRanking(candidates, w);
@@ -1672,27 +1797,27 @@ function updateRecommendation() {
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/45">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/15 text-slate-100 border border-white/25">${bestMatch.type}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/15 text-slate-100 border border-white/25">${bestMatch.type}</span>
                     ${getTierBadgeHTML(bestMatch.tier)}
                 </div>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">${bestMatch.name}</h3>
                 ${outOfBudgetNote}
             </div>
             <div class="text-left sm:text-right">
-                <span class="text-[11px] text-slate-400 block">Harga Pasar (C5)</span>
+                <span class="text-xs text-slate-400 block">Harga Pasar (C5)</span>
                 <span class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-300">${formatRupiah(bestMatch.price)}</span>
             </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div style="--stagger-delay: 40ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
-            <div style="--stagger-delay: 100ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
-            <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-300">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
+            <div style="--stagger-delay: 40ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-[13px] sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-xs font-mono text-slate-300">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
+            <div style="--stagger-delay: 100ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-[13px] sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-xs font-mono text-slate-300">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
+            <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-[13px] sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-xs font-mono text-slate-300">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
         </div>
         <div class="pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-xs text-slate-200">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
+            <div class="text-[13px] text-slate-200">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-cyan-300 border border-cyan-400/40">Komparasi Side-by-Side</button>
-                <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25">Catat ke Inventaris</button>
+                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold bg-white/15 hover:bg-white/25 text-cyan-300 border border-cyan-400/40">Komparasi Side-by-Side</button>
+                <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-[13px] px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25">Catat ke Inventaris</button>
             </div>
         </div>
     `;
@@ -1700,7 +1825,7 @@ function updateRecommendation() {
 
     const rankingTableContainer = document.getElementById("saw-ranking-table");
     rankingTableContainer.innerHTML = `
-        <table class="w-full text-left border-collapse text-xs">
+        <table class="w-full text-left border-collapse text-[13px]">
             <thead>
                 <tr class="bg-slate-900 border-b border-white/20 text-slate-200">
                     <th class="py-2.5 px-3">Rank</th>
@@ -1726,7 +1851,7 @@ function updateRecommendation() {
                         <td class="py-2.5 px-3 font-mono text-slate-200">${formatRupiah(item.c5_price)}</td>
                         <td class="py-2.5 px-3 font-mono font-bold text-emerald-300">${item.sawScore}</td>
                         <td class="py-2.5 px-3 text-right">
-                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 transition-colors">Bandingkan</button>
+                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 text-xs font-semibold transition-colors">Bandingkan</button>
                         </td>
                     </tr>
                 `).join("")}
@@ -1743,12 +1868,13 @@ function quickCompare(type, id) {
     setBenchmarkCategory(type || "Laptop");
     document.getElementById("select-hw-a").value = id;
     renderComparison();
+    showToast("Perangkat ditambahkan ke panel komparasi!", "info");
 }
 
 function setCompareCount(count) {
     currentCompareCount = count;
-    document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
-    document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
+    document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-[13px] font-semibold text-slate-400";
+    document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-[13px] font-semibold text-slate-400";
     document.getElementById("comp-selectors-grid").className = count === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-4 items-end" : "grid grid-cols-1 md:grid-cols-3 gap-4 items-end";
     const selC = document.getElementById("selector-c-wrapper");
     selC.classList.toggle("hidden", count === 2);
@@ -1760,10 +1886,10 @@ function setBenchmarkCategory(cat) {
     currentBenchCat = cat;
     ["laptop", "hp", "pc"].forEach((k) => {
         const btn = document.getElementById(`bench-cat-${k}`);
-        if (btn) btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/20";
+        if (btn) btn.className = "px-3.5 py-2 rounded-xl text-[13px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/20";
     });
     const activeBtn = document.getElementById(`bench-cat-${cat.toLowerCase()}`);
-    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/30";
+    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-[13px] font-semibold bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/30";
     populateComparisonDropdowns(true);
 }
 
@@ -1850,9 +1976,9 @@ function renderComparison() {
 
     const winnerSummary = document.getElementById("comp-winner-summary");
     winnerSummary.innerHTML = `
-        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45"><span class="text-[10px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-200 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
-        <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45"><span class="text-[10px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-200 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
-        <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/20 border border-purple-400/45"><span class="text-[10px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-200 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
+        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45"><span class="text-[11px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-[15px] font-bold text-white mt-0.5">${highestPerf.name}</p><span class="text-xs text-slate-200 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
+        <div style="--stagger-delay: 60ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45"><span class="text-[11px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-[15px] font-bold text-white mt-0.5">${bestRatio.name}</p><span class="text-xs text-slate-200 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
+        <div style="--stagger-delay: 120ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/20 border border-purple-400/45"><span class="text-[11px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-[15px] font-bold text-white mt-0.5">${highestGPU.name}</p><span class="text-xs text-slate-200 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
     `;
     observeScrollBubbles(winnerSummary);
 
@@ -1890,7 +2016,7 @@ function renderComparison() {
     const barsContainer = document.getElementById("comparison-bars-container");
     barsContainer.innerHTML = metricDefs.map((m, idx) => `
         <div style="--stagger-delay: ${idx * 50}ms" class="spec-scroll-bubble p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
-            <div class="flex justify-between text-xs"><span class="text-slate-200 font-semibold">${m.label}</span><span class="font-mono"><span class="text-cyan-300">A:${hwA[m.key]}</span> <span class="text-emerald-300">B:${hwB[m.key]}</span>${hwC ? ` <span class="text-purple-300">C:${hwC[m.key]}</span>` : ""}</span></div>
+            <div class="flex justify-between text-[13px]"><span class="text-slate-200 font-semibold">${m.label}</span><span class="font-mono"><span class="text-cyan-300">A:${hwA[m.key]}</span> <span class="text-emerald-300">B:${hwB[m.key]}</span>${hwC ? ` <span class="text-purple-300">C:${hwC[m.key]}</span>` : ""}</span></div>
             <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-cyan-400 h-full rounded-full transition-all duration-400" style="width:${hwA[m.key]}%"></div></div>
             <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full rounded-full transition-all duration-400" style="width:${hwB[m.key]}%"></div></div>
             ${hwC ? `<div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-purple-400 h-full rounded-full transition-all duration-400" style="width:${hwC[m.key]}%"></div></div>` : ""}
@@ -1910,7 +2036,7 @@ function renderComparison() {
     ];
     const specTableContainer = document.getElementById("comparison-spec-table");
     specTableContainer.innerHTML = `
-        <table class="w-full text-left border-collapse text-xs">
+        <table class="w-full text-left border-collapse text-[13px]">
             <thead><tr class="bg-slate-900 border-b border-white/20"><th class="py-3 px-4 text-slate-200">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-300">${hwA.name}</th><th class="py-3 px-4 text-emerald-300">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-300">${hwC.name}</th>` : ""}</tr></thead>
             <tbody class="divide-y divide-white/15">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors"><td class="py-2.5 px-4 text-slate-200 bg-white/5">${r.label}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-100">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
         </table>
@@ -2044,16 +2170,16 @@ function renderInventoryTable(globalQuery = null) {
         return `
             <tr style="--stagger-delay: ${(idx % 8) * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${isChecked ? "bg-cyan-400/15" : ""}">
                 <td class="py-3 px-3 text-center"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleInventoryCompare(${item.id}, this)" class="w-4 h-4 rounded cursor-pointer"></td>
-                <td class="py-3 px-3 font-mono text-xs text-cyan-300 font-semibold">${item.kode_aset}<span class="block text-[10px] text-slate-400 font-sans">${item.sistem_pendingin || ""}</span></td>
-                <td class="py-3 px-3"><div class="font-semibold text-white">${item.nama_perangkat}</div><div class="mt-1">${getTierBadgeHTML(seg)}</div></td>
-                <td class="py-3 px-3 text-xs text-slate-200">${item.prosesor_chipset}<span class="block text-slate-300">${item.gpu_grafis} • ${item.ram_gb}GB/${item.storage_gb}GB</span></td>
+                <td class="py-3 px-3 font-mono text-xs text-cyan-300 font-semibold">${item.kode_aset}<span class="block text-[11px] text-slate-400 font-sans">${item.sistem_pendingin || ""}</span></td>
+                <td class="py-3 px-3"><div class="font-semibold text-white text-[14px]">${item.nama_perangkat}</div><div class="mt-1">${getTierBadgeHTML(seg)}</div></td>
+                <td class="py-3 px-3 text-[13px] text-slate-200">${item.prosesor_chipset}<span class="block text-slate-300">${item.gpu_grafis} • ${item.ram_gb}GB/${item.storage_gb}GB</span></td>
                 <td class="py-3 px-3">${getStatusBadgeHTML(item.kondisi)}</td>
-                <td class="py-3 px-3 text-xs text-slate-100 font-medium">${item.pemilik_divisi}</td>
-                <td class="py-3 px-3 text-xs text-slate-300 max-w-[180px] truncate" title="${item.catatan_aset || '-'}">${item.catatan_aset || "-"}</td>
+                <td class="py-3 px-3 text-[13px] text-slate-100 font-medium">${item.pemilik_divisi}</td>
+                <td class="py-3 px-3 text-[13px] text-slate-300 max-w-[180px] truncate" title="${item.catatan_aset || '-'}">${item.catatan_aset || "-"}</td>
                 <td class="py-3 px-3 text-right whitespace-nowrap">
-                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
-                    <button onclick="openEditAssetModal(${item.id})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-cyan-300 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
-                    <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-rose-400" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
+                    <button onclick="openEditAssetModal(${item.id})" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-cyan-300 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                    <button onclick="deleteAsset(${item.id})" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-rose-400" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </td>
             </tr>
         `;
