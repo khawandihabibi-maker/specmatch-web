@@ -29,20 +29,27 @@ localStorage.removeItem("specmatch_google_user");
 let googleIdToken = sessionStorage.getItem("specmatch_google_token") || null;
 let currentUser = JSON.parse(sessionStorage.getItem("specmatch_google_user") || "null");
 
-// ==================== ENGINE ANIMASI UI, CYBER BINARY BG & SCROLL BUBBLE ====================
+// ==================== ENGINE ANIMASI UI, IPHONE LIQUID GLASS & CYBER BINARY ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
     const style = document.createElement("style");
     style.id = "specmatch-motion-styles";
     style.textContent = `
-        /* Latar belakang Cyber Base + Grid */
+        :root {
+            --glass-sheen-alpha: 0.26;
+            --glass-edge-glow: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Latar belakang Cyber Base + Ambient Light agar bias warna tembus di balik kaca */
         body {
             background-color: #030712 !important;
             background-image:
-                radial-gradient(circle at 18% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 42%),
-                radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
-                linear-gradient(180deg, #020617 0%, #040d1a 50%, #020617 100%) !important;
+                radial-gradient(circle at 14% 18%, rgba(6, 182, 212, 0.20) 0%, transparent 40%),
+                radial-gradient(circle at 84% 26%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 76% 82%, rgba(16, 185, 129, 0.16) 0%, transparent 44%),
+                radial-gradient(circle at 22% 85%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+                linear-gradient(180deg, #020617 0%, #040d1c 50%, #020617 100%) !important;
             background-attachment: fixed !important;
         }
 
@@ -52,11 +59,11 @@ function injectSmoothAnimations() {
             z-index: 0;
             pointer-events: none;
             background-image:
-                linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+                linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
             background-size: 38px 38px;
-            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 35%, rgba(0, 0, 0, 0.25) 100%);
-            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 35%, rgba(0, 0, 0, 0.25) 100%);
+            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 38%, rgba(0, 0, 0, 0.28) 100%);
+            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 38%, rgba(0, 0, 0, 0.28) 100%);
         }
 
         #specmatch-cyber-canvas {
@@ -66,7 +73,181 @@ function injectSmoothAnimations() {
             height: 100%;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.85;
+            opacity: 0.92;
+        }
+
+        /* ==================== IPHONE LIQUID GLASS: SIDEBAR KIRI & HEADER ==================== */
+        #sidebar {
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.11) 0%,
+                rgba(15, 23, 42, 0.30) 42%,
+                rgba(6, 15, 30, 0.38) 100%
+            ) !important;
+            backdrop-filter: blur(28px) saturate(200%) brightness(1.07) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.07) !important;
+            border-right: 1px solid var(--glass-edge-glow) !important;
+            box-shadow:
+                inset -1px 0 0 0 rgba(255, 255, 255, 0.20),
+                inset 0 1px 0 0 rgba(255, 255, 255, var(--glass-sheen-alpha)),
+                14px 0 40px -12px rgba(2, 6, 23, 0.65) !important;
+        }
+
+        @media (min-width: 1024px) {
+            #sidebar {
+                position: sticky !important;
+                top: 0 !important;
+                height: 100vh !important;
+                align-self: flex-start !important;
+            }
+        }
+
+        header {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.08) 0%,
+                rgba(10, 18, 34, 0.32) 100%
+            ) !important;
+            backdrop-filter: blur(24px) saturate(195%) brightness(1.05) !important;
+            -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.05) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+                0 10px 30px -12px rgba(2, 6, 23, 0.55) !important;
+        }
+
+        /* ==================== IPHONE LIQUID GLASS: KOTAK STATISTIK & PANEL ==================== */
+        .glass-panel {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.10) 0%,
+                rgba(15, 23, 42, 0.28) 48%,
+                rgba(8, 16, 30, 0.36) 100%
+            ) !important;
+            backdrop-filter: blur(24px) saturate(195%) brightness(1.06) !important;
+            -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.06) !important;
+            border: 1px solid var(--glass-edge-glow) !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, var(--glass-sheen-alpha)),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+                inset 1px 0 0 0 rgba(255, 255, 255, 0.10),
+                0 14px 34px -12px rgba(2, 6, 23, 0.60) !important;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.32) !important;
+        }
+
+        /* Kotak internal di dalam panel/kartu ikut transparan kaca lembut */
+        .glass-panel .bg-slate-900\\/75,
+        .glass-panel .bg-slate-900\\/80,
+        .glass-panel .bg-slate-900\\/90,
+        .glass-panel .bg-slate-900\\/70,
+        .glass-panel .bg-slate-900\\/60,
+        .glass-panel .bg-slate-900,
+        .glass-panel .bg-slate-950,
+        #sidebar .bg-slate-900\\/80,
+        #sidebar .bg-slate-900\\/60,
+        #sidebar .bg-slate-900,
+        #sidebar .bg-slate-950 {
+            background-color: rgba(4, 10, 22, 0.30) !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+        }
+
+        /* Input pencarian & select ikut bernuansa kaca tembus pandang */
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            background-color: rgba(6, 13, 26, 0.36) !important;
+            border-color: rgba(255, 255, 255, 0.18) !important;
+            backdrop-filter: blur(14px) saturate(170%) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(170%) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: rgba(34, 211, 238, 0.55) !important;
+            background-color: rgba(8, 18, 36, 0.48) !important;
+        }
+
+        /* ==================== TOMBOL NAVIGASI SIDEBAR MODEL KAPSUL IPHONE ==================== */
+        .nav-btn {
+            border-radius: 16px !important;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background 0.25s ease,
+                        color 0.22s ease,
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease !important;
+        }
+
+        .spec-nav-pill {
+            background: rgba(255, 255, 255, 0.02) !important;
+            border: 1px solid transparent !important;
+            color: #cbd5e1 !important;
+        }
+
+        .spec-nav-pill:hover {
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.12) 0%,
+                rgba(255, 255, 255, 0.04) 100%
+            ) !important;
+            border-color: rgba(255, 255, 255, 0.18) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22) !important;
+            color: #ffffff !important;
+            transform: translateX(4px);
+        }
+
+        /* Kapsul aktif menyerupai pil Liquid Glass iPhone di gambar referensi */
+        .spec-nav-pill-active {
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(34, 211, 238, 0.16) 55%,
+                rgba(255, 255, 255, 0.09) 100%
+            ) !important;
+            backdrop-filter: blur(18px) saturate(200%) brightness(1.12) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.12) !important;
+            border: 1px solid rgba(255, 255, 255, 0.34) !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.48),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.14),
+                0 8px 22px -6px rgba(6, 182, 212, 0.32) !important;
+            color: #ffffff !important;
+            font-weight: 600 !important;
+        }
+
+        .spec-nav-pill-active i,
+        .spec-nav-pill-active svg {
+            color: #67e8f9 !important;
+            filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.45));
+        }
+
+        .nav-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Modal pop-up bergaya iPhone Frosted Glass */
+        #asset-modal > div,
+        #edit-asset-modal > div {
+            background: linear-gradient(
+                155deg,
+                rgba(255, 255, 255, 0.13) 0%,
+                rgba(10, 18, 34, 0.62) 100%
+            ) !important;
+            backdrop-filter: blur(30px) saturate(200%) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.26) !important;
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+                0 24px 60px -12px rgba(0, 0, 0, 0.75) !important;
         }
 
         @keyframes specTabEnter {
@@ -215,8 +396,8 @@ function injectSmoothAnimations() {
             width: 34px;
             height: 34px;
             border-radius: 9999px;
-            border: 1.5px solid rgba(34, 211, 238, 0.55);
-            background: radial-gradient(circle, rgba(34, 211, 238, 0.22) 0%, transparent 70%);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.25) 0%, transparent 70%);
             pointer-events: none;
             animation: specBubbleHalo 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
@@ -245,21 +426,6 @@ function injectSmoothAnimations() {
 
         .spec-modal-box-out {
             animation: specModalClose 0.18s ease-in both;
-        }
-
-        /* Interaksi halus pada navigasi, tombol, dan panel */
-        .nav-btn {
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-                        background-color 0.22s ease,
-                        color 0.22s ease,
-                        border-color 0.22s ease,
-                        box-shadow 0.22s ease !important;
-        }
-        .nav-btn:hover {
-            transform: translateX(4px);
-        }
-        .nav-btn:active {
-            transform: scale(0.97);
         }
 
         button, .cat-filter-btn, .tier-filter-btn, .usecase-btn {
@@ -292,7 +458,9 @@ function injectSmoothAnimations() {
         #rec-main-card .grid > div:hover,
         #comparison-bars-container > div:hover {
             transform: translateY(-5px) scale(1.012);
-            box-shadow: 0 14px 28px -10px rgba(6, 182, 212, 0.24);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+                0 16px 32px -10px rgba(6, 182, 212, 0.28) !important;
         }
 
         .spec-ripple-dot {
@@ -300,7 +468,7 @@ function injectSmoothAnimations() {
             width: 90px;
             height: 90px;
             border-radius: 9999px;
-            background: radial-gradient(circle, rgba(34, 211, 238, 0.45) 0%, rgba(16, 185, 129, 0.15) 60%, transparent 100%);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(34, 211, 238, 0.2) 60%, transparent 100%);
             pointer-events: none;
             animation: specRippleWave 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
@@ -321,7 +489,30 @@ function injectSmoothAnimations() {
     });
 
     initCyberBinaryBackground();
+    initLiquidGlassScrollEffect();
     initScrollBubbleObserver();
+}
+
+// Efek pantulan tepi kaca dinamis saat halaman di-scroll (ala iPhone Liquid Glass)
+function initLiquidGlassScrollEffect() {
+    let ticking = false;
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                const y = window.scrollY || 0;
+                const pulse = Math.sin(y * 0.012) * 0.05;
+                const sheen = Math.min(0.36, Math.max(0.22, 0.26 + pulse));
+                const edgeAlpha = Math.min(0.30, Math.max(0.18, 0.22 + pulse * 0.8));
+                document.documentElement.style.setProperty("--glass-sheen-alpha", sheen.toFixed(3));
+                document.documentElement.style.setProperty("--glass-edge-glow", `rgba(255, 255, 255, ${edgeAlpha.toFixed(3)})`);
+                ticking = false;
+            });
+        },
+        { passive: true }
+    );
 }
 
 // ==================== BACKGROUND CYBER ANGKA BINER (0 & 1) ====================
@@ -366,7 +557,7 @@ function initCyberBinaryBackground() {
     function createStream(colIndex, randomStartY = false) {
         const length = 8 + Math.floor(Math.random() * 14);
         const chars = Array.from({ length }, () => (Math.random() > 0.5 ? "1" : "0"));
-        const isEmerald = Math.random() < 0.22;
+        const isEmerald = Math.random() < 0.24;
         return {
             x: colIndex * colSpacing + colSpacing / 2,
             y: randomStartY
@@ -377,7 +568,7 @@ function initCyberBinaryBackground() {
             chars,
             isEmerald,
             fontSize: Math.random() < 0.35 ? 12 : 14,
-            baseAlpha: 0.16 + Math.random() * 0.22,
+            baseAlpha: 0.20 + Math.random() * 0.24,
             tick: Math.floor(Math.random() * 30)
         };
     }
@@ -393,8 +584,7 @@ function initCyberBinaryBackground() {
         const cols = Math.ceil(width / colSpacing);
         streams = [];
         for (let i = 0; i < cols; i++) {
-            // Sebagian kolom aktif agar tampilan cyber rapi dan tidak terlalu penuh
-            if (Math.random() < 0.72) {
+            if (Math.random() < 0.76) {
                 streams.push(createStream(i, true));
             }
         }
@@ -434,15 +624,14 @@ function initCyberBinaryBackground() {
                     const dx = st.x - mouse.x;
                     const dy = charY - mouse.y;
                     const dist = Math.hypot(dx, dy);
-                    const hoverBoost = dist < 130 ? (1 - dist / 130) * 0.45 : 0;
+                    const hoverBoost = dist < 140 ? (1 - dist / 140) * 0.48 : 0;
 
                     if (j === 0) {
-                        // Kepala aliran digit biner dengan kilau terang
                         ctx.fillStyle = st.isEmerald
-                            ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.42 + hoverBoost)})`
-                            : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.45 + hoverBoost)})`;
+                            ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.44 + hoverBoost)})`
+                            : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.46 + hoverBoost)})`;
                     } else {
-                        const alpha = Math.min(0.85, st.baseAlpha * fade + hoverBoost * fade);
+                        const alpha = Math.min(0.88, st.baseAlpha * fade + hoverBoost * fade);
                         ctx.fillStyle = st.isEmerald
                             ? `rgba(16, 185, 129, ${alpha.toFixed(3)})`
                             : `rgba(34, 211, 238, ${alpha.toFixed(3)})`;
@@ -451,7 +640,6 @@ function initCyberBinaryBackground() {
                     ctx.fillText(st.chars[j], st.x, charY);
                 }
 
-                // Reset aliran ke atas setelah seluruh ekor melewati batas bawah layar
                 if (st.y - st.length * rowSpacing > height) {
                     const colIdx = Math.floor(st.x / colSpacing);
                     streams[s] = createStream(colIdx, false);
@@ -497,7 +685,6 @@ function initScrollBubbleObserver() {
                 if (entry.isIntersecting) {
                     triggerBubbleReveal(entry.target);
                 } else if (entry.boundingClientRect.top > window.innerHeight + 20) {
-                    // Reset saat scroll naik jauh agar animasi gelembung bermain lagi saat scroll turun
                     entry.target.classList.remove("spec-bubble-visible");
                 }
             });
@@ -525,7 +712,6 @@ function observeScrollBubbles(rootEl = document) {
 
         specScrollObserver.observe(el);
 
-        // Jika sudah terlihat di viewport saat ini, langsung munculkan dengan efek bubble
         const rect = el.getBoundingClientRect();
         if (rect.top < window.innerHeight - 15 && rect.bottom > 0) {
             requestAnimationFrame(() => triggerBubbleReveal(el));
@@ -771,11 +957,11 @@ function showToast(message, type = "success") {
     const toast = document.createElement("div");
     const bgColor =
         type === "warning"
-            ? "bg-amber-950/95 border-amber-500/50 text-amber-200"
+            ? "bg-amber-950/85 border-amber-400/50 text-amber-200"
             : type === "info"
-              ? "bg-cyan-950/95 border-cyan-500/50 text-cyan-200"
-              : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200";
-    toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-3 opacity-0 backdrop-blur-md ${bgColor}`;
+              ? "bg-cyan-950/85 border-cyan-400/50 text-cyan-200"
+              : "bg-emerald-950/85 border-emerald-400/50 text-emerald-200";
+    toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-3 opacity-0 backdrop-blur-xl ${bgColor}`;
     toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
     container.appendChild(toast);
     if (window.lucide) lucide.createIcons();
@@ -850,6 +1036,15 @@ function normalizeCatalogItem(row) {
 // ==================== INISIALISASI SISTEM ====================
 async function initSystem() {
     injectSmoothAnimations();
+    // Terapkan gaya kapsul Liquid Glass iPhone ke tombol navigasi sidebar saat halaman dibuka
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.className = "nav-btn spec-nav-pill w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-medium transition-all";
+    });
+    const initNav = document.getElementById("nav-dashboard");
+    if (initNav) {
+        initNav.className = "nav-btn spec-nav-pill-active w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-medium transition-all";
+    }
+
     if (window.lucide) lucide.createIcons();
     initGoogleAuth();
     try {
@@ -929,12 +1124,12 @@ function switchTab(tabName) {
     }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.className = "nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all";
+        btn.className = "nav-btn spec-nav-pill w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-medium transition-all";
     });
 
     const activeBtn = document.getElementById(`nav-${tabName}`);
     if (activeBtn) {
-        activeBtn.className = "nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-lg shadow-cyan-500/10";
+        activeBtn.className = "nav-btn spec-nav-pill-active w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-medium transition-all";
     }
 
     const titles = {
@@ -1051,7 +1246,6 @@ function updateDashboardStats(fromZero = false) {
     function stepCounter(now) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        // Kurva Ease-Out Expo: melaju cepat di awal, melambat halus menjelang angka akhir
         const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
 
         const curUnits = Math.round(start.totalUnits + (targets.totalUnits - start.totalUnits) * ease);
@@ -1089,10 +1283,10 @@ function updateDashboardStats(fromZero = false) {
 function filterCatalog(category, btnEl) {
     currentCatalogFilter = category;
     document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
-        btn.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center gap-1.5 transition-all";
+        btn.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 hover:bg-slate-700/80 border border-white/10 flex items-center gap-1.5 transition-all";
     });
     if (btnEl) {
-        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/20";
+        btnEl.className = "cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/25";
     }
     renderCatalog(document.getElementById("global-search").value);
 }
@@ -1124,26 +1318,26 @@ function renderCatalog(searchQuery = "") {
     document.getElementById("catalog-count-label").textContent = `Menampilkan ${filtered.length} perangkat`;
 
     if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-400 spec-anim-card">Tidak ditemukan perangkat yang sesuai filter.</div>`;
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-300 spec-anim-card">Tidak ditemukan perangkat yang sesuai filter.</div>`;
         return;
     }
 
     grid.innerHTML = filtered.map((hw, idx) => `
-        <div style="--stagger-delay: ${(idx % 3) * 80}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/40 transition-all group">
+        <div style="--stagger-delay: ${(idx % 3) * 80}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between transition-all group">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${hw.type} • ${hw.brand}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-slate-200 border border-white/15">${hw.type} • ${hw.brand}</span>
                         ${getTierBadgeHTML(hw.tier)}
                     </div>
-                    <span class="text-xs font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/20">Skor ${hw.overallScore}/100</span>
+                    <span class="text-xs font-mono font-bold text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded-md border border-cyan-400/30">Skor ${hw.overallScore}/100</span>
                 </div>
-                <h4 class="text-base font-bold text-white group-hover:text-cyan-400 transition-colors">${hw.name}</h4>
+                <h4 class="text-base font-bold text-white group-hover:text-cyan-300 transition-colors">${hw.name}</h4>
                 <div class="mt-3 space-y-1.5 text-xs bg-slate-900/75 p-3 rounded-xl border border-slate-800/80">
-                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">CPU/SoC:</span><span class="text-slate-200 font-medium line-clamp-1">${hw.cpu}</span></div>
-                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">GPU:</span><span class="text-slate-200 font-medium line-clamp-1">${hw.gpu}</span></div>
-                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">Memori:</span><span class="text-slate-300 line-clamp-1">${hw.ram} • ${hw.storage}</span></div>
-                    <div class="flex items-start gap-2"><span class="text-slate-500 w-16 shrink-0">Layar:</span><span class="text-slate-300 line-clamp-1">${hw.display}</span></div>
+                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">CPU/SoC:</span><span class="text-slate-100 font-medium line-clamp-1">${hw.cpu}</span></div>
+                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">GPU:</span><span class="text-slate-100 font-medium line-clamp-1">${hw.gpu}</span></div>
+                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">Memori:</span><span class="text-slate-200 line-clamp-1">${hw.ram} • ${hw.storage}</span></div>
+                    <div class="flex items-start gap-2"><span class="text-slate-400 w-16 shrink-0">Layar:</span><span class="text-slate-200 line-clamp-1">${hw.display}</span></div>
                 </div>
                 <div class="mt-3 grid grid-cols-2 gap-2 text-[11px] font-mono">
                     <div class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between">
@@ -1156,16 +1350,16 @@ function renderCatalog(searchQuery = "") {
                     </div>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
                 <div>
-                    <span class="text-[10px] text-slate-500 block">Harga Pasar</span>
+                    <span class="text-[10px] text-slate-400 block">Harga Pasar</span>
                     <span class="font-mono font-bold text-sm text-white">${formatRupiah(hw.price)}</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-400 border border-slate-700 transition-colors">
+                    <button onclick="addCatalogToInventory(${hw.rawId})" title="Catat ke Inventaris Aset" class="p-2 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-slate-200 hover:text-emerald-300 border border-white/15 transition-colors">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-semibold text-xs border border-cyan-500/30 transition-all flex items-center gap-1">
+                    <button onclick="quickCompare('${hw.type}', '${hw.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold text-xs border border-cyan-400/35 transition-all flex items-center gap-1">
                         <span>Bandingkan</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
@@ -1183,12 +1377,12 @@ function switchRecCategory(cat) {
     ["laptop", "hp", "pc"].forEach((k) => {
         const btn = document.getElementById(`rec-cat-${k}`);
         if (btn) {
-            btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all";
+            btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all";
         }
     });
     const activeBtn = document.getElementById(`rec-cat-${cat.toLowerCase()}`);
     if (activeBtn) {
-        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition-all shadow-md shadow-cyan-500/20";
+        activeBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-400 text-slate-950 transition-all shadow-md shadow-cyan-500/25";
     }
     updateRecommendation();
 }
@@ -1197,8 +1391,8 @@ function selectUseCase(useCase) {
     currentUseCase = useCase;
     document.querySelectorAll(".usecase-btn").forEach((btn) => {
         btn.className = btn.dataset.case === useCase
-            ? "usecase-btn w-full p-3.5 rounded-xl border border-cyan-500 bg-cyan-500/10 text-left transition-all"
-            : "usecase-btn w-full p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all";
+            ? "usecase-btn w-full p-3.5 rounded-xl border border-cyan-400/60 bg-cyan-500/15 text-left transition-all"
+            : "usecase-btn w-full p-3.5 rounded-xl border border-white/15 bg-slate-900/60 text-left hover:border-white/30 transition-all";
     });
     updateRecommendation();
 }
@@ -1265,7 +1459,7 @@ function updateRecommendation() {
     let outOfBudgetNote = "";
     if (candidates.length === 0) {
         candidates = [...categoryItems].sort((a, b) => a.price - b.price).slice(0, 5);
-        outOfBudgetNote = `<span class="text-xs text-amber-400 block mt-1">* Menampilkan 5 opsi ${currentRecCategory} terdekat karena anggaran di bawah harga minimum katalog.</span>`;
+        outOfBudgetNote = `<span class="text-xs text-amber-300 block mt-1">* Menampilkan 5 opsi ${currentRecCategory} terdekat karena anggaran di bawah harga minimum katalog.</span>`;
     }
 
     const rankedList = calculateSAWRanking(candidates, w);
@@ -1275,31 +1469,31 @@ function updateRecommendation() {
     mainCard.classList.add("spec-scroll-bubble");
     mainCard.classList.remove("spec-bubble-visible");
     mainCard.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-800">
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/15">
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${bestMatch.type}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">PERINGKAT #1 SAW (V<sub>1</sub> = ${bestMatch.sawScore})</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-slate-200 border border-white/15">${bestMatch.type}</span>
                     ${getTierBadgeHTML(bestMatch.tier)}
                 </div>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">${bestMatch.name}</h3>
                 ${outOfBudgetNote}
             </div>
             <div class="text-left sm:text-right">
-                <span class="text-[11px] text-slate-400 block">Harga Pasar (C5)</span>
-                <span class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-400">${formatRupiah(bestMatch.price)}</span>
+                <span class="text-[11px] text-slate-300 block">Harga Pasar (C5)</span>
+                <span class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-300">${formatRupiah(bestMatch.price)}</span>
             </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div style="--stagger-delay: 40ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
-            <div style="--stagger-delay: 110ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
-            <div style="--stagger-delay: 180ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-400">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
+            <div style="--stagger-delay: 40ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
+            <div style="--stagger-delay: 110ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-300">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
+            <div style="--stagger-delay: 180ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-300">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
         </div>
-        <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-xs text-slate-400">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-400 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
+        <div class="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-300">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-300 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30">Komparasi Side-by-Side</button>
-                <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl">Catat ke Inventaris</button>
+                <button onclick="quickCompare('${bestMatch.type}', '${bestMatch.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-cyan-300 border border-cyan-400/35">Komparasi Side-by-Side</button>
+                <button onclick="addCatalogToInventory(${bestMatch.rawId})" class="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl">Catat ke Inventaris</button>
             </div>
         </div>
     `;
@@ -1309,7 +1503,7 @@ function updateRecommendation() {
     rankingTableContainer.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
             <thead>
-                <tr class="bg-slate-900 border-b border-slate-800 text-slate-400">
+                <tr class="bg-slate-900 border-b border-white/15 text-slate-300">
                     <th class="py-2.5 px-3">Rank</th>
                     <th class="py-2.5 px-3">Model Perangkat</th>
                     <th class="py-2.5 px-3">Segmen</th>
@@ -1317,23 +1511,23 @@ function updateRecommendation() {
                     <th class="py-2.5 px-3 font-mono">C2 (GPU)</th>
                     <th class="py-2.5 px-3 font-mono">C3/C4</th>
                     <th class="py-2.5 px-3 font-mono">C5 (Harga)</th>
-                    <th class="py-2.5 px-3 font-mono text-emerald-400">Skor V<sub>i</sub></th>
+                    <th class="py-2.5 px-3 font-mono text-emerald-300">Skor V<sub>i</sub></th>
                     <th class="py-2.5 px-3 text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800/70">
+            <tbody class="divide-y divide-white/10">
                 ${rankedList.slice(0, 8).map((item, idx) => `
-                    <tr style="--stagger-delay: ${idx * 55}ms" class="spec-scroll-bubble hover:bg-slate-800/40 transition-colors ${idx === 0 ? "bg-cyan-950/20" : ""}">
-                        <td class="py-2.5 px-3 font-mono font-bold ${idx === 0 ? "text-cyan-400" : "text-slate-400"}">#${idx + 1}</td>
+                    <tr style="--stagger-delay: ${idx * 55}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${idx === 0 ? "bg-cyan-400/10" : ""}">
+                        <td class="py-2.5 px-3 font-mono font-bold ${idx === 0 ? "text-cyan-300" : "text-slate-400"}">#${idx + 1}</td>
                         <td class="py-2.5 px-3 font-semibold text-white">${item.name}</td>
                         <td class="py-2.5 px-3">${getTierBadgeHTML(item.tier)}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-300">${item.c1_cpu.toLocaleString("id-ID")}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-300">${item.c2_gpu.toLocaleString("id-ID")}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-300">${item.c3_ram}G/${item.c4_storage}G</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-300">${formatRupiah(item.c5_price)}</td>
-                        <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">${item.sawScore}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${item.c1_cpu.toLocaleString("id-ID")}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${item.c2_gpu.toLocaleString("id-ID")}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${item.c3_ram}G/${item.c4_storage}G</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-200">${formatRupiah(item.c5_price)}</td>
+                        <td class="py-2.5 px-3 font-mono font-bold text-emerald-300">${item.sawScore}</td>
                         <td class="py-2.5 px-3 text-right">
-                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 transition-colors">Bandingkan</button>
+                            <button onclick="quickCompare('${item.type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 transition-colors">Bandingkan</button>
                         </td>
                     </tr>
                 `).join("")}
@@ -1354,8 +1548,8 @@ function quickCompare(type, id) {
 
 function setCompareCount(count) {
     currentCompareCount = count;
-    document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
-    document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400";
+    document.getElementById("btn-comp-2").className = count === 2 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300";
+    document.getElementById("btn-comp-3").className = count === 3 ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300";
     document.getElementById("comp-selectors-grid").className = count === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-4 items-end" : "grid grid-cols-1 md:grid-cols-3 gap-4 items-end";
     const selC = document.getElementById("selector-c-wrapper");
     selC.classList.toggle("hidden", count === 2);
@@ -1367,10 +1561,10 @@ function setBenchmarkCategory(cat) {
     currentBenchCat = cat;
     ["laptop", "hp", "pc"].forEach((k) => {
         const btn = document.getElementById(`bench-cat-${k}`);
-        if (btn) btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
+        if (btn) btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/15";
     });
     const activeBtn = document.getElementById(`bench-cat-${cat.toLowerCase()}`);
-    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20";
+    if (activeBtn) activeBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/25";
     populateComparisonDropdowns(true);
 }
 
@@ -1457,19 +1651,19 @@ function renderComparison() {
 
     const winnerSummary = document.getElementById("comp-winner-summary");
     winnerSummary.innerHTML = `
-        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30"><span class="text-[10px] uppercase text-cyan-400 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-400 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
-        <div style="--stagger-delay: 80ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30"><span class="text-[10px] uppercase text-emerald-400 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-400 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
-        <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30"><span class="text-[10px] uppercase text-purple-400 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-400 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
+        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 backdrop-blur-md"><span class="text-[10px] uppercase text-cyan-300 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-300 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
+        <div style="--stagger-delay: 80ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 backdrop-blur-md"><span class="text-[10px] uppercase text-emerald-300 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-300 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
+        <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-500/15 border border-purple-400/35 backdrop-blur-md"><span class="text-[10px] uppercase text-purple-300 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-300 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
     `;
     observeScrollBubbles(winnerSummary);
 
     const ctx = document.getElementById("comparisonRadarChart").getContext("2d");
     if (radarChartInstance) radarChartInstance.destroy();
     const datasets = [
-        { label: hwA.name, data: [hwA.singleCore, hwA.multiCore, hwA.gaming, hwA.efficiency, hwA.valueScore], backgroundColor: "rgba(6, 182, 212, 0.22)", borderColor: "#06b6d4", borderWidth: 2 },
-        { label: hwB.name, data: [hwB.singleCore, hwB.multiCore, hwB.gaming, hwB.efficiency, hwB.valueScore], backgroundColor: "rgba(16, 185, 129, 0.22)", borderColor: "#10b981", borderWidth: 2 }
+        { label: hwA.name, data: [hwA.singleCore, hwA.multiCore, hwA.gaming, hwA.efficiency, hwA.valueScore], backgroundColor: "rgba(6, 182, 212, 0.24)", borderColor: "#22d3ee", borderWidth: 2 },
+        { label: hwB.name, data: [hwB.singleCore, hwB.multiCore, hwB.gaming, hwB.efficiency, hwB.valueScore], backgroundColor: "rgba(16, 185, 129, 0.24)", borderColor: "#34d399", borderWidth: 2 }
     ];
-    if (hwC) datasets.push({ label: hwC.name, data: [hwC.singleCore, hwC.multiCore, hwC.gaming, hwC.efficiency, hwC.valueScore], backgroundColor: "rgba(168, 85, 247, 0.22)", borderColor: "#a855f7", borderWidth: 2 });
+    if (hwC) datasets.push({ label: hwC.name, data: [hwC.singleCore, hwC.multiCore, hwC.gaming, hwC.efficiency, hwC.valueScore], backgroundColor: "rgba(168, 85, 247, 0.24)", borderColor: "#c084fc", borderWidth: 2 });
 
     radarChartInstance = new Chart(ctx, {
         type: "radar",
@@ -1478,8 +1672,8 @@ function renderComparison() {
             responsive: true,
             maintainAspectRatio: false,
             animation: { duration: 450, easing: "easeOutQuart" },
-            scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(148,163,184,0.15)" }, angleLines: { color: "rgba(148,163,184,0.15)" }, pointLabels: { color: "#cbd5e1" } } },
-            plugins: { legend: { position: "bottom", labels: { color: "#e2e8f0" } } }
+            scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(255,255,255,0.14)" }, angleLines: { color: "rgba(255,255,255,0.14)" }, pointLabels: { color: "#e2e8f0" } } },
+            plugins: { legend: { position: "bottom", labels: { color: "#f1f5f9" } } }
         }
     });
 
@@ -1493,10 +1687,10 @@ function renderComparison() {
     const barsContainer = document.getElementById("comparison-bars-container");
     barsContainer.innerHTML = metricDefs.map((m, idx) => `
         <div style="--stagger-delay: ${idx * 65}ms" class="spec-scroll-bubble p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
-            <div class="flex justify-between text-xs"><span class="text-slate-300 font-semibold">${m.label}</span><span class="font-mono"><span class="text-cyan-400">A:${hwA[m.key]}</span> <span class="text-emerald-400">B:${hwB[m.key]}</span>${hwC ? ` <span class="text-purple-400">C:${hwC[m.key]}</span>` : ""}</span></div>
-            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-cyan-500 h-full rounded-full transition-all duration-500" style="width:${hwA[m.key]}%"></div></div>
-            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width:${hwB[m.key]}%"></div></div>
-            ${hwC ? `<div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-purple-500 h-full rounded-full transition-all duration-500" style="width:${hwC[m.key]}%"></div></div>` : ""}
+            <div class="flex justify-between text-xs"><span class="text-slate-200 font-semibold">${m.label}</span><span class="font-mono"><span class="text-cyan-300">A:${hwA[m.key]}</span> <span class="text-emerald-300">B:${hwB[m.key]}</span>${hwC ? ` <span class="text-purple-300">C:${hwC[m.key]}</span>` : ""}</span></div>
+            <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-cyan-400 h-full rounded-full transition-all duration-500" style="width:${hwA[m.key]}%"></div></div>
+            <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width:${hwB[m.key]}%"></div></div>
+            ${hwC ? `<div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div class="bg-purple-400 h-full rounded-full transition-all duration-500" style="width:${hwC[m.key]}%"></div></div>` : ""}
         </div>
     `).join("");
     observeScrollBubbles(barsContainer);
@@ -1509,13 +1703,13 @@ function renderComparison() {
         { label: "Skor Benchmark GPU (C2)", getVal: (d) => `<span class="font-mono text-emerald-300">${d.c2_gpu.toLocaleString("id-ID")} pts</span>` },
         { label: "Kapasitas RAM & Storage", getVal: (d) => `${d.ram} • ${d.storage}` },
         { label: "Harga Perangkat (C5)", getVal: (d) => `<strong class="text-white font-mono">${formatRupiah(d.price)}</strong>` },
-        { label: "Rasio Price-to-Performance", getVal: (d) => `<strong class="text-emerald-400 font-mono">${d.priceToPerfRatio} pts / Juta Rp</strong>` }
+        { label: "Rasio Price-to-Performance", getVal: (d) => `<strong class="text-emerald-300 font-mono">${d.priceToPerfRatio} pts / Juta Rp</strong>` }
     ];
     const specTableContainer = document.getElementById("comparison-spec-table");
     specTableContainer.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
-            <thead><tr class="bg-slate-900 border-b border-slate-800"><th class="py-3 px-4 text-slate-400">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-400">${hwA.name}</th><th class="py-3 px-4 text-emerald-400">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-400">${hwC.name}</th>` : ""}</tr></thead>
-            <tbody class="divide-y divide-slate-800/70">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 45}ms" class="spec-scroll-bubble hover:bg-slate-800/30 transition-colors"><td class="py-2.5 px-4 text-slate-400 bg-slate-900/40">${r.label}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-200">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
+            <thead><tr class="bg-slate-900 border-b border-white/15"><th class="py-3 px-4 text-slate-300">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-300">${hwA.name}</th><th class="py-3 px-4 text-emerald-300">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-300">${hwC.name}</th>` : ""}</tr></thead>
+            <tbody class="divide-y divide-white/10">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 45}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors"><td class="py-2.5 px-4 text-slate-300 bg-white/5">${r.label}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-100">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-100">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
         </table>
     `;
     observeScrollBubbles(specTableContainer);
@@ -1636,7 +1830,7 @@ function renderInventoryTable(globalQuery = null) {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500 text-sm">Tidak ada data inventaris aset yang sesuai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">Tidak ada data inventaris aset yang sesuai.</td></tr>`;
         return;
     }
 
@@ -1645,18 +1839,18 @@ function renderInventoryTable(globalQuery = null) {
         const perf = Number(item.skor_performa || 70);
         const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
         return `
-            <tr style="--stagger-delay: ${(idx % 8) * 50}ms" class="spec-scroll-bubble hover:bg-slate-800/40 transition-colors ${isChecked ? "bg-cyan-950/25" : ""}">
+            <tr style="--stagger-delay: ${(idx % 8) * 50}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${isChecked ? "bg-cyan-400/15" : ""}">
                 <td class="py-3 px-3 text-center"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleInventoryCompare(${item.id}, this)" class="w-4 h-4 rounded cursor-pointer"></td>
-                <td class="py-3 px-3 font-mono text-xs text-cyan-400 font-semibold">${item.kode_aset}<span class="block text-[10px] text-slate-500 font-sans">${item.sistem_pendingin || ""}</span></td>
+                <td class="py-3 px-3 font-mono text-xs text-cyan-300 font-semibold">${item.kode_aset}<span class="block text-[10px] text-slate-400 font-sans">${item.sistem_pendingin || ""}</span></td>
                 <td class="py-3 px-3"><div class="font-semibold text-white">${item.nama_perangkat}</div><div class="mt-1">${getTierBadgeHTML(seg)}</div></td>
-                <td class="py-3 px-3 text-xs text-slate-300">${item.prosesor_chipset}<span class="block text-slate-400">${item.gpu_grafis} • ${item.ram_gb}GB/${item.storage_gb}GB</span></td>
+                <td class="py-3 px-3 text-xs text-slate-200">${item.prosesor_chipset}<span class="block text-slate-300">${item.gpu_grafis} • ${item.ram_gb}GB/${item.storage_gb}GB</span></td>
                 <td class="py-3 px-3">${getStatusBadgeHTML(item.kondisi)}</td>
-                <td class="py-3 px-3 text-xs text-slate-200 font-medium">${item.pemilik_divisi}</td>
-                <td class="py-3 px-3 text-xs text-slate-400 max-w-[180px] truncate" title="${item.catatan_aset || '-'}">${item.catatan_aset || "-"}</td>
+                <td class="py-3 px-3 text-xs text-slate-100 font-medium">${item.pemilik_divisi}</td>
+                <td class="py-3 px-3 text-xs text-slate-300 max-w-[180px] truncate" title="${item.catatan_aset || '-'}">${item.catatan_aset || "-"}</td>
                 <td class="py-3 px-3 text-right whitespace-nowrap">
-                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-1.5 rounded-lg bg-slate-800 text-purple-400 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
-                    <button onclick="openEditAssetModal(${item.id})" class="p-1.5 rounded-lg bg-slate-800 text-cyan-400 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
-                    <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-slate-800 text-rose-400" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button onclick="quickCompare('Laptop', 'inv-${item.id}')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-purple-300 mr-1" title="Bandingkan"><i data-lucide="git-compare" class="w-4 h-4"></i></button>
+                    <button onclick="openEditAssetModal(${item.id})" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 mr-1" title="Update Status / Upgrade"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                    <button onclick="deleteAsset(${item.id})" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-rose-300" title="Hapus Aset"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </td>
             </tr>
         `;
