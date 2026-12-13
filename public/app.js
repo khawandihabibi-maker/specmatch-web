@@ -61,14 +61,14 @@ function injectSmoothAnimations() {
         @keyframes specBubbleRise {
             0% {
                 opacity: 0;
-                transform: translateY(42px) scale(0.88);
+                transform: translateY(38px) scale(0.9);
             }
             55% {
                 opacity: 1;
-                transform: translateY(-7px) scale(1.025);
+                transform: translateY(-6px) scale(1.02);
             }
             78% {
-                transform: translateY(2px) scale(0.995);
+                transform: translateY(2px) scale(0.996);
             }
             100% {
                 opacity: 1;
@@ -128,13 +128,13 @@ function injectSmoothAnimations() {
         /* State awal elemen sebelum masuk layar saat scroll */
         .spec-scroll-bubble {
             opacity: 0;
-            transform: translateY(42px) scale(0.88);
+            transform: translateY(38px) scale(0.9);
             will-change: transform, opacity;
         }
 
         /* State aktif saat elemen tersentuh scroll ke bawah */
         .spec-scroll-bubble.spec-bubble-visible {
-            animation: specBubbleRise 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) var(--stagger-delay, 0ms) both;
+            animation: specBubbleRise 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--stagger-delay, 0ms) both;
         }
 
         .spec-bubble-ring {
@@ -204,16 +204,24 @@ function injectSmoothAnimations() {
             transform: scale(0.96);
         }
 
-        #catalog-grid > .glass-panel {
+        /* Hover melayang seragam untuk semua kartu katalog, pemenang komparasi, kriteria SAW & metrik */
+        #catalog-grid > .glass-panel,
+        #comp-winner-summary > div,
+        #rec-main-card .grid > div,
+        #comparison-bars-container > div {
             position: relative;
             overflow: hidden;
             transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
                         border-color 0.25s ease,
                         box-shadow 0.25s ease !important;
         }
-        #catalog-grid > .glass-panel:hover {
-            transform: translateY(-6px) scale(1.012);
-            box-shadow: 0 16px 32px -10px rgba(6, 182, 212, 0.26);
+
+        #catalog-grid > .glass-panel:hover,
+        #comp-winner-summary > div:hover,
+        #rec-main-card .grid > div:hover,
+        #comparison-bars-container > div:hover {
+            transform: translateY(-5px) scale(1.012);
+            box-shadow: 0 14px 28px -10px rgba(6, 182, 212, 0.24);
         }
 
         .spec-ripple-dot {
@@ -248,8 +256,17 @@ function triggerBubbleReveal(el) {
     if (!el || el.classList.contains("spec-bubble-visible")) return;
     el.classList.add("spec-bubble-visible");
 
-    // Tambahkan efek cincin gelembung tipis saat kartu muncul
-    if (el.closest("#catalog-grid")) {
+    // Cincin gelembung tipis untuk kartu-kartu sorotan di semua tab
+    const isHaloCard =
+        el.closest("#catalog-grid") ||
+        el.closest("#comp-winner-summary") ||
+        el.id === "rec-main-card" ||
+        el.closest("#rec-main-card .grid");
+
+    if (isHaloCard) {
+        if (getComputedStyle(el).position === "static") {
+            el.style.position = "relative";
+        }
         const ring = document.createElement("span");
         ring.className = "spec-bubble-ring";
         el.appendChild(ring);
@@ -266,24 +283,25 @@ function initScrollBubbleObserver() {
                 if (entry.isIntersecting) {
                     triggerBubbleReveal(entry.target);
                 } else if (entry.boundingClientRect.top > window.innerHeight + 20) {
-                    // Reset jika pengguna scroll balik ke atas jauh sehingga kartu turun ke bawah layar lagi
+                    // Reset saat scroll naik jauh agar animasi gelembung bermain lagi saat scroll turun
                     entry.target.classList.remove("spec-bubble-visible");
                 }
             });
         },
         {
             root: null,
-            threshold: 0.08,
-            rootMargin: "0px 0px -24px 0px"
+            threshold: 0.06,
+            rootMargin: "0px 0px -20px 0px"
         }
     );
 }
 
 function observeScrollBubbles(rootEl = document) {
+    if (!rootEl) return;
     const targets = rootEl.querySelectorAll(".spec-scroll-bubble");
     targets.forEach((el, idx) => {
         if (!el.style.getPropertyValue("--stagger-delay")) {
-            el.style.setProperty("--stagger-delay", `${(idx % 3) * 75}ms`);
+            el.style.setProperty("--stagger-delay", `${(idx % 4) * 70}ms`);
         }
 
         if (!specScrollObserver) {
@@ -293,22 +311,33 @@ function observeScrollBubbles(rootEl = document) {
 
         specScrollObserver.observe(el);
 
-        // Jika sudah berada di area layar saat ini, langsung munculkan secara halus
+        // Jika sudah terlihat di viewport saat ini, langsung munculkan dengan efek bubble
         const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight - 20 && rect.bottom > 0) {
+        if (rect.top < window.innerHeight - 15 && rect.bottom > 0) {
             requestAnimationFrame(() => triggerBubbleReveal(el));
         }
     });
 }
 
-function setupDashboardPanelsBubble() {
-    const dashboardPanels = document.querySelectorAll("#tab-dashboard > div:not(#catalog-grid), #tab-dashboard .glass-panel");
-    dashboardPanels.forEach((panel, idx) => {
+function applyBubbleRevealToTab(tabEl, reset = false) {
+    if (!tabEl) return;
+    const panels = tabEl.querySelectorAll(".glass-panel");
+    panels.forEach((panel, idx) => {
         if (panel.closest("#catalog-grid")) return;
         panel.classList.add("spec-scroll-bubble");
-        panel.style.setProperty("--stagger-delay", `${(idx % 4) * 65}ms`);
+        panel.style.setProperty("--stagger-delay", `${(idx % 4) * 70}ms`);
+        if (reset) {
+            panel.classList.remove("spec-bubble-visible");
+        }
     });
-    observeScrollBubbles(document.getElementById("tab-dashboard") || document);
+
+    if (reset) {
+        tabEl.querySelectorAll(".spec-scroll-bubble").forEach((el) => {
+            el.classList.remove("spec-bubble-visible");
+        });
+    }
+
+    observeScrollBubbles(tabEl);
 }
 
 function replayAnimation(el, className) {
@@ -615,12 +644,14 @@ async function initSystem() {
         console.error(e);
     }
     updateDashboardStats();
-    setupDashboardPanelsBubble();
     renderCatalog();
     updateRecommendation();
     setBenchmarkCategory("Laptop");
     renderInventoryTable();
-    replayAnimation(document.getElementById("tab-dashboard"), "spec-anim-tab");
+
+    const dashTab = document.getElementById("tab-dashboard");
+    replayAnimation(dashTab, "spec-anim-tab");
+    applyBubbleRevealToTab(dashTab, true);
     if (window.lucide) lucide.createIcons();
 }
 
@@ -709,10 +740,13 @@ function switchTab(tabName) {
     }
 
     if (tabName === "benchmark") populateComparisonDropdowns(false);
-    if (tabName === "dashboard") {
-        setupDashboardPanelsBubble();
-        renderCatalog(document.getElementById("global-search").value);
-    }
+    if (tabName === "dashboard") renderCatalog(document.getElementById("global-search").value);
+    if (tabName === "rekomendasi") updateRecommendation();
+    if (tabName === "inventaris") renderInventoryTable();
+
+    // Terapkan animasi bubble pop-up saat scroll pada semua panel di tab aktif
+    applyBubbleRevealToTab(targetTab, true);
+
     if (window.innerWidth < 1024) document.getElementById("sidebar").classList.add("hidden");
 }
 
@@ -941,6 +975,8 @@ function updateRecommendation() {
     const bestMatch = rankedList[0];
 
     const mainCard = document.getElementById("rec-main-card");
+    mainCard.classList.add("spec-scroll-bubble");
+    mainCard.classList.remove("spec-bubble-visible");
     mainCard.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-800">
             <div>
@@ -958,9 +994,9 @@ function updateRecommendation() {
             </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
-            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
-            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-400">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
+            <div style="--stagger-delay: 40ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-cyan-400 font-semibold">C1 • Prosesor &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.cpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c1_cpu.toLocaleString("id-ID")} (r₁=${bestMatch.norm.r1})</span></div>
+            <div style="--stagger-delay: 110ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-emerald-400 font-semibold">C2 • Kartu Grafis &amp; Skor</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.gpu}</p><span class="text-[11px] font-mono text-slate-400">Benchmark: ${bestMatch.c2_gpu.toLocaleString("id-ID")} (r₂=${bestMatch.norm.r2})</span></div>
+            <div style="--stagger-delay: 180ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-[11px] uppercase text-purple-400 font-semibold">C3 &amp; C4 • Memori &amp; Storage</span><p class="font-bold text-white text-xs sm:text-sm mt-1">${bestMatch.ram} • ${bestMatch.storage}</p><span class="text-[11px] font-mono text-slate-400">r₃=${bestMatch.norm.r3} • r₄=${bestMatch.norm.r4}</span></div>
         </div>
         <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-slate-400">Rasio Price-to-Performance: <span class="font-mono font-bold text-emerald-400 text-sm">${bestMatch.priceToPerfRatio} pts/Jt</span></div>
@@ -970,9 +1006,10 @@ function updateRecommendation() {
             </div>
         </div>
     `;
-    replayAnimation(mainCard, "spec-anim-card");
+    observeScrollBubbles(mainCard.parentElement);
 
-    document.getElementById("saw-ranking-table").innerHTML = `
+    const rankingTableContainer = document.getElementById("saw-ranking-table");
+    rankingTableContainer.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-900 border-b border-slate-800 text-slate-400">
@@ -989,7 +1026,7 @@ function updateRecommendation() {
             </thead>
             <tbody class="divide-y divide-slate-800/70">
                 ${rankedList.slice(0, 8).map((item, idx) => `
-                    <tr class="hover:bg-slate-800/40 transition-colors ${idx === 0 ? "bg-cyan-950/20" : ""}">
+                    <tr style="--stagger-delay: ${idx * 55}ms" class="spec-scroll-bubble hover:bg-slate-800/40 transition-colors ${idx === 0 ? "bg-cyan-950/20" : ""}">
                         <td class="py-2.5 px-3 font-mono font-bold ${idx === 0 ? "text-cyan-400" : "text-slate-400"}">#${idx + 1}</td>
                         <td class="py-2.5 px-3 font-semibold text-white">${item.name}</td>
                         <td class="py-2.5 px-3">${getTierBadgeHTML(item.tier)}</td>
@@ -1006,6 +1043,7 @@ function updateRecommendation() {
             </tbody>
         </table>
     `;
+    observeScrollBubbles(rankingTableContainer);
     if (window.lucide) lucide.createIcons();
 }
 
@@ -1122,11 +1160,11 @@ function renderComparison() {
 
     const winnerSummary = document.getElementById("comp-winner-summary");
     winnerSummary.innerHTML = `
-        <div class="p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30"><span class="text-[10px] uppercase text-cyan-400 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-400 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
-        <div class="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30"><span class="text-[10px] uppercase text-emerald-400 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-400 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
-        <div class="p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30"><span class="text-[10px] uppercase text-purple-400 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-400 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
+        <div style="--stagger-delay: 0ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30"><span class="text-[10px] uppercase text-cyan-400 font-bold">Benchmark Tertinggi</span><p class="text-sm font-bold text-white">${highestPerf.name}</p><span class="text-xs text-slate-400 font-mono">Skor ${highestPerf.overallScore}/100</span></div>
+        <div style="--stagger-delay: 80ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30"><span class="text-[10px] uppercase text-emerald-400 font-bold">Price-to-Performance Terbaik</span><p class="text-sm font-bold text-white">${bestRatio.name}</p><span class="text-xs text-slate-400 font-mono">${bestRatio.priceToPerfRatio} pts / Juta Rp</span></div>
+        <div style="--stagger-delay: 160ms" class="spec-scroll-bubble p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30"><span class="text-[10px] uppercase text-purple-400 font-bold">Komputasi GPU Tertinggi</span><p class="text-sm font-bold text-white">${highestGPU.name}</p><span class="text-xs text-slate-400 font-mono">${highestGPU.c2_gpu.toLocaleString("id-ID")} pts</span></div>
     `;
-    replayAnimation(winnerSummary, "spec-anim-card");
+    observeScrollBubbles(winnerSummary);
 
     const ctx = document.getElementById("comparisonRadarChart").getContext("2d");
     if (radarChartInstance) radarChartInstance.destroy();
@@ -1155,14 +1193,16 @@ function renderComparison() {
         { key: "efficiency", label: "Efisiensi Termal & Daya" },
         { key: "valueScore", label: "Rasio Price-to-Performance" }
     ];
-    document.getElementById("comparison-bars-container").innerHTML = metricDefs.map((m) => `
-        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
+    const barsContainer = document.getElementById("comparison-bars-container");
+    barsContainer.innerHTML = metricDefs.map((m, idx) => `
+        <div style="--stagger-delay: ${idx * 65}ms" class="spec-scroll-bubble p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
             <div class="flex justify-between text-xs"><span class="text-slate-300 font-semibold">${m.label}</span><span class="font-mono"><span class="text-cyan-400">A:${hwA[m.key]}</span> <span class="text-emerald-400">B:${hwB[m.key]}</span>${hwC ? ` <span class="text-purple-400">C:${hwC[m.key]}</span>` : ""}</span></div>
             <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-cyan-500 h-full rounded-full transition-all duration-500" style="width:${hwA[m.key]}%"></div></div>
             <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width:${hwB[m.key]}%"></div></div>
             ${hwC ? `<div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-purple-500 h-full rounded-full transition-all duration-500" style="width:${hwC[m.key]}%"></div></div>` : ""}
         </div>
     `).join("");
+    observeScrollBubbles(barsContainer);
 
     const specRows = [
         { label: "Segmen Kelas", getVal: (d) => getTierBadgeHTML(d.tier) },
@@ -1174,12 +1214,14 @@ function renderComparison() {
         { label: "Harga Perangkat (C5)", getVal: (d) => `<strong class="text-white font-mono">${formatRupiah(d.price)}</strong>` },
         { label: "Rasio Price-to-Performance", getVal: (d) => `<strong class="text-emerald-400 font-mono">${d.priceToPerfRatio} pts / Juta Rp</strong>` }
     ];
-    document.getElementById("comparison-spec-table").innerHTML = `
+    const specTableContainer = document.getElementById("comparison-spec-table");
+    specTableContainer.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
             <thead><tr class="bg-slate-900 border-b border-slate-800"><th class="py-3 px-4 text-slate-400">Parameter Kriteria</th><th class="py-3 px-4 text-cyan-400">${hwA.name}</th><th class="py-3 px-4 text-emerald-400">${hwB.name}</th>${hwC ? `<th class="py-3 px-4 text-purple-400">${hwC.name}</th>` : ""}</tr></thead>
-            <tbody class="divide-y divide-slate-800/70">${specRows.map((r) => `<tr class="hover:bg-slate-800/30 transition-colors"><td class="py-2.5 px-4 text-slate-400 bg-slate-900/40">${r.label}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-200">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
+            <tbody class="divide-y divide-slate-800/70">${specRows.map((r, idx) => `<tr style="--stagger-delay: ${idx * 45}ms" class="spec-scroll-bubble hover:bg-slate-800/30 transition-colors"><td class="py-2.5 px-4 text-slate-400 bg-slate-900/40">${r.label}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwA)}</td><td class="py-2.5 px-4 text-slate-200">${r.getVal(hwB)}</td>${hwC ? `<td class="py-2.5 px-4 text-slate-200">${r.getVal(hwC)}</td>` : ""}</tr>`).join("")}</tbody>
         </table>
     `;
+    observeScrollBubbles(specTableContainer);
 }
 
 // ==================== MODUL 4: MANAJEMEN INVENTARIS ASET ====================
@@ -1301,12 +1343,12 @@ function renderInventoryTable(globalQuery = null) {
         return;
     }
 
-    tbody.innerHTML = filtered.map((item) => {
+    tbody.innerHTML = filtered.map((item, idx) => {
         const isChecked = selectedInventoryIds.includes(item.id);
         const perf = Number(item.skor_performa || 70);
         const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
         return `
-            <tr class="hover:bg-slate-800/40 transition-colors ${isChecked ? "bg-cyan-950/25" : ""}">
+            <tr style="--stagger-delay: ${(idx % 8) * 50}ms" class="spec-scroll-bubble hover:bg-slate-800/40 transition-colors ${isChecked ? "bg-cyan-950/25" : ""}">
                 <td class="py-3 px-3 text-center"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleInventoryCompare(${item.id}, this)" class="w-4 h-4 rounded cursor-pointer"></td>
                 <td class="py-3 px-3 font-mono text-xs text-cyan-400 font-semibold">${item.kode_aset}<span class="block text-[10px] text-slate-500 font-sans">${item.sistem_pendingin || ""}</span></td>
                 <td class="py-3 px-3"><div class="font-semibold text-white">${item.nama_perangkat}</div><div class="mt-1">${getTierBadgeHTML(seg)}</div></td>
@@ -1322,6 +1364,8 @@ function renderInventoryTable(globalQuery = null) {
             </tr>
         `;
     }).join("");
+
+    observeScrollBubbles(tbody);
     if (window.lucide) lucide.createIcons();
 }
 
