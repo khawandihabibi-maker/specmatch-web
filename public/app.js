@@ -762,7 +762,7 @@ function closeMobileSidebar() {
     if (backdrop) backdrop.remove();
 }
 
-// ==================== BACKGROUND CYBER ANGKA BINER BERJALAN 60 FPS ====================
+// ==================== BACKGROUND CYBER ANGKA BINER BERJALAN 60 FPS (KALEM) ====================
 function initCyberBinaryBackground() {
     if (document.getElementById("specmatch-cyber-canvas")) return;
 
@@ -804,11 +804,11 @@ function initCyberBinaryBackground() {
             streams.push({
                 x: i * colSpacing + colSpacing / 2,
                 y: Math.random() * (height + length * rowSpacing) - length * rowSpacing,
-                speed: 75 + Math.random() * 95, // piksel per detik (halus di 60 FPS)
+                speed: 28 + Math.random() * 34,
                 length,
                 chars,
                 isEmerald: i % 3 === 0,
-                flipTimer: Math.random() * 0.4
+                flipTimer: Math.random() * 0.6
             });
         }
     }
@@ -851,7 +851,7 @@ function initCyberBinaryBackground() {
             s.y += s.speed * dt;
             s.flipTimer += dt;
 
-            if (s.flipTimer >= 0.22) {
+            if (s.flipTimer >= 0.45) {
                 s.flipTimer = 0;
                 const randIdx = Math.floor(Math.random() * s.length);
                 s.chars[randIdx] = s.chars[randIdx] === "1" ? "0" : "1";
@@ -859,7 +859,7 @@ function initCyberBinaryBackground() {
 
             if (s.y - s.length * rowSpacing > height) {
                 s.y = -rowSpacing;
-                s.speed = 75 + Math.random() * 95;
+                s.speed = 28 + Math.random() * 34;
             }
 
             for (let j = 0; j < s.length; j++) {
