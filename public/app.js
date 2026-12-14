@@ -63,37 +63,32 @@ function isLightModeActive() {
     return savedTheme === "light";
 }
 
-function syncLiquidGlassTheme() {
+function syncClearGlassTheme() {
     if (!document.body) return;
     const isLight = isLightModeActive();
     document.body.classList.toggle("specmatch-light", isLight);
-    if (typeof window.redrawCyberBinaryStatic === "function") {
-        window.redrawCyberBinaryStatic();
-    }
 }
 
-// ==================== ENGINE LIQUID GLASS, RESPONSIVE UI & CYBER BINARY ====================
+// ==================== ENGINE KACA BENING (CLEAR GLASS) & 60 FPS UI ====================
 function injectSmoothAnimations() {
     if (document.getElementById("specmatch-motion-styles")) return;
 
     const style = document.createElement("style");
     style.id = "specmatch-motion-styles";
     style.textContent = `
-        /* Transisi tema halus saat ganti Dark / Light Mode */
+        /* Transisi tema & interaksi 60 FPS */
         body, #sidebar, header, .glass-panel, input, select, textarea, .nav-btn {
-            transition: background-color 0.28s ease, color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, transform 0.22s ease;
+            transition: background-color 0.25s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* ==================== DARK MODE LIQUID GLASS (DEFAULT) ==================== */
+        /* ==================== DARK MODE KACA BENING (CLEAR GLASS) ==================== */
         body {
-            background-color: #030816 !important;
+            background-color: #020617 !important;
             background-image:
-                radial-gradient(circle at 12% 16%, rgba(34, 211, 238, 0.28) 0%, transparent 40%),
-                radial-gradient(circle at 86% 22%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
-                radial-gradient(circle at 52% 52%, rgba(14, 165, 233, 0.12) 0%, transparent 48%),
-                radial-gradient(circle at 78% 84%, rgba(16, 185, 129, 0.22) 0%, transparent 44%),
-                linear-gradient(180deg, #020617 0%, #051126 50%, #020617 100%) !important;
-            background-attachment: scroll !important;
+                radial-gradient(circle at 15% 18%, rgba(34, 211, 238, 0.20) 0%, transparent 42%),
+                radial-gradient(circle at 85% 24%, rgba(56, 189, 248, 0.16) 0%, transparent 44%),
+                radial-gradient(circle at 75% 84%, rgba(16, 185, 129, 0.18) 0%, transparent 45%),
+                linear-gradient(180deg, #020617 0%, #040d21 50%, #020617 100%) !important;
         }
 
         #specmatch-cyber-grid {
@@ -102,9 +97,9 @@ function injectSmoothAnimations() {
             z-index: 0;
             pointer-events: none;
             background-image:
-                linear-gradient(to right, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(34, 211, 238, 0.055) 1px, transparent 1px);
-            background-size: 40px 40px;
+                linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+            background-size: 42px 42px;
         }
 
         #specmatch-cyber-canvas {
@@ -114,7 +109,6 @@ function injectSmoothAnimations() {
             height: 100%;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.90;
         }
 
         /* ==================== HIERARKI TIPOGRAFI & STATISTIK ==================== */
@@ -189,55 +183,54 @@ function injectSmoothAnimations() {
             position: fixed;
             inset: 0;
             z-index: 50;
-            background: rgba(2, 6, 23, 0.62);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            background: rgba(2, 6, 23, 0.72);
             animation: specBackdropFade 0.2s ease-out both;
         }
 
         @keyframes specSidebarSlideIn {
-            0% { opacity: 0; transform: translateX(-22px); }
-            100% { opacity: 1; transform: translateX(0); }
+            0% { opacity: 0; transform: translate3d(-20px, 0, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         .spec-sidebar-open {
-            animation: specSidebarSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: specSidebarSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        /* ==================== SIDEBAR, HEADER & GLASS PANEL ==================== */
+        /* ==================== KACA BENING (TANPA BLUR -> BEBAS FLICKER 100%) ==================== */
+        #sidebar,
+        header,
+        .glass-panel,
+        #asset-modal > div,
+        #edit-asset-modal > div,
+        #catalog-detail-modal > div {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
         #sidebar {
             background:
-                radial-gradient(140% 60% at 0% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
                 linear-gradient(
                     165deg,
-                    rgba(255, 255, 255, 0.12) 0%,
-                    rgba(12, 24, 46, 0.56) 48%,
-                    rgba(6, 14, 30, 0.72) 100%
+                    rgba(15, 28, 54, 0.78) 0%,
+                    rgba(6, 14, 30, 0.86) 100%
                 ) !important;
-            backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
-            -webkit-backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
-            border-right: 1px solid rgba(255, 255, 255, 0.26) !important;
+            border-right: 1px solid rgba(165, 243, 252, 0.26) !important;
             box-shadow:
-                inset -1px 0 1px 0 rgba(255, 255, 255, 0.26),
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.42),
-                14px 0 36px -12px rgba(2, 6, 23, 0.68) !important;
+                inset -1px 0 0 0 rgba(255, 255, 255, 0.18),
+                12px 0 32px -12px rgba(2, 6, 23, 0.75) !important;
         }
 
         #sidebar > div:first-child div[class*="rounded-"] {
-            background:
-                radial-gradient(100% 100% at 20% 15%, rgba(255, 255, 255, 0.38) 0%, transparent 60%),
-                linear-gradient(135deg, rgba(34, 211, 238, 0.34) 0%, rgba(16, 185, 129, 0.24) 100%) !important;
-            border: 1px solid rgba(165, 243, 252, 0.55) !important;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.26) 0%, rgba(16, 185, 129, 0.22) 100%) !important;
+            border: 1px solid rgba(165, 243, 252, 0.50) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.65),
-                inset 0 -1px 1px 0 rgba(34, 211, 238, 0.35),
-                0 6px 20px -4px rgba(34, 211, 238, 0.45) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.50),
+                0 6px 18px -4px rgba(34, 211, 238, 0.35) !important;
         }
 
         #sidebar > div:first-child div[class*="rounded-"] svg {
             color: #a5f3fc !important;
             stroke: #a5f3fc !important;
-            filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
         }
 
         @media (min-width: 1024px) {
@@ -250,58 +243,52 @@ function injectSmoothAnimations() {
         }
 
         header {
-            background:
-                linear-gradient(
-                    180deg,
-                    rgba(255, 255, 255, 0.13) 0%,
-                    rgba(11, 22, 42, 0.50) 100%
-                ) !important;
-            backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
-            -webkit-backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+            background: linear-gradient(
+                180deg,
+                rgba(12, 24, 48, 0.76) 0%,
+                rgba(6, 14, 30, 0.82) 100%
+            ) !important;
+            border-bottom: 1px solid rgba(165, 243, 252, 0.24) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
-                inset 0 -1px 0 0 rgba(103, 232, 249, 0.16),
-                0 10px 28px -12px rgba(2, 6, 23, 0.58) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+                0 8px 24px -10px rgba(2, 6, 23, 0.65) !important;
         }
 
-        /* Kunci layer GPU agar backdrop-filter bebas flicker */
-        .glass-panel, #sidebar, header {
-            transform: translate3d(0, 0, 0);
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-        }
-
+        /* Kartu Kaca Bening: transparan jernih dengan kilau tepi kaca */
         .glass-panel {
             background:
-                radial-gradient(120% 75% at 10% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 72%),
                 linear-gradient(
                     145deg,
-                    rgba(255, 255, 255, 0.13) 0%,
-                    rgba(14, 26, 48, 0.48) 48%,
-                    rgba(8, 18, 36, 0.58) 100%
+                    rgba(255, 255, 255, 0.11) 0%,
+                    rgba(10, 22, 44, 0.54) 38%,
+                    rgba(5, 13, 28, 0.64) 100%
                 ) !important;
-            backdrop-filter: blur(10px) saturate(155%) brightness(1.05) !important;
-            -webkit-backdrop-filter: blur(10px) saturate(155%) brightness(1.05) !important;
-            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            border: 1px solid rgba(186, 230, 253, 0.30) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.48),
-                inset 1px 0 1px 0 rgba(255, 255, 255, 0.22),
-                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.24),
-                0 14px 34px -10px rgba(2, 6, 23, 0.65),
-                0 0 24px -12px rgba(34, 211, 238, 0.20) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+                inset 1px 0 0 0 rgba(255, 255, 255, 0.18),
+                inset 0 -1px 0 0 rgba(34, 211, 238, 0.22),
+                0 12px 28px -10px rgba(2, 6, 23, 0.70) !important;
         }
 
         .glass-panel:hover {
-            border-color: rgba(165, 243, 252, 0.46) !important;
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(255, 255, 255, 0.15) 0%,
+                    rgba(12, 26, 52, 0.58) 38%,
+                    rgba(6, 16, 34, 0.68) 100%
+                ) !important;
+            border-color: rgba(103, 232, 249, 0.55) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.60),
-                inset 1px 0 1px 0 rgba(255, 255, 255, 0.30),
-                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.36),
-                0 18px 38px -10px rgba(2, 6, 23, 0.72),
-                0 0 28px -8px rgba(34, 211, 238, 0.30) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.58),
+                inset 1px 0 0 0 rgba(255, 255, 255, 0.26),
+                inset 0 -1px 0 0 rgba(34, 211, 238, 0.36),
+                0 16px 34px -10px rgba(2, 6, 23, 0.78),
+                0 0 22px -8px rgba(34, 211, 238, 0.25) !important;
         }
 
+        /* Sub-kotak di dalam kartu kaca bening */
         .glass-panel .bg-slate-900\\/75,
         .glass-panel .bg-slate-900\\/80,
         .glass-panel .bg-slate-900\\/90,
@@ -313,42 +300,28 @@ function injectSmoothAnimations() {
         #sidebar .bg-slate-900\\/60,
         #sidebar .bg-slate-900,
         #sidebar .bg-slate-950 {
-            background: linear-gradient(
-                145deg,
-                rgba(255, 255, 255, 0.08) 0%,
-                rgba(6, 14, 30, 0.38) 100%
-            ) !important;
-            border-color: rgba(255, 255, 255, 0.18) !important;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18) !important;
+            background: rgba(4, 11, 24, 0.52) !important;
+            border-color: rgba(186, 230, 253, 0.18) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12) !important;
         }
 
         input[type="text"],
         input[type="number"],
         select,
         textarea {
-            background: linear-gradient(
-                180deg,
-                rgba(255, 255, 255, 0.09) 0%,
-                rgba(7, 16, 34, 0.48) 100%
-            ) !important;
-            border: 1px solid rgba(255, 255, 255, 0.24) !important;
-            box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-                0 4px 12px -4px rgba(2, 6, 23, 0.45) !important;
+            background: rgba(6, 15, 32, 0.65) !important;
+            border: 1px solid rgba(186, 230, 253, 0.26) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18) !important;
         }
 
         input[type="text"]:focus,
         input[type="number"]:focus,
         select:focus,
         textarea:focus {
-            border-color: rgba(103, 232, 249, 0.65) !important;
-            background: linear-gradient(
-                180deg,
-                rgba(34, 211, 238, 0.12) 0%,
-                rgba(8, 20, 42, 0.60) 100%
-            ) !important;
+            border-color: rgba(103, 232, 249, 0.68) !important;
+            background: rgba(8, 20, 42, 0.80) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
                 0 0 0 3px rgba(34, 211, 238, 0.16) !important;
         }
 
@@ -368,31 +341,24 @@ function injectSmoothAnimations() {
         }
 
         .spec-nav-pill:hover {
-            background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.14) 0%,
-                rgba(255, 255, 255, 0.05) 100%
-            ) !important;
-            border-color: rgba(255, 255, 255, 0.24) !important;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28) !important;
+            background: rgba(255, 255, 255, 0.10) !important;
+            border-color: rgba(186, 230, 253, 0.26) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.24) !important;
             color: #ffffff !important;
             transform: translate3d(3px, 0, 0);
         }
 
         .spec-nav-pill-active {
-            background:
-                radial-gradient(100% 90% at 15% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 65%),
-                linear-gradient(
-                    135deg,
-                    rgba(255, 255, 255, 0.24) 0%,
-                    rgba(34, 211, 238, 0.22) 55%,
-                    rgba(16, 185, 129, 0.14) 100%
-                ) !important;
-            border: 1px solid rgba(255, 255, 255, 0.42) !important;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.18) 0%,
+                rgba(34, 211, 238, 0.22) 55%,
+                rgba(16, 185, 129, 0.14) 100%
+            ) !important;
+            border: 1px solid rgba(165, 243, 252, 0.48) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.60),
-                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.30),
-                0 8px 22px -6px rgba(6, 182, 212, 0.38) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.50),
+                0 8px 20px -6px rgba(6, 182, 212, 0.32) !important;
             color: #ffffff !important;
             font-weight: 600 !important;
         }
@@ -400,7 +366,6 @@ function injectSmoothAnimations() {
         .spec-nav-pill-active i,
         .spec-nav-pill-active svg {
             color: #a5f3fc !important;
-            filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.55));
         }
 
         .nav-btn:active {
@@ -410,35 +375,29 @@ function injectSmoothAnimations() {
         #asset-modal > div,
         #edit-asset-modal > div,
         #catalog-detail-modal > div {
-            background:
-                radial-gradient(120% 70% at 12% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
-                linear-gradient(
-                    155deg,
-                    rgba(255, 255, 255, 0.14) 0%,
-                    rgba(10, 20, 38, 0.78) 100%
-                ) !important;
-            backdrop-filter: blur(14px) saturate(165%) !important;
-            -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.32) !important;
+            background: linear-gradient(
+                155deg,
+                rgba(14, 26, 50, 0.92) 0%,
+                rgba(6, 14, 30, 0.96) 100%
+            ) !important;
+            border: 1px solid rgba(165, 243, 252, 0.36) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.48),
-                inset 0 -1px 1px 0 rgba(103, 232, 249, 0.24),
-                0 24px 56px -12px rgba(0, 0, 0, 0.80) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+                0 24px 56px -12px rgba(0, 0, 0, 0.85) !important;
         }
 
-        /* ==================== LIGHT MODE LIQUID GLASS (CRYSTAL FROSTED) ==================== */
+        /* ==================== LIGHT MODE KACA BENING (CLEAR CRYSTAL GLASS) ==================== */
         body.specmatch-light,
         body.light-mode,
         html.light-mode body,
         body.light,
         html.light body,
         [data-theme="light"] body {
-            background-color: #eef6ff !important;
+            background-color: #f0f7ff !important;
             background-image:
-                radial-gradient(circle at 12% 16%, rgba(56, 189, 248, 0.32) 0%, transparent 42%),
-                radial-gradient(circle at 86% 22%, rgba(34, 211, 238, 0.26) 0%, transparent 44%),
-                radial-gradient(circle at 52% 52%, rgba(125, 211, 252, 0.22) 0%, transparent 50%),
-                radial-gradient(circle at 78% 84%, rgba(52, 211, 153, 0.26) 0%, transparent 45%),
+                radial-gradient(circle at 12% 16%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 86% 22%, rgba(34, 211, 238, 0.18) 0%, transparent 44%),
+                radial-gradient(circle at 78% 84%, rgba(52, 211, 153, 0.18) 0%, transparent 45%),
                 linear-gradient(180deg, #f8fafc 0%, #e0f2fe 52%, #f0f9ff 100%) !important;
             color: #0f172a !important;
         }
@@ -448,47 +407,32 @@ function injectSmoothAnimations() {
         html.light-mode #specmatch-cyber-grid,
         body.light #specmatch-cyber-grid {
             background-image:
-                linear-gradient(to right, rgba(2, 132, 199, 0.08) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
-        }
-
-        body.specmatch-light #specmatch-cyber-canvas,
-        body.light-mode #specmatch-cyber-canvas,
-        html.light-mode #specmatch-cyber-canvas,
-        body.light #specmatch-cyber-canvas {
-            opacity: 0.42;
+                linear-gradient(to right, rgba(2, 132, 199, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(2, 132, 199, 0.07) 1px, transparent 1px);
         }
 
         body.specmatch-light #sidebar,
         body.light-mode #sidebar,
         html.light-mode #sidebar,
         body.light #sidebar {
-            background:
-                radial-gradient(140% 60% at 0% 0%, rgba(255, 255, 255, 0.96) 0%, transparent 58%),
-                linear-gradient(
-                    165deg,
-                    rgba(255, 255, 255, 0.92) 0%,
-                    rgba(240, 249, 255, 0.86) 50%,
-                    rgba(224, 242, 254, 0.90) 100%
-                ) !important;
-            border-right: 1px solid rgba(255, 255, 255, 0.95) !important;
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.82) 0%,
+                rgba(240, 249, 255, 0.86) 100%
+            ) !important;
+            border-right: 1px solid rgba(14, 165, 233, 0.26) !important;
             box-shadow:
-                inset -1px 0 1px 0 rgba(255, 255, 255, 0.95),
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
-                12px 0 32px -12px rgba(15, 23, 42, 0.14) !important;
+                inset -1px 0 0 0 rgba(255, 255, 255, 0.95),
+                12px 0 32px -12px rgba(15, 23, 42, 0.12) !important;
         }
 
         body.specmatch-light #sidebar > div:first-child div[class*="rounded-"],
         body.light-mode #sidebar > div:first-child div[class*="rounded-"],
         html.light-mode #sidebar > div:first-child div[class*="rounded-"],
         body.light #sidebar > div:first-child div[class*="rounded-"] {
-            background:
-                radial-gradient(100% 100% at 20% 15%, rgba(255, 255, 255, 0.92) 0%, transparent 60%),
-                linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, rgba(16, 185, 129, 0.20) 100%) !important;
-            border: 1px solid rgba(2, 132, 199, 0.42) !important;
-            box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
-                0 6px 18px -4px rgba(14, 165, 233, 0.28) !important;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.20) 0%, rgba(16, 185, 129, 0.18) 100%) !important;
+            border: 1px solid rgba(2, 132, 199, 0.40) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.90) !important;
         }
 
         body.specmatch-light #sidebar > div:first-child div[class*="rounded-"] svg,
@@ -497,22 +441,20 @@ function injectSmoothAnimations() {
         body.light #sidebar > div:first-child div[class*="rounded-"] svg {
             color: #0284c7 !important;
             stroke: #0284c7 !important;
-            filter: none;
         }
 
         body.specmatch-light header,
         body.light-mode header,
         html.light-mode header,
         body.light header {
-            background:
-                linear-gradient(
-                    180deg,
-                    rgba(255, 255, 255, 0.86) 0%,
-                    rgba(240, 249, 255, 0.74) 100%
-                ) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.95) !important;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.78) 0%,
+                rgba(240, 249, 255, 0.82) 100%
+            ) !important;
+            border-bottom: 1px solid rgba(14, 165, 233, 0.24) !important;
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 1),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
                 0 8px 24px -10px rgba(15, 23, 42, 0.10) !important;
         }
 
@@ -520,32 +462,34 @@ function injectSmoothAnimations() {
         body.light-mode .glass-panel,
         html.light-mode .glass-panel,
         body.light .glass-panel {
-            background:
-                radial-gradient(120% 75% at 10% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.48) 46%, transparent 74%),
-                linear-gradient(
-                    145deg,
-                    rgba(255, 255, 255, 0.86) 0%,
-                    rgba(240, 249, 255, 0.74) 52%,
-                    rgba(224, 242, 254, 0.68) 100%
-                ) !important;
-            border: 1px solid rgba(255, 255, 255, 0.94) !important;
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.68) 0%,
+                rgba(240, 249, 255, 0.60) 55%,
+                rgba(224, 242, 254, 0.56) 100%
+            ) !important;
+            border: 1px solid rgba(255, 255, 255, 0.92) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
-                inset 1px 0 1px 0 rgba(255, 255, 255, 0.88),
-                inset 0 -1px 1px 0 rgba(14, 165, 233, 0.18),
-                0 12px 30px -10px rgba(15, 23, 42, 0.12),
-                0 0 22px -10px rgba(14, 165, 233, 0.16) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 1),
+                inset 1px 0 0 0 rgba(255, 255, 255, 0.85),
+                inset 0 -1px 0 0 rgba(14, 165, 233, 0.22),
+                0 10px 26px -10px rgba(15, 23, 42, 0.12) !important;
         }
 
         body.specmatch-light .glass-panel:hover,
         body.light-mode .glass-panel:hover,
         html.light-mode .glass-panel:hover,
         body.light .glass-panel:hover {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.78) 0%,
+                rgba(240, 249, 255, 0.70) 55%,
+                rgba(224, 242, 254, 0.66) 100%
+            ) !important;
             border-color: rgba(56, 189, 248, 0.65) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
-                0 16px 34px -10px rgba(15, 23, 42, 0.16),
-                0 0 26px -8px rgba(14, 165, 233, 0.24) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 1),
+                0 14px 32px -10px rgba(15, 23, 42, 0.16) !important;
         }
 
         body.specmatch-light .glass-panel .bg-slate-900\\/75,
@@ -559,25 +503,18 @@ function injectSmoothAnimations() {
         body.specmatch-light #sidebar .bg-slate-900\\/60,
         body.specmatch-light #sidebar .bg-slate-900,
         body.specmatch-light #sidebar .bg-slate-950 {
-            background: linear-gradient(
-                145deg,
-                rgba(255, 255, 255, 0.85) 0%,
-                rgba(241, 245, 249, 0.78) 100%
-            ) !important;
+            background: rgba(255, 255, 255, 0.66) !important;
             border-color: rgba(148, 163, 184, 0.35) !important;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92) !important;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.90) !important;
         }
 
         body.specmatch-light input[type="text"],
         body.specmatch-light input[type="number"],
         body.specmatch-light select,
         body.specmatch-light textarea {
-            background: rgba(255, 255, 255, 0.88) !important;
+            background: rgba(255, 255, 255, 0.82) !important;
             border: 1px solid rgba(148, 163, 184, 0.45) !important;
             color: #0f172a !important;
-            box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-                0 4px 12px -4px rgba(15, 23, 42, 0.08) !important;
         }
 
         body.specmatch-light select option {
@@ -586,38 +523,34 @@ function injectSmoothAnimations() {
         }
 
         body.specmatch-light .spec-nav-pill {
-            background: rgba(255, 255, 255, 0.38) !important;
+            background: rgba(255, 255, 255, 0.40) !important;
             border: 1px solid transparent !important;
             color: #334155 !important;
         }
 
         body.specmatch-light .spec-nav-pill:hover {
-            background: rgba(255, 255, 255, 0.88) !important;
+            background: rgba(255, 255, 255, 0.85) !important;
             border-color: rgba(14, 165, 233, 0.38) !important;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.98) !important;
             color: #0f172a !important;
         }
 
         body.specmatch-light .spec-nav-pill-active {
-            background:
-                radial-gradient(100% 90% at 15% 0%, rgba(255, 255, 255, 0.98) 0%, transparent 65%),
-                linear-gradient(
-                    135deg,
-                    rgba(255, 255, 255, 0.94) 0%,
-                    rgba(186, 230, 253, 0.78) 60%,
-                    rgba(167, 243, 208, 0.55) 100%
-                ) !important;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.92) 0%,
+                rgba(186, 230, 253, 0.72) 60%,
+                rgba(167, 243, 208, 0.50) 100%
+            ) !important;
             border: 1px solid rgba(56, 189, 248, 0.58) !important;
             box-shadow:
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
-                0 8px 20px -6px rgba(14, 165, 233, 0.25) !important;
+                inset 0 1px 0 0 rgba(255, 255, 255, 1),
+                0 8px 20px -6px rgba(14, 165, 233, 0.22) !important;
             color: #0f172a !important;
         }
 
         body.specmatch-light .spec-nav-pill-active i,
         body.specmatch-light .spec-nav-pill-active svg {
             color: #0284c7 !important;
-            filter: none;
         }
 
         body.specmatch-light .glass-panel h1,
@@ -677,21 +610,19 @@ function injectSmoothAnimations() {
         body.specmatch-light #asset-modal > div,
         body.specmatch-light #edit-asset-modal > div,
         body.specmatch-light #catalog-detail-modal > div {
-            background:
-                radial-gradient(120% 70% at 12% 0%, rgba(255, 255, 255, 0.96) 0%, transparent 55%),
-                linear-gradient(
-                    155deg,
-                    rgba(255, 255, 255, 0.92) 0%,
-                    rgba(240, 249, 255, 0.88) 100%
-                ) !important;
-            border: 1px solid rgba(255, 255, 255, 0.95) !important;
+            background: linear-gradient(
+                155deg,
+                rgba(255, 255, 255, 0.94) 0%,
+                rgba(240, 249, 255, 0.96) 100%
+            ) !important;
+            border: 1px solid rgba(56, 189, 248, 0.45) !important;
             color: #0f172a !important;
             box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.22) !important;
         }
 
-        /* ==================== KEYFRAMES & INTERACTION ==================== */
+        /* ==================== KEYFRAMES & INTERACTION 60 FPS ==================== */
         @keyframes specTabEnter {
-            0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+            0% { opacity: 0; transform: translate3d(0, 10px, 0); }
             100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
@@ -701,28 +632,28 @@ function injectSmoothAnimations() {
         }
 
         @keyframes specCardPop {
-            0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+            0% { opacity: 0; transform: translate3d(0, 12px, 0); }
             100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         @keyframes specBubbleRise {
-            0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.96); }
-            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            0% { opacity: 0; transform: translate3d(0, 18px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         @keyframes specStatLand {
-            0% { transform: scale(1.04); }
+            0% { transform: scale(1.03); }
             100% { transform: scale(1); }
         }
 
         @keyframes specModalOpen {
-            0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+            0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
             100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
 
         @keyframes specModalClose {
             0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-            100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+            100% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
         }
 
         @keyframes specBackdropFade {
@@ -735,44 +666,50 @@ function injectSmoothAnimations() {
         }
 
         .spec-stat-landed {
-            animation: specStatLand 0.25s ease-out both;
+            animation: specStatLand 0.24s ease-out forwards;
         }
 
         .spec-scroll-bubble {
             opacity: 0;
-            transform: translate3d(0, 24px, 0) scale(0.96);
+            transform: translate3d(0, 18px, 0);
         }
 
         .spec-scroll-bubble.spec-bubble-visible {
-            animation: specBubbleRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms) both;
+            animation: specBubbleRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms) forwards;
+        }
+
+        .spec-scroll-bubble.spec-bubble-done {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+            animation: none;
         }
 
         .spec-anim-tab {
-            animation: specTabEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: specTabEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .spec-anim-header {
-            animation: specHeaderGlide 0.26s ease-out both;
+            animation: specHeaderGlide 0.24s ease-out forwards;
         }
 
         .spec-anim-card {
-            animation: specCardPop 0.32s ease-out both;
+            animation: specCardPop 0.28s ease-out forwards;
         }
 
         .spec-modal-backdrop {
-            animation: specBackdropFade 0.2s ease-out both;
+            animation: specBackdropFade 0.18s ease-out forwards;
         }
 
         .spec-modal-box-in {
-            animation: specModalOpen 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: specModalOpen 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .spec-modal-box-out {
-            animation: specModalClose 0.16s ease-in both;
+            animation: specModalClose 0.15s ease-in forwards;
         }
 
         button, .cat-filter-btn, .tier-filter-btn, .usecase-btn {
-            transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease !important;
+            transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease !important;
         }
         button:active, .cat-filter-btn:active, .tier-filter-btn:active, .usecase-btn:active {
             transform: scale(0.97);
@@ -782,18 +719,18 @@ function injectSmoothAnimations() {
         #comp-winner-summary > div:hover,
         #rec-main-card .grid > div:hover,
         #comparison-bars-container > div:hover {
-            transform: translate3d(0, -4px, 0);
+            transform: translate3d(0, -3px, 0);
         }
     `;
     document.head.appendChild(style);
 
-    syncLiquidGlassTheme();
-    const themeObserver = new MutationObserver(() => syncLiquidGlassTheme());
+    syncClearGlassTheme();
+    const themeObserver = new MutationObserver(() => syncClearGlassTheme());
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
     themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
     document.addEventListener("click", () => {
-        setTimeout(syncLiquidGlassTheme, 0);
-        requestAnimationFrame(syncLiquidGlassTheme);
+        setTimeout(syncClearGlassTheme, 0);
+        requestAnimationFrame(syncClearGlassTheme);
     });
 
     initCyberBinaryBackground();
@@ -825,7 +762,7 @@ function closeMobileSidebar() {
     if (backdrop) backdrop.remove();
 }
 
-// ==================== BACKGROUND CYBER ANGKA BINER (STATIC ANTI-FLICKER) ====================
+// ==================== BACKGROUND CYBER ANGKA BINER BERJALAN 60 FPS ====================
 function initCyberBinaryBackground() {
     if (document.getElementById("specmatch-cyber-canvas")) return;
 
@@ -846,15 +783,62 @@ function initCyberBinaryBackground() {
     canvas.id = "specmatch-cyber-canvas";
     document.body.prepend(canvas);
 
-    const ctx = canvas.getContext("2d");
-    const colSpacing = 42;
-    const rowSpacing = 28;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    const colSpacing = 36;
+    const rowSpacing = 22;
+    let width = 0;
+    let height = 0;
+    let streams = [];
 
-    function drawStaticBinary() {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+    function setupStreams() {
+        width = window.innerWidth;
+        height = window.innerHeight;
         canvas.width = width;
         canvas.height = height;
+
+        const cols = Math.ceil(width / colSpacing);
+        streams = [];
+        for (let i = 0; i < cols; i++) {
+            const length = 8 + Math.floor(Math.random() * 10);
+            const chars = Array.from({ length }, () => (Math.random() > 0.5 ? "1" : "0"));
+            streams.push({
+                x: i * colSpacing + colSpacing / 2,
+                y: Math.random() * (height + length * rowSpacing) - length * rowSpacing,
+                speed: 75 + Math.random() * 95, // piksel per detik (halus di 60 FPS)
+                length,
+                chars,
+                isEmerald: i % 3 === 0,
+                flipTimer: Math.random() * 0.4
+            });
+        }
+    }
+
+    setupStreams();
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            setupStreams();
+            if (window.innerWidth >= 1024) closeMobileSidebar();
+        }, 150);
+    });
+
+    const targetFrameMs = 1000 / 60;
+    let lastTime = performance.now();
+
+    function animate60FPS(now) {
+        requestAnimationFrame(animate60FPS);
+        if (document.hidden) {
+            lastTime = now;
+            return;
+        }
+
+        const elapsed = now - lastTime;
+        if (elapsed < targetFrameMs * 0.85) return;
+
+        const dt = Math.min(elapsed / 1000, 0.05);
+        lastTime = now;
 
         const isLight = document.body.classList.contains("specmatch-light");
         ctx.clearRect(0, 0, width, height);
@@ -862,48 +846,72 @@ function initCyberBinaryBackground() {
         ctx.textBaseline = "middle";
         ctx.font = "600 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-        const cols = Math.ceil(width / colSpacing);
-        for (let i = 0; i < cols; i++) {
-            if (i % 2 !== 0 && i % 3 !== 0) continue;
-            const x = i * colSpacing + colSpacing / 2;
-            const isEmerald = i % 3 === 0;
-            const length = 7 + (i % 6);
-            const startY = (i * 73) % Math.max(200, height);
+        for (let i = 0; i < streams.length; i++) {
+            const s = streams[i];
+            s.y += s.speed * dt;
+            s.flipTimer += dt;
 
-            for (let j = 0; j < length; j++) {
-                const charY = (startY + j * rowSpacing) % height;
-                const alpha = (0.14 + (j / length) * 0.22).toFixed(2);
+            if (s.flipTimer >= 0.22) {
+                s.flipTimer = 0;
+                const randIdx = Math.floor(Math.random() * s.length);
+                s.chars[randIdx] = s.chars[randIdx] === "1" ? "0" : "1";
+            }
+
+            if (s.y - s.length * rowSpacing > height) {
+                s.y = -rowSpacing;
+                s.speed = 75 + Math.random() * 95;
+            }
+
+            for (let j = 0; j < s.length; j++) {
+                const charY = s.y - j * rowSpacing;
+                if (charY < -rowSpacing || charY > height + rowSpacing) continue;
+
+                const isHead = j === 0;
+                const fade = 1 - j / s.length;
+
                 if (isLight) {
-                    ctx.fillStyle = isEmerald
-                        ? `rgba(5, 150, 105, ${alpha})`
-                        : `rgba(2, 132, 199, ${alpha})`;
+                    if (isHead) {
+                        ctx.fillStyle = s.isEmerald
+                            ? "rgba(5, 150, 105, 0.72)"
+                            : "rgba(2, 132, 199, 0.75)";
+                    } else {
+                        const alpha = (fade * 0.34).toFixed(2);
+                        ctx.fillStyle = s.isEmerald
+                            ? `rgba(5, 150, 105, ${alpha})`
+                            : `rgba(2, 132, 199, ${alpha})`;
+                    }
                 } else {
-                    ctx.fillStyle = isEmerald
-                        ? `rgba(16, 185, 129, ${alpha})`
-                        : `rgba(34, 211, 238, ${alpha})`;
+                    if (isHead) {
+                        ctx.fillStyle = s.isEmerald
+                            ? "rgba(110, 231, 183, 0.92)"
+                            : "rgba(165, 243, 252, 0.95)";
+                    } else {
+                        const alpha = (fade * 0.48).toFixed(2);
+                        ctx.fillStyle = s.isEmerald
+                            ? `rgba(16, 185, 129, ${alpha})`
+                            : `rgba(34, 211, 238, ${alpha})`;
+                    }
                 }
-                const bit = (i + j) % 2 === 0 ? "1" : "0";
-                ctx.fillText(bit, x, charY);
+
+                ctx.fillText(s.chars[j], s.x, charY);
             }
         }
     }
 
-    window.redrawCyberBinaryStatic = drawStaticBinary;
-    drawStaticBinary();
-
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            drawStaticBinary();
-            if (window.innerWidth >= 1024) closeMobileSidebar();
-        }, 180);
-    });
+    requestAnimationFrame(animate60FPS);
 }
 
 function triggerBubbleReveal(el) {
-    if (!el || el.classList.contains("spec-bubble-visible")) return;
+    if (!el || el.classList.contains("spec-bubble-visible") || el.classList.contains("spec-bubble-done")) return;
     el.classList.add("spec-bubble-visible");
+    el.addEventListener(
+        "animationend",
+        () => {
+            el.classList.remove("spec-bubble-visible");
+            el.classList.add("spec-bubble-done");
+        },
+        { once: true }
+    );
 }
 
 function initScrollBubbleObserver() {
@@ -930,7 +938,7 @@ function observeScrollBubbles(rootEl = document) {
     const targets = rootEl.querySelectorAll(".spec-scroll-bubble");
     targets.forEach((el, idx) => {
         if (!el.style.getPropertyValue("--stagger-delay")) {
-            el.style.setProperty("--stagger-delay", `${(idx % 4) * 55}ms`);
+            el.style.setProperty("--stagger-delay", `${(idx % 4) * 50}ms`);
         }
 
         if (!specScrollObserver) {
@@ -953,15 +961,15 @@ function applyBubbleRevealToTab(tabEl, reset = false) {
     panels.forEach((panel, idx) => {
         if (panel.closest("#catalog-grid")) return;
         panel.classList.add("spec-scroll-bubble");
-        panel.style.setProperty("--stagger-delay", `${(idx % 4) * 55}ms`);
+        panel.style.setProperty("--stagger-delay", `${(idx % 4) * 50}ms`);
         if (reset) {
-            panel.classList.remove("spec-bubble-visible");
+            panel.classList.remove("spec-bubble-visible", "spec-bubble-done");
         }
     });
 
     if (reset) {
         tabEl.querySelectorAll(".spec-scroll-bubble").forEach((el) => {
-            el.classList.remove("spec-bubble-visible");
+            el.classList.remove("spec-bubble-visible", "spec-bubble-done");
         });
     }
 
@@ -1181,10 +1189,10 @@ function showToast(message, type = "success") {
     const toast = document.createElement("div");
     const bgColor =
         type === "warning"
-            ? "bg-amber-950/90 border-amber-400/50 text-amber-200"
+            ? "bg-amber-950/95 border-amber-400/50 text-amber-200"
             : type === "info"
-              ? "bg-cyan-950/90 border-cyan-400/50 text-cyan-200"
-              : "bg-emerald-950/90 border-emerald-400/50 text-emerald-200";
+              ? "bg-cyan-950/95 border-cyan-400/50 text-cyan-200"
+              : "bg-emerald-950/95 border-emerald-400/50 text-emerald-200";
     toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-3 opacity-0 ${bgColor}`;
     toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
     container.appendChild(toast);
@@ -1924,7 +1932,7 @@ function switchTab(tabName) {
 document.getElementById("mobile-menu-btn").addEventListener("click", openMobileSidebar);
 document.getElementById("close-mobile-menu").addEventListener("click", closeMobileSidebar);
 
-// ==================== STATISTIK & REKAPITULASI ASET (COUNT-UP ANIMATION) ====================
+// ==================== STATISTIK & REKAPITULASI ASET (COUNT-UP 60 FPS) ====================
 function updateDashboardStats(fromZero = false) {
     const targets = {
         totalUnits: inventoryDB.length,
@@ -1990,7 +1998,7 @@ function updateDashboardStats(fromZero = false) {
         el.classList.add("spec-stat-counting");
     });
 
-    const duration = 800;
+    const duration = 700;
     const startTime = performance.now();
 
     function stepCounter(now) {
@@ -2085,7 +2093,7 @@ function openCatalogDetailModal(rawId) {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "catalog-detail-modal";
-        modal.className = "fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm";
+        modal.className = "fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75";
         modal.addEventListener("click", (e) => {
             if (e.target === modal) closeCatalogDetailModal();
         });
@@ -2224,7 +2232,7 @@ function renderCatalog(searchQuery = "") {
     }
 
     grid.innerHTML = filtered.map((hw, idx) => `
-        <div style="--stagger-delay: ${(idx % 3) * 60}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between transition-all group">
+        <div style="--stagger-delay: ${(idx % 3) * 55}ms" class="spec-scroll-bubble glass-panel rounded-2xl p-5 flex flex-col justify-between group">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white/15 text-slate-100 border border-white/25">${hw.type} • ${hw.brand}</span>
@@ -2518,7 +2526,7 @@ function updateRecommendation() {
 
     const mainCard = document.getElementById("rec-main-card");
     mainCard.classList.add("spec-scroll-bubble");
-    mainCard.classList.remove("spec-bubble-visible");
+    mainCard.classList.remove("spec-bubble-visible", "spec-bubble-done");
     mainCard.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/20">
             <div>
