@@ -14,7 +14,6 @@ let radarChartInstance = null;
 let selectedInventoryIds = [];
 let specScrollObserver = null;
 let dashboardCounterRaf = null;
-let cyberBgRaf = null;
 let lastDashboardStats = {
     totalUnits: 0,
     tersediaCount: 0,
@@ -68,6 +67,9 @@ function syncLiquidGlassTheme() {
     if (!document.body) return;
     const isLight = isLightModeActive();
     document.body.classList.toggle("specmatch-light", isLight);
+    if (typeof window.redrawCyberBinaryStatic === "function") {
+        window.redrawCyberBinaryStatic();
+    }
 }
 
 // ==================== ENGINE LIQUID GLASS, RESPONSIVE UI & CYBER BINARY ====================
@@ -91,7 +93,7 @@ function injectSmoothAnimations() {
                 radial-gradient(circle at 52% 52%, rgba(14, 165, 233, 0.12) 0%, transparent 48%),
                 radial-gradient(circle at 78% 84%, rgba(16, 185, 129, 0.22) 0%, transparent 44%),
                 linear-gradient(180deg, #020617 0%, #051126 50%, #020617 100%) !important;
-            background-attachment: fixed !important;
+            background-attachment: scroll !important;
         }
 
         #specmatch-cyber-grid {
@@ -112,7 +114,7 @@ function injectSmoothAnimations() {
             height: 100%;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.94;
+            opacity: 0.90;
         }
 
         /* ==================== HIERARKI TIPOGRAFI & STATISTIK ==================== */
@@ -212,8 +214,8 @@ function injectSmoothAnimations() {
                     rgba(12, 24, 46, 0.56) 48%,
                     rgba(6, 14, 30, 0.72) 100%
                 ) !important;
-            backdrop-filter: blur(16px) saturate(170%) brightness(1.06) !important;
-            -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.06) !important;
+            backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
             border-right: 1px solid rgba(255, 255, 255, 0.26) !important;
             box-shadow:
                 inset -1px 0 1px 0 rgba(255, 255, 255, 0.26),
@@ -254,13 +256,20 @@ function injectSmoothAnimations() {
                     rgba(255, 255, 255, 0.13) 0%,
                     rgba(11, 22, 42, 0.50) 100%
                 ) !important;
-            backdrop-filter: blur(14px) saturate(165%) brightness(1.05) !important;
-            -webkit-backdrop-filter: blur(14px) saturate(165%) brightness(1.05) !important;
+            backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(160%) brightness(1.05) !important;
             border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
             box-shadow:
                 inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
                 inset 0 -1px 0 0 rgba(103, 232, 249, 0.16),
                 0 10px 28px -12px rgba(2, 6, 23, 0.58) !important;
+        }
+
+        /* Kunci layer GPU agar backdrop-filter bebas flicker */
+        .glass-panel, #sidebar, header {
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
         }
 
         .glass-panel {
@@ -269,11 +278,11 @@ function injectSmoothAnimations() {
                 linear-gradient(
                     145deg,
                     rgba(255, 255, 255, 0.13) 0%,
-                    rgba(14, 26, 48, 0.44) 48%,
-                    rgba(8, 18, 36, 0.54) 100%
+                    rgba(14, 26, 48, 0.48) 48%,
+                    rgba(8, 18, 36, 0.58) 100%
                 ) !important;
-            backdrop-filter: blur(14px) saturate(165%) brightness(1.06) !important;
-            -webkit-backdrop-filter: blur(14px) saturate(165%) brightness(1.06) !important;
+            backdrop-filter: blur(10px) saturate(155%) brightness(1.05) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(155%) brightness(1.05) !important;
             border: 1px solid rgba(255, 255, 255, 0.28) !important;
             box-shadow:
                 inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.48),
@@ -281,7 +290,6 @@ function injectSmoothAnimations() {
                 inset 0 -1px 1px 0 rgba(103, 232, 249, 0.24),
                 0 14px 34px -10px rgba(2, 6, 23, 0.65),
                 0 0 24px -12px rgba(34, 211, 238, 0.20) !important;
-            contain: layout style;
         }
 
         .glass-panel:hover {
@@ -368,7 +376,7 @@ function injectSmoothAnimations() {
             border-color: rgba(255, 255, 255, 0.24) !important;
             box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28) !important;
             color: #ffffff !important;
-            transform: translateX(3px);
+            transform: translate3d(3px, 0, 0);
         }
 
         .spec-nav-pill-active {
@@ -409,8 +417,8 @@ function injectSmoothAnimations() {
                     rgba(255, 255, 255, 0.14) 0%,
                     rgba(10, 20, 38, 0.78) 100%
                 ) !important;
-            backdrop-filter: blur(18px) saturate(175%) !important;
-            -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+            backdrop-filter: blur(14px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
             border: 1px solid rgba(255, 255, 255, 0.32) !important;
             box-shadow:
                 inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.48),
@@ -516,9 +524,9 @@ function injectSmoothAnimations() {
                 radial-gradient(120% 75% at 10% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.48) 46%, transparent 74%),
                 linear-gradient(
                     145deg,
-                    rgba(255, 255, 255, 0.84) 0%,
-                    rgba(240, 249, 255, 0.70) 52%,
-                    rgba(224, 242, 254, 0.64) 100%
+                    rgba(255, 255, 255, 0.86) 0%,
+                    rgba(240, 249, 255, 0.74) 52%,
+                    rgba(224, 242, 254, 0.68) 100%
                 ) !important;
             border: 1px solid rgba(255, 255, 255, 0.94) !important;
             box-shadow:
@@ -683,23 +691,23 @@ function injectSmoothAnimations() {
 
         /* ==================== KEYFRAMES & INTERACTION ==================== */
         @keyframes specTabEnter {
-            0% { opacity: 0; transform: translateY(12px); }
-            100% { opacity: 1; transform: translateY(0); }
+            0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         @keyframes specHeaderGlide {
-            0% { opacity: 0; transform: translateX(-8px); }
-            100% { opacity: 1; transform: translateX(0); }
+            0% { opacity: 0; transform: translate3d(-8px, 0, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         @keyframes specCardPop {
-            0% { opacity: 0; transform: translateY(14px); }
-            100% { opacity: 1; transform: translateY(0); }
+            0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         @keyframes specBubbleRise {
-            0% { opacity: 0; transform: translateY(24px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+            0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.96); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
 
         @keyframes specStatLand {
@@ -708,13 +716,13 @@ function injectSmoothAnimations() {
         }
 
         @keyframes specModalOpen {
-            0% { opacity: 0; transform: translateY(14px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+            0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
 
         @keyframes specModalClose {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(10px) scale(0.96); }
+            0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
         }
 
         @keyframes specBackdropFade {
@@ -732,7 +740,7 @@ function injectSmoothAnimations() {
 
         .spec-scroll-bubble {
             opacity: 0;
-            transform: translateY(24px) scale(0.96);
+            transform: translate3d(0, 24px, 0) scale(0.96);
         }
 
         .spec-scroll-bubble.spec-bubble-visible {
@@ -774,7 +782,7 @@ function injectSmoothAnimations() {
         #comp-winner-summary > div:hover,
         #rec-main-card .grid > div:hover,
         #comparison-bars-container > div:hover {
-            transform: translateY(-4px);
+            transform: translate3d(0, -4px, 0);
         }
     `;
     document.head.appendChild(style);
@@ -817,7 +825,7 @@ function closeMobileSidebar() {
     if (backdrop) backdrop.remove();
 }
 
-// ==================== BACKGROUND CYBER ANGKA BINER (OPTIMIZED 24FPS) ====================
+// ==================== BACKGROUND CYBER ANGKA BINER (STATIC ANTI-FLICKER) ====================
 function initCyberBinaryBackground() {
     if (document.getElementById("specmatch-cyber-canvas")) return;
 
@@ -839,157 +847,58 @@ function initCyberBinaryBackground() {
     document.body.prepend(canvas);
 
     const ctx = canvas.getContext("2d");
-    let width = 0;
-    let height = 0;
-    let streams = [];
-    const colSpacing = 38;
-    const rowSpacing = 26;
-    const mouse = { x: -9999, y: -9999 };
-    let isScrolling = false;
-    let scrollPauseTimer = null;
+    const colSpacing = 42;
+    const rowSpacing = 28;
 
-    window.addEventListener(
-        "scroll",
-        () => {
-            isScrolling = true;
-            clearTimeout(scrollPauseTimer);
-            scrollPauseTimer = setTimeout(() => {
-                isScrolling = false;
-            }, 120);
-        },
-        { passive: true }
-    );
-
-    window.addEventListener("mousemove", (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-    }, { passive: true });
-
-    window.addEventListener("mouseleave", () => {
-        mouse.x = -9999;
-        mouse.y = -9999;
-    });
-
-    function createStream(colIndex, randomStartY = false) {
-        const length = 6 + Math.floor(Math.random() * 9);
-        const chars = Array.from({ length }, () => (Math.random() > 0.5 ? "1" : "0"));
-        const isEmerald = Math.random() < 0.28;
-        return {
-            x: colIndex * colSpacing + colSpacing / 2,
-            y: randomStartY
-                ? Math.random() * (height + length * rowSpacing) - length * rowSpacing
-                : -Math.random() * 220 - length * rowSpacing,
-            speed: 1.4 + Math.random() * 2.2,
-            length,
-            chars,
-            isEmerald,
-            baseAlpha: 0.22 + Math.random() * 0.24,
-            tick: Math.floor(Math.random() * 20)
-        };
-    }
-
-    function setupCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+    function drawStaticBinary() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
         canvas.width = width;
         canvas.height = height;
 
-        const cols = Math.ceil(width / colSpacing);
-        streams = [];
-        for (let i = 0; i < cols; i++) {
-            if (Math.random() < 0.62) {
-                streams.push(createStream(i, true));
-            }
-        }
-    }
-
-    setupCanvas();
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            setupCanvas();
-            if (window.innerWidth >= 1024) closeMobileSidebar();
-        }, 180);
-    });
-
-    let lastFrameTime = 0;
-    const frameInterval = 1000 / 24;
-
-    function renderCyberFrame(now) {
-        cyberBgRaf = requestAnimationFrame(renderCyberFrame);
-        if (document.hidden || isScrolling) return;
-        if (now - lastFrameTime < frameInterval) return;
-        lastFrameTime = now;
-
         const isLight = document.body.classList.contains("specmatch-light");
-
         ctx.clearRect(0, 0, width, height);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = "600 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-        for (let s = 0; s < streams.length; s++) {
-            const st = streams[s];
-            st.y += st.speed;
-            st.tick++;
+        const cols = Math.ceil(width / colSpacing);
+        for (let i = 0; i < cols; i++) {
+            if (i % 2 !== 0 && i % 3 !== 0) continue;
+            const x = i * colSpacing + colSpacing / 2;
+            const isEmerald = i % 3 === 0;
+            const length = 7 + (i % 6);
+            const startY = (i * 73) % Math.max(200, height);
 
-            if (st.tick % 10 === 0) {
-                const randIdx = Math.floor(Math.random() * st.chars.length);
-                st.chars[randIdx] = st.chars[randIdx] === "1" ? "0" : "1";
-            }
-
-            const dx = Math.abs(st.x - mouse.x);
-            const nearCol = dx < 120;
-
-            for (let j = 0; j < st.length; j++) {
-                const charY = st.y - j * rowSpacing;
-                if (charY < -rowSpacing || charY > height + rowSpacing) continue;
-
-                const fade = 1 - j / st.length;
-                let hoverBoost = 0;
-                if (nearCol) {
-                    const dy = Math.abs(charY - mouse.y);
-                    if (dy < 120) {
-                        hoverBoost = (1 - (dx + dy) / 240) * 0.42;
-                    }
-                }
-
-                if (j === 0) {
-                    if (isLight) {
-                        ctx.fillStyle = st.isEmerald
-                            ? `rgba(5, 150, 105, ${Math.min(0.85, st.baseAlpha + 0.35 + hoverBoost).toFixed(2)})`
-                            : `rgba(2, 132, 199, ${Math.min(0.85, st.baseAlpha + 0.38 + hoverBoost).toFixed(2)})`;
-                    } else {
-                        ctx.fillStyle = st.isEmerald
-                            ? `rgba(110, 231, 183, ${Math.min(0.95, st.baseAlpha + 0.42 + hoverBoost).toFixed(2)})`
-                            : `rgba(165, 243, 252, ${Math.min(0.95, st.baseAlpha + 0.44 + hoverBoost).toFixed(2)})`;
-                    }
+            for (let j = 0; j < length; j++) {
+                const charY = (startY + j * rowSpacing) % height;
+                const alpha = (0.14 + (j / length) * 0.22).toFixed(2);
+                if (isLight) {
+                    ctx.fillStyle = isEmerald
+                        ? `rgba(5, 150, 105, ${alpha})`
+                        : `rgba(2, 132, 199, ${alpha})`;
                 } else {
-                    const alpha = Math.min(0.85, st.baseAlpha * fade + hoverBoost * fade);
-                    if (isLight) {
-                        ctx.fillStyle = st.isEmerald
-                            ? `rgba(5, 150, 105, ${alpha.toFixed(2)})`
-                            : `rgba(2, 132, 199, ${alpha.toFixed(2)})`;
-                    } else {
-                        ctx.fillStyle = st.isEmerald
-                            ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
-                            : `rgba(34, 211, 238, ${alpha.toFixed(2)})`;
-                    }
+                    ctx.fillStyle = isEmerald
+                        ? `rgba(16, 185, 129, ${alpha})`
+                        : `rgba(34, 211, 238, ${alpha})`;
                 }
-
-                ctx.fillText(st.chars[j], st.x, charY);
-            }
-
-            if (st.y - st.length * rowSpacing > height) {
-                const colIdx = Math.floor(st.x / colSpacing);
-                streams[s] = createStream(colIdx, false);
+                const bit = (i + j) % 2 === 0 ? "1" : "0";
+                ctx.fillText(bit, x, charY);
             }
         }
     }
 
-    if (cyberBgRaf) cancelAnimationFrame(cyberBgRaf);
-    cyberBgRaf = requestAnimationFrame(renderCyberFrame);
+    window.redrawCyberBinaryStatic = drawStaticBinary;
+    drawStaticBinary();
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            drawStaticBinary();
+            if (window.innerWidth >= 1024) closeMobileSidebar();
+        }, 180);
+    });
 }
 
 function triggerBubbleReveal(el) {
@@ -1288,7 +1197,7 @@ function showToast(message, type = "success") {
     }, 3200);
 }
 
-// ==================== ENGINE EKSPOR LAPORAN CSV & PDF (TAHAP 3) ====================
+// ==================== ENGINE EKSPOR LAPORAN CSV & PDF ====================
 function getExportDateStamp() {
     const d = new Date();
     const yyyy = d.getFullYear();
