@@ -1986,7 +1986,7 @@ function updateDashboardStats(fromZero = false) {
         elTotalDevices.textContent = `${targets.totalUnits} Unit`;
         if (elTersediaNum) elTersediaNum.textContent = targets.tersediaCount;
         if (elDigunakanNum) elDigunakanNum.textContent = targets.digunakanCount;
-        elSegmentSummary.textContent = `${targets.highCount} High • ${targets.midCount} Mid • ${targets.lowCount} Low`;
+        elSegmentSummary.textContent = `${targets.highCount} High • ${targets.midCount} Mid • ${targets.lowCount} Entry`;
         elMaintenance.textContent = `${targets.perbaikanRusakCount} Unit`;
         elTotalValue.textContent = formatRupiah(targets.totalValue);
         lastDashboardStats = { ...targets };
@@ -2018,7 +2018,7 @@ function updateDashboardStats(fromZero = false) {
         elTotalDevices.textContent = `${curUnits} Unit`;
         if (elTersediaNum) elTersediaNum.textContent = curTersedia;
         if (elDigunakanNum) elDigunakanNum.textContent = curDigunakan;
-        elSegmentSummary.textContent = `${curHigh} High • ${curMid} Mid • ${curLow} Low`;
+        elSegmentSummary.textContent = `${curHigh} High • ${curMid} Mid • ${curLow} Entry`;
         elMaintenance.textContent = `${curMaintenance} Unit`;
         elTotalValue.textContent = formatRupiah(curValue);
 
