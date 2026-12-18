@@ -1,5 +1,6 @@
-ALTER TABLE inventaris_aset 
-ADD COLUMN user_email VARCHAR(150) NOT NULL DEFAULT 'public@specmatch.id' AFTER id,
-ADD COLUMN user_name VARCHAR(100) NULL AFTER user_email;
+USE db_specmatch;
 
-CREATE INDEX idx_inventaris_user_email ON inventaris_aset(user_email);
+DELETE p1 FROM perangkat p1
+INNER JOIN perangkat p2
+WHERE p1.id > p2.id
+  AND p1.nama_perangkat = p2.nama_perangkat;

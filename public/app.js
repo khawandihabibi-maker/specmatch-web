@@ -1148,7 +1148,7 @@ function formatRupiah(angka) {
 function normalizeSegmentName(tier) {
     if (tier === "High-End") return "High-End";
     if (tier === "Mid-Range") return "Mid-Range";
-    return "Low-End";
+    return "Entry-Level";
 }
 
 function getTierBadgeHTML(tier) {
@@ -1158,7 +1158,7 @@ function getTierBadgeHTML(tier) {
     } else if (seg === "Mid-Range") {
         return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-400 border border-cyan-500/40">Mid-Range</span>`;
     } else {
-        return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">Low-End</span>`;
+        return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">Entry-Level</span>`;
     }
 }
 
@@ -1619,7 +1619,7 @@ function exportInventoryToCSV() {
 
     const rows = list.map((item) => {
         const perf = Number(item.skor_performa || 70);
-        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
+        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Entry-Level";
         return [
             item.kode_aset,
             item.nama_perangkat,
@@ -1677,7 +1677,7 @@ function exportInventoryToPDF() {
 
     const rows = list.map((item) => {
         const perf = Number(item.skor_performa || 70);
-        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
+        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Entry-Level";
         return [
             item.kode_aset,
             item.nama_perangkat,
@@ -1902,7 +1902,7 @@ function switchTab(tabName) {
     }
 
     const titles = {
-        dashboard: ["SpecMatch — Katalog Perangkat", "Katalog Laptop, Smartphone (HP), dan PC Desktop dalam segmen High-End, Mid-Range, dan Low-End."],
+        dashboard: ["SpecMatch — Katalog Perangkat", "Katalog Laptop, Smartphone (HP), dan PC Desktop dalam segmen High-End, Mid-Range, dan Entry-Level."],
         rekomendasi: ["Sistem Rekomendasi Metode SAW", "Pemeringkatan Laptop, Smartphone & PC berbasis normalisasi matriks 5 kriteria (CPU, GPU, RAM, Storage, Harga)."],
         benchmark: ["Komparasi Perangkat (Side-by-Side)", "Perbandingan matriks spesifikasi teknis, selisih skor benchmark, dan rasio price-to-performance."],
         inventaris: ["Manajemen Inventaris Aset Perangkat Keras", "Pelacakan status ketersediaan (Tersedia, Digunakan, Dalam Perbaikan, Rusak) & riwayat pemeliharaan."]
@@ -2679,7 +2679,7 @@ function getMergedComparableItems(cat) {
                 name: inv.nama_perangkat,
                 brand: "Aset Inventaris",
                 type: cat,
-                tier: perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End",
+                tier: perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Entry-Level",
                 cpu: inv.prosesor_chipset,
                 gpu: inv.gpu_grafis,
                 ram: `${ramGb}GB RAM`,
@@ -3007,7 +3007,7 @@ function renderInventoryTable(globalQuery = null) {
     tbody.innerHTML = filtered.map((item, idx) => {
         const isChecked = selectedInventoryIds.includes(item.id);
         const perf = Number(item.skor_performa || 70);
-        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Low-End";
+        const seg = perf >= 85 ? "High-End" : perf >= 65 ? "Mid-Range" : "Entry-Level";
         const cat = detectInventoryCategory(item);
         return `
             <tr style="--stagger-delay: ${(idx % 8) * 40}ms" class="spec-scroll-bubble hover:bg-white/10 transition-colors ${isChecked ? "bg-cyan-400/15" : ""}">
